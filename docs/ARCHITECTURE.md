@@ -6,7 +6,9 @@ This guide describes the current static application, data ownership, development
 
 ```text
 root                     Stable website routes, hosting metadata, and serve.js
-assets/                  Browser code, styles, icons, Leaflet, and generated data
+assets/css/              Application and landing-page styles
+assets/js/               Application JavaScript and beta helper
+assets/                  Generated data and the icons, screenshots, and vendor folders
 assets/beta/             Generated isolated beta copies; do not edit by hand
 data/didyouknow/         Runtime fact index and per-street fact/citation files
 data/research/           Fact research inputs, candidates, reviews, and progress
@@ -25,9 +27,10 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `/` serves `index.html`. Normal visitors go to `welcome.html`; installed standalone PWA launches go to `app.html`. Query strings and fragments are retained.
 - `welcome.html` is the public landing page. `app.html` is the interactive journal and remains the installed-app URL.
 - `beta.html` is generated from `app.html`; its code copies live under `assets/beta/`, and its storage key is `jlm-street-journal-beta-v1`.
+- The service worker rejects an update if the application shell cannot be cached completely. The previous worker and shell remain available; fact-content caching is optional. Activation removes only old `jlm-shell-*` caches.
 - `versions.html` is a manually maintained history page. `internal/` contains internal dashboards, not application runtime.
-- The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
-- `assets/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
+- The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
+- `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
 
 ## Data ownership
 
@@ -35,10 +38,10 @@ The application is deliberately static and dependency-light. `package.json` has 
 |---|---|---|
 | Street records and stable IDs | `assets/data.js` is the checked-in runtime snapshot | `tools/build-app-data.js` writes it and `assets/geo.js` from three command-line inputs plus seed/retirement rules. Those source inputs are not currently represented by one documented, reproducible in-repository command; do not assume these large outputs can be regenerated from the tracked research folder alone. |
 | Street geometry | `assets/geo.js` is the checked-in runtime geometry; preserve `JLM_GEO`, IDs, and LOD behavior | Produced alongside `assets/data.js` by `tools/build-app-data.js`; input paths are supplied externally. |
-| Fact display behavior | `assets/dyk-facts.js` is runtime code, not the fact-content database | It fetches the index and street-specific text files. |
+| Fact display behavior | `assets/js/dyk-facts.js` is runtime code, not the fact-content database | It fetches the index and street-specific text files. |
 | Accepted “Did You Know?” content | `data/didyouknow/<street-id>.txt` carries runtime fact text and citations; `index.json` selects which IDs are displayed | `tools/research-didyouknow.js` creates/reviews candidates and promotes approved material to text files plus an index. Promotion and research can update many files; inspect the exact status/diff and coordinate with active fact research before running it. |
 | Research evidence | `data/research/` contains inputs, candidate records, reviews, batches, progress, and logs. These are not browser user data. | Cache files may be reproducible, but candidates, review decisions, and evidence are not automatically disposable. Keep them unless individually assessed and explicitly approved for archival/removal. |
-| User journal | Browser `localStorage`, owned by `assets/store.js`; export/import JSON is the user's portable backup | Not generated from repository data. Never copy, migrate, or publish user records as part of data or research work. |
+| User journal | Browser `localStorage`, owned by `assets/js/store.js`; export/import JSON is the user's portable backup | Not generated from repository data. Never copy, migrate, or publish user records as part of data or research work. |
 
 Research flow: source and manual inputs → per-street candidates and reviews → human-approved facts with citations → `data/didyouknow/*.txt` and `index.json` → on-demand browser display and offline cache. Research files and browser visit records have different owners and lifecycles.
 
@@ -58,10 +61,14 @@ npm start
 npm test
 npm run verify
 node tests/routing.test.js
+node tests/sw-upgrade.test.js
+node tests/sw-upgrade-browser.test.cjs
 node tools/make-beta.js --check
 ```
 
 `serve.js` is the local static development server. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
+
+The browser upgrade test needs Playwright, Chrome, and Git history containing commit `70b868d`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It expects the old shell cache to be `jlm-shell-v5`; update the fixture before using it for a later upgrade. It uses an isolated browser profile and an ephemeral localhost server.
 
 After an application-source change, beta is generated only with `node tools/make-beta.js`; then require `node tools/make-beta.js --check` and localhost/beta verification. Never edit `beta.html` or `assets/beta/*` by hand. Do not run fact/data generators during concurrent research or without the exact intended inputs and reviewed output scope.
 

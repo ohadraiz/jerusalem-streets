@@ -24,9 +24,9 @@ const jsFiles = [
   "serve.js",
   "assets/data.js",
   "assets/geo.js",
-  "assets/store.js",
-  "assets/app.js",
-  "assets/map.js",
+  "assets/js/store.js",
+  "assets/js/app.js",
+  "assets/js/map.js",
   ...fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".js")).map((f) => "tools/" + f)
 ];
 

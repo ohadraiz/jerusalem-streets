@@ -44,7 +44,7 @@ async function main() {
 
   const beta = read("beta.html");
   assert.match(beta, /window.JLM_BETA = true/);
-  assert.doesNotMatch(beta, /rel="manifest"|src="assets\/pwa.js"/);
+  assert.doesNotMatch(beta, /rel="manifest"|src="assets\/js\/pwa.js"/);
   const loadStore = (isBeta) => {
     const saved = JSON.stringify({ schema: 1, visited: { yafo: { date: "2026-10-20", note: "existing" } } });
     const values = new Map([["jlm-street-journal-v1", saved]]);
@@ -52,7 +52,7 @@ async function main() {
       getItem: (key) => values.get(key) || null,
       setItem: (key, value) => values.set(key, value)
     } };
-    vm.runInNewContext(read("assets/store.js"), { window });
+    vm.runInNewContext(read("assets/js/store.js"), { window });
     const loaded = window.JLMStore.load().state;
     if (!isBeta) assert.strictEqual(loaded.visited.yafo.note, "existing");
     else {

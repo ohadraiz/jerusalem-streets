@@ -1047,7 +1047,7 @@
     wrap.appendChild(find);
 
     /* קישור קטן ל"הידעת?" — תמיד ב-DOM אך מוסתר אם לרחוב אין עובדה מאומתת.
-       החלון הצף נפתח ע"י JLMFacts (assets/dyk-facts.js). */
+       החלון הצף נפתח ע"י JLMFacts (assets/js/dyk-facts.js). */
     if (window.JLMFacts) {
       var dyk = document.createElement("button");
       dyk.type = "button";

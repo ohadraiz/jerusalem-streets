@@ -29,22 +29,22 @@ const BETA_HEAD =
   '<meta charset="utf-8" />\n' +
   '    <meta name="robots" content="noindex" />\n' +
   '    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>';
-const BETA_SCRIPT = '    <script src="assets/beta-tools.js" defer></script>\n';
+const BETA_SCRIPT = '    <script src="assets/js/beta-tools.js" defer></script>\n';
 
 /* קובצי האפליקציה שמקבלים עותק מבודד. data.js/geo.js/vendor נשארים משותפים (נתונים, לא קוד). */
 const COPIES = [
-  "styles.css",
-  "pwa.css",
-  "store.js",
-  "app.js",
-  "map.js",
-  "ui.js",
-  "dyk-facts.js",
-  "sw-register.js"
+  "css/styles.css",
+  "css/pwa.css",
+  "js/store.js",
+  "js/app.js",
+  "js/map.js",
+  "js/ui.js",
+  "js/dyk-facts.js",
+  "js/sw-register.js"
 ];
 
 /* ב-beta אין התקנת PWA: המניפסט מוסר והסקריפט הזה אינו נטען. */
-const PWA_SCRIPT = '<script src="assets/pwa.js" defer></script>';
+const PWA_SCRIPT = '<script src="assets/js/pwa.js" defer></script>';
 
 function fail(message) {
   console.error("make-beta: " + message);
@@ -69,18 +69,18 @@ function build(source) {
   if (manifestRemoved === output) fail("לא נמצא link rel=manifest ב-app.html");
   output = manifestRemoved;
 
-  const pwaScriptRegex = /<script src="assets\/pwa\.js" defer><\/script>/;
+  const pwaScriptRegex = /<script src="assets\/js\/pwa\.js" defer><\/script>/;
   if (!pwaScriptRegex.test(output)) fail("לא נמצאה שורת pwa.js ב-app.html");
   output = output.replace(pwaScriptRegex, "");
 
   COPIES.forEach((name) => {
     const from = "assets/" + name;
     if (!output.includes(from)) fail("app.html אינו טוען את " + from);
-    output = output.split(from).join("assets/beta/" + name);
+    output = output.split(from).join("assets/beta/" + path.basename(name));
   });
 
   if (!output.includes("</body>")) fail("לא נמצא </body> ב-app.html");
-  if (output.includes("assets/beta-tools.js")) fail("app.html כבר טוען את beta-tools.js — בדוק את המקור");
+  if (output.includes("assets/js/beta-tools.js")) fail("app.html כבר טוען את beta-tools.js — בדוק את המקור");
   output = output.replace("</body>", BETA_SCRIPT + "  </body>");
 
   return output;
@@ -90,7 +90,7 @@ function copyAssets() {
   fs.mkdirSync(BETA_ASSETS, { recursive: true });
   COPIES.forEach((name) => {
     const from = path.join(ASSETS, name);
-    const to = path.join(BETA_ASSETS, name);
+    const to = path.join(BETA_ASSETS, path.basename(name));
     if (!fs.existsSync(from)) fail("קובץ חסר: " + from);
     fs.copyFileSync(from, to);
   });
@@ -99,7 +99,7 @@ function copyAssets() {
 function staleCopies() {
   return COPIES.filter((name) => {
     const from = path.join(ASSETS, name);
-    const to = path.join(BETA_ASSETS, name);
+    const to = path.join(BETA_ASSETS, path.basename(name));
     if (!fs.existsSync(to)) return true;
     return !fs.readFileSync(from).equals(fs.readFileSync(to));
   });
