@@ -65,11 +65,11 @@ node tools/make-beta.js --check
 welcome.html          דף הבית וההסבר
 app.html              היומן עצמו
 assets/data.js        מאגר הרחובות
-assets/app.js         לוגיקת היומן, החיפוש, הסינון והסטטיסטיקות
-assets/map.js         המפה ושכבות האריחים
-assets/store.js       אחסון, סניטציה, גיבוי וייבוא/ייצוא
+assets/js/app.js         לוגיקת היומן, החיפוש, הסינון והסטטיסטיקות
+assets/js/map.js         המפה ושכבות האריחים
+assets/js/store.js       אחסון, סניטציה, גיבוי וייבוא/ייצוא
 assets/geo.js         גיאומטריית הרחובות
-assets/dyk-facts.js   כרטיסי «הידעת?»
+assets/js/dyk-facts.js   כרטיסי «הידעת?»
 sw.js                 Service Worker ופעולה ללא רשת
 tests/store.test.js   בדיקות שכבת האחסון
 tools/verify.js       בדיקות הפרויקט

@@ -12,7 +12,7 @@
  */
 "use strict";
 
-const CACHE_NAME = "jlm-shell-v5";
+const CACHE_NAME = "jlm-shell-v6";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -22,18 +22,19 @@ const PRECACHE = [
   "./app.html",
   "./welcome.html",
   "./manifest.webmanifest",
-  "./assets/styles.css",
-  "./assets/pwa.css",
-  "./assets/pwa.js",
+  "./assets/css/styles.css",
+  "./assets/css/landing.css",
+  "./assets/css/pwa.css",
+  "./assets/js/pwa.js",
   "./assets/data.js",
   "./assets/geo.js",
   "./assets/main-streets.js",
-  "./assets/app.js",
-  "./assets/store.js",
-  "./assets/map.js",
-  "./assets/ui.js",
-  "./assets/dyk-facts.js",
-  "./assets/sw-register.js",
+  "./assets/js/app.js",
+  "./assets/js/store.js",
+  "./assets/js/map.js",
+  "./assets/js/ui.js",
+  "./assets/js/dyk-facts.js",
+  "./assets/js/sw-register.js",
   "./assets/vendor/leaflet/leaflet.js",
   "./assets/vendor/leaflet/leaflet.css",
   "./assets/icons/icon-192.png",
@@ -49,14 +50,10 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
+      // A failed shell download must reject installation: the previous worker
+      // and its offline cache remain active until a complete update is ready.
       .then((cache) => cache.addAll(PRECACHE))
-      .catch(() => {
-        /* התקנה חלקית — לא מפילים את ההתקנה */
-      })
       .then(() => precacheFacts())
-      .catch(() => {
-        /* מאגר העובדות לא נטען — המשתמש יקבל אותו בביקור הראשון */
-      })
       .then(() => self.skipWaiting())
   );
 });
@@ -84,7 +81,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME && key !== FACT_CACHE)
+            .filter((key) => key.startsWith("jlm-shell-") && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
       )

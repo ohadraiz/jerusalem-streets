@@ -65,11 +65,11 @@ Decision and task history remains under `docs/agents/` for lookup, but it is not
 welcome.html          landing page and explanation
 app.html              the journal
 assets/data.js        street dataset
-assets/app.js         journal, search, filter, and statistics logic
-assets/map.js         map and tile layers
-assets/store.js       storage, sanitization, backup, and import/export
+assets/js/app.js         journal, search, filter, and statistics logic
+assets/js/map.js         map and tile layers
+assets/js/store.js       storage, sanitization, backup, and import/export
 assets/geo.js         street geometry
-assets/dyk-facts.js   “Did you know?” cards
+assets/js/dyk-facts.js   “Did you know?” cards
 sw.js                 service worker and offline support
 tests/store.test.js   storage-layer tests
 tools/verify.js       project checks

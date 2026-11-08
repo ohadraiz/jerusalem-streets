@@ -6,7 +6,7 @@
  * מעקה פוקוס בפאנל המידע (dialog), ופתיחה אוטומטית כשמיקוד נכנס לפאנל סגור.
  *
  * לא נוגע בנתונים, באחסון, ב-JLMAPI/JLMBus/JLM_GEO ולא בגיאומטריה של המפה.
- * המפה מתעדכנת בעצמה באמצעות ResizeObserver שכבר קיים ב-assets/map.js.
+ * המפה מתעדכנת בעצמה באמצעות ResizeObserver שכבר קיים ב-assets/js/map.js.
  */
 (function () {
   "use strict";

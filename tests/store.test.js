@@ -1,5 +1,5 @@
 /**
- * בדיקות יחידה לשכבת האחסון (assets/store.js) — ללא תלויות.
+ * בדיקות יחידה לשכבת האחסון (assets/js/store.js) — ללא תלויות.
  * הרצה: node tests/store.test.js
  */
 const fs = require("node:fs");
@@ -26,7 +26,7 @@ function createStorageMock() {
 function loadStore(storage) {
   const sandbox = { localStorage: storage };
   sandbox.window = sandbox;
-  const code = fs.readFileSync(path.join(ROOT, "assets", "store.js"), "utf8");
+  const code = fs.readFileSync(path.join(ROOT, "assets", "js", "store.js"), "utf8");
   new Function("window", "localStorage", code)(sandbox, storage);
   return sandbox.JLMStore;
 }
