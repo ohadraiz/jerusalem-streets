@@ -44,6 +44,8 @@
   var flatListPage = 1; // for paginated flat list
   /* כרטיס ביקור מורחב זמנית — לחיצה מחוץ לו מצמצמת אותו */
   var expandedVisitId = null;
+  /* שורה שפעולות המשנה שלה (Google Maps, מחיקה) פתוחות — אחת בכל פעם */
+  var moreRowId = null;
   var listReturnScrollY = 0;
 
   /* שכונות שכבר חוגגו כ"הושלמה" בסשן הנוכחי — מונע חגיגה כפולה */
@@ -678,6 +680,20 @@
       .toLowerCase();
   }
 
+  /* מקפים (רגיל, מקף עברי, קו מפריד) מחברים מילים בשמות רחובות; בחיפוש הם שקולים לרווח. */
+  var HYPHENS = /[-־‐-―]/g;
+  var HAS_HYPHEN = /[-־‐-―]/;
+
+  /** טקסט לחיפוש: כמו normalize, ומקף נחשב לרווח — "א נאוורס" מוצא את "א-נאוורס" */
+  function searchText(text) {
+    return normalize(String(text || "").replace(HYPHENS, " "));
+  }
+
+  /** "רחוב אחד" / "12 רחובות" — בלי "1 רחובות" */
+  function streetsLabel(count) {
+    return count === 1 ? "רחוב אחד" : formatNumber(count) + " רחובות";
+  }
+
   function escapeHtml(text) {
     return String(text)
       .replace(/&/g, "&amp;")
@@ -754,6 +770,9 @@
     var text = percentValue(visited, total).toFixed(1);
     /* 2,153 מתוך 2,154 = 99.95% — אסור להציג "100.0%" כשעדיין נשאר רחוב אחד */
     if (visited < total && parseFloat(text) >= 100) text = "99.9";
+    /* רחוב ראשון מתוך אלפים מתעגל ל-0.0% — מציגים "פחות מ-0.1%" כדי שהתקדמות אמיתית
+       לא תיראה כאפס. U+2066/U+2069 שומרים על הסדר "<0.1%" בתוך טקסט עברי. */
+    if (visited > 0 && parseFloat(text) === 0) return "⁦<0.1%⁩";
     return text + "%";
   }
 
@@ -770,13 +789,30 @@
   /* ---------- סינון ---------- */
 
   var searchIndex = Object.create(null);
+  /* שם הרחוב בלבד (בלי השכונה) — לדירוג התוצאות לפי קרבה לשאילתה */
+  var searchNames = Object.create(null);
   var searchRenderTimer = 0;
 
   function rebuildIndex() {
     searchIndex = Object.create(null);
+    searchNames = Object.create(null);
     allStreets().forEach(function (street) {
-      searchIndex[street.id] = normalize(street.name + " " + (street.area || ""));
+      var name = String(street.name || "");
+      var key = searchText(name + " " + (street.area || ""));
+      /* שם עם מקף נמצא גם בכתיב מחובר: "אנאוורס" */
+      if (HAS_HYPHEN.test(name)) key += " " + normalize(name.replace(HYPHENS, ""));
+      searchIndex[street.id] = key;
+      searchNames[street.id] = searchText(name);
     });
+  }
+
+  /** דירוג התאמה: 0 שם זהה לשאילתה, 1 שם שמתחיל בה, 2 מילה בשם שמתחילה בה, 3 כל התאמה אחרת */
+  function searchRank(street, query) {
+    var name = searchNames[street.id] || "";
+    if (name === query) return 0;
+    if (name.indexOf(query) === 0) return 1;
+    if ((" " + name).indexOf(" " + query) !== -1) return 2;
+    return 3;
   }
 
   function passesStatus(street) {
@@ -787,7 +823,7 @@
   }
 
   function visibleStreets() {
-    var query = normalize(filters.query);
+    var query = searchText(filters.query);
     return allStreets().filter(function (street) {
       if (filters.area !== "all" && (street.area || "אחר") !== filters.area) return false;
       if (!passesStatus(street)) return false;
@@ -806,9 +842,17 @@
     return listView === "all" || isSearchMode();
   }
 
-  /** רחובות לתצוגה השטוחה — לפי מיון האותיות, בלי לשנות את סדר הנתונים */
+  /**
+   * רחובות לתצוגה השטוחה — לפי מיון האותיות, בלי לשנות את סדר הנתונים.
+   * בחיפוש ההתאמה הקרובה ביותר קודמת ("יפו" לפני "בן יפונה"), ובתוך כל דרגה — לפי האותיות.
+   */
   function flatStreets() {
+    var query = isSearchMode() ? searchText(filters.query) : "";
     return visibleStreets().slice().sort(function (a, b) {
+      if (query) {
+        var rank = searchRank(a, query) - searchRank(b, query);
+        if (rank) return rank;
+      }
       var order = String(a.name || "").localeCompare(String(b.name || ""), "he");
       return streetSortMode === "desc" ? -order : order;
     });
@@ -922,6 +966,9 @@
       "https://www.google.com/maps/search/?api=1&query=" +
       encodeURIComponent([street.name, street.area, "ירושלים"].filter(Boolean).join(", "));
     var visitLabel = (visited ? "בטל את סימון הביקור ב" : "סמן שביקרתי ב") + name;
+    /* שורה קומפקטית: שם, שכונה וסימון ביקור. Google Maps ומחיקה נפתחים בכפתור "עוד". */
+    var moreOpen = moreRowId === street.id;
+    var extraId = "street-extra-" + escapeHtml(street.id);
 
     return (
       '<li class="street' + (visited ? " is-visited" : "") + '" data-id="' + escapeHtml(street.id) + '"' +
@@ -937,9 +984,14 @@
               ' aria-label="' + visitLabel + '" title="' + visitLabel + '">' +
               (visited ? "ביקרתי ✓" : "סמן ביקור") +
             "</button>" +
-            '<a class="street__maps" href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer">פתח ב-Google Maps ↗</a>' +
-            '<button type="button" class="street__delete" data-action="delete-street"' +
-              ' aria-label="מחק את הרחוב ' + name + ' מהרשימה ומהמפה" title="מחיקת הרחוב מהרשימה ומהמפה">מחק</button>' +
+            '<button type="button" class="street__more" data-action="row-more"' +
+              ' aria-expanded="' + (moreOpen ? "true" : "false") + '" aria-controls="' + extraId + '"' +
+              ' aria-label="פעולות נוספות לרחוב ' + name + '" title="פתיחה ב-Google Maps ומחיקה">עוד</button>' +
+            '<div class="street__extra" id="' + extraId + '"' + (moreOpen ? "" : " hidden") + ">" +
+              '<a class="street__maps" href="' + escapeHtml(mapsUrl) + '" target="_blank" rel="noopener noreferrer">פתח ב-Google Maps ↗</a>' +
+              '<button type="button" class="street__delete" data-action="delete-street"' +
+                ' aria-label="מחק את הרחוב ' + name + ' מהרשימה ומהמפה" title="מחיקת הרחוב מהרשימה ומהמפה">מחק</button>' +
+            "</div>" +
           "</div>" +
           (visited
              ? '<div class="street__details' + (detailsExpanded ? " is-expanded" : "") + '">' +
@@ -1026,7 +1078,7 @@
             escapeHtml(area.area) +
           "</button>" +
           '<span class="area-group__count" dir="ltr">' + area.visited + "/" + area.total + "</span>" +
-          '<span class="area-group__pct">' + percentText(area.visited, area.total) + "</span>" +
+          '<span class="area-group__pct">' + escapeHtml(percentText(area.visited, area.total)) + "</span>" +
           '<span class="area-group__bar" aria-hidden="true"><span style="width:' + percent.toFixed(2) + '%"></span></span>' +
           areaBadgeMarkup(done, manual) +
           '<button type="button" class="area-group__toggle" data-action="area-toggle" data-area="' + escapeHtml(area.area) + '"' +
@@ -1051,7 +1103,7 @@
       '<div class="area-panel" id="' + panelId + '">' +
         '<div class="area-card">' +
           '<p class="area-card__title">שכונת ' + escapeHtml(area.area) + ": " + area.visited + " מתוך " + area.total +
-            " רחובות סומנו — " + percentText(area.visited, area.total) + (isManualComplete ? " · הושלמה ידנית" : "") + "</p>" +
+            " רחובות סומנו — " + escapeHtml(percentText(area.visited, area.total)) + (isManualComplete ? " · הושלמה ידנית" : "") + "</p>" +
           '<span class="area-card__bar" aria-hidden="true"><span style="width:' + percent.toFixed(2) + '%"></span></span>' +
           '<div class="area-card__actions">' +
             '<button type="button" class="btn btn--small" data-action="batch-mark" data-area="' + escapeHtml(area.area) + '"' +
@@ -1101,7 +1153,7 @@
       slice.map(streetRow).join("") + (totalPages > 1 ? paginationMarkup(totalPages, "bottom") : "");
 
     el.count.textContent =
-      formatNumber(total) + " רחובות" +
+      streetsLabel(total) +
       (total > PAGE_SIZE ? " · עמוד " + flatListPage + " מתוך " + totalPages : "");
 
     return { count: total };
@@ -1264,9 +1316,12 @@
     if (!el.resultCount) return;
     var text;
     if (isSearchMode()) {
-      text = count === 0 ? "לא נמצאו תוצאות" : formatNumber(count) + " תוצאות";
+      text = count === 0 ? "לא נמצאו תוצאות" : count === 1 ? "תוצאה אחת" : formatNumber(count) + " תוצאות";
     } else if (listView === "all") {
-      text = formatNumber(count) + " רחובות" + (filters.area === "all" ? "" : " · " + filters.area);
+      /* בלי סינון, המספר הכולל כבר מופיע ברמז שלצד הכפתור — לא חוזרים עליו */
+      text = filters.area === "all" && count === allStreets().length
+        ? "מציג את כל הרחובות"
+        : streetsLabel(count) + (filters.area === "all" ? "" : " · " + filters.area);
     } else {
       text = filters.area === "all" ? "מציג את כל הרחובות" : "שכונה: " + filters.area;
     }
@@ -1280,7 +1335,9 @@
     if (query) {
       message = count === 0
         ? "לא נמצאו רחובות עבור " + query
-        : "נמצאו " + formatNumber(count) + " רחובות עבור " + query;
+        : count === 1
+          ? "נמצא רחוב אחד עבור " + query
+          : "נמצאו " + formatNumber(count) + " רחובות עבור " + query;
     }
     if (el.searchStatus.textContent !== message) el.searchStatus.textContent = message;
   }
@@ -1298,9 +1355,12 @@
     el.statPct.textContent = percentText(visited, total);
 
     el.progressBar.style.width = percent.toFixed(2) + "%";
-    el.progressText.textContent =
-      formatNumber(visited) + " מתוך " + formatNumber(total) + " רחובות (" + percentText(visited, total) +
-      ") — נשארו " + formatNumber(left) + ".";
+    /* שורה אחת קצרה; "נשארו" הוא חלק נפרד, כדי שמסך צר יוכל לוותר עליו בלי לחתוך טקסט */
+    el.progressText.textContent = formatNumber(visited) + " מתוך " + formatNumber(total);
+    var leftNote = document.createElement("span");
+    leftNote.className = "progress__left";
+    leftNote.textContent = " · נשארו " + formatNumber(left);
+    el.progressText.appendChild(leftNote);
 
     var rows = sortedAreaList();
 
@@ -1333,6 +1393,8 @@
 
     renderAchievements();
     renderAreaOptions();
+    /* היעד היומי נספר מאותם ביקורים — מתעדכן עם כל שינוי, לא רק בטעינה */
+    renderDailyGoal();
   }
 
   /**
@@ -1788,7 +1850,9 @@
     var ok = false;
     if (map && typeof map.zoomToStreet === "function") {
       try {
-        ok = map.zoomToStreet(id, 16);
+        /* בחירה מהרשימה פותחת את אותו כרטיס שנפתח בלחיצה על הרחוב במפה,
+           כך שברור איזה רחוב נבחר גם כשהרשימה מתכווצת במסך צר. */
+        ok = map.zoomToStreet(id, 16, { openCard: true });
       } catch (error) {
         ok = false;
       }
@@ -1830,6 +1894,24 @@
     }
     window.clearTimeout(highlightTimer);
     // Don't auto-clear - will be cleared by clicking anywhere on screen
+  }
+
+  /** מציג או מסתיר את פעולות המשנה של שורה אחת, בלי לרנדר מחדש את הרשימה */
+  function setRowMore(id, open) {
+    var row = findRow(id);
+    if (!row) return;
+    var button = row.querySelector('[data-action="row-more"]');
+    var extra = row.querySelector(".street__extra");
+    if (button) button.setAttribute("aria-expanded", open ? "true" : "false");
+    if (extra) extra.hidden = !open;
+  }
+
+  /** כפתור "עוד": פותח את פעולות המשנה של השורה וסוגר את אלה של השורה הקודמת */
+  function toggleRowMore(id) {
+    var open = moreRowId !== id;
+    if (moreRowId && moreRowId !== id) setRowMore(moreRowId, false);
+    moreRowId = open ? id : null;
+    setRowMore(id, open);
   }
 
   /** מחזיר מיקוד לפעולה מסוימת בשורה — למשל אחרי שסימון ביקור מחליף את השורה */
@@ -2306,7 +2388,8 @@
     if (event.key !== "Enter") return;
     event.preventDefault();
 
-    var list = visibleStreets();
+    /* אותו סדר שמוצג ברשימה — כך Enter קופץ לתוצאה העליונה ולא לראשונה בסדר הנתונים */
+    var list = flatStreets();
     if (!list.length) {
       announce("אין תוצאות לקפיצה");
       return;
@@ -2368,7 +2451,7 @@
     announce(
       filters.area === "all"
         ? "מוצגות כל השכונות"
-        : "מסונן לשכונה " + filters.area + " — " + formatNumber(visibleStreets().length) + " רחובות."
+        : "מסונן לשכונה " + filters.area + " — " + streetsLabel(visibleStreets().length) + "."
     );
   });
 
@@ -2513,6 +2596,14 @@
       if (visitRow) {
         toggleStreet(visitRow.dataset.id, { focusAction: "toggle-visit" });
       }
+      return;
+    }
+
+    var more = target.closest('[data-action="row-more"]');
+    if (more) {
+      event.preventDefault();
+      var moreRow = more.closest("[data-id]");
+      if (moreRow) toggleRowMore(moreRow.dataset.id);
       return;
     }
 
