@@ -2584,18 +2584,18 @@ body.dyk-modal-open {
   display: none;
 }
 
+/* סגור: "+", פתוח: "−" — סימן שונה לכל מצב (סיבוב של "−" נראה זהה) */
 .faq__question::after {
-  content: "−";
+  content: "+";
   margin-inline-start: auto;
   color: var(--ink-soft);
-  transition: transform 160ms ease;
   font-size: 1.25rem;
   line-height: 1;
 }
 
 .faq[open] .faq__question::after,
 .faq__item[open] .faq__question::after {
-  transform: rotate(180deg);
+  content: "−";
 }
 
 .faq__answer {
@@ -3514,6 +3514,10 @@ body.app-shell {
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  /* The card and the open list options are fixed height; without scrolling here
+     they would squeeze the list itself down to nothing. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .app-shell .rail .list-section__head {
@@ -3526,7 +3530,8 @@ body.app-shell {
 
 .app-shell .rail .street-list {
   flex: 1 1 auto;
-  min-height: 0;
+  /* Never collapse to zero under the street card and the open list options. */
+  min-height: 8.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-inline-end: 0.15rem;
@@ -4163,6 +4168,13 @@ body.app-shell {
 .app-shell .rail .list-options[open] .list-options__summary::after { content: "▴"; }
 .app-shell .rail .list-options__summary:focus-visible { outline: 3px solid var(--shell-focus); outline-offset: 2px; }
 .app-shell .rail .list-options .list-controls { padding-block: 0.45rem; }
+/* A street card plus a fully open options panel would push the list off screen:
+   keep the options compact and scrollable while the card is showing. */
+.app-shell .street-card:not([hidden]) ~ .list-options[open] {
+  max-height: 8.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 .app-shell .rail .street.is-highlighted {
   border: 3px solid var(--good);
   box-shadow: 0 0 0 3px var(--good-soft);
@@ -4173,3 +4185,203 @@ body.app-shell {
   background: var(--good-soft); color: var(--ink); font-size: 0.78rem; font-weight: 700;
 }
 
+
+/* ---------- UX round: list density, selection feedback and small fixes ---------- */
+
+/* Rows keep their own height inside the fixed-height scroll area. Neighbourhood
+   groups have overflow:hidden, so without this the grid shrinks them to a sliver. */
+.app-shell .rail .street-list { grid-auto-rows: max-content; align-content: start; }
+
+/* Compact street row: name with the neighbourhood beneath it, then the visit
+   button and a "more" button. Google Maps and delete open on request. */
+.app-shell .rail .street { padding: 0.3rem 0.7rem; }
+.app-shell .rail .street__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0 0.45rem;
+}
+.app-shell .rail .street__name {
+  grid-column: 1; grid-row: 1;
+  display: block; width: 100%; min-width: 0;
+  padding-block: 0.2rem 1.25rem;
+  line-height: 1.3; overflow-wrap: anywhere;
+}
+/* The neighbourhood sits in the lower part of the name's touch target. */
+.app-shell .rail .street__area {
+  grid-column: 1; grid-row: 1;
+  align-self: end; justify-self: start;
+  max-width: 100%; margin-block-end: 0.25rem; padding: 0;
+  border: 0; border-radius: 0; background: transparent;
+  overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+.app-shell .rail .street__dyk { grid-column: 2; grid-row: 1; }
+.app-shell .rail .street__visit { grid-column: 3; grid-row: 1; }
+.app-shell .rail .street__more {
+  grid-column: 4; grid-row: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.75rem; min-height: 2.25rem; padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; color: var(--ink);
+  font: 600 0.8rem/1.2 var(--font); cursor: pointer;
+}
+.app-shell .rail .street__more:hover,
+.app-shell .rail .street__more[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-text); }
+.app-shell .rail .street__more:focus-visible { outline: 3px solid var(--shell-focus); outline-offset: 2px; }
+.app-shell .rail .street__selected-badge { grid-column: 1 / -1; justify-self: start; margin-block: 0.1rem 0.3rem; }
+.app-shell .rail .street__extra {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem;
+  margin-block: 0.1rem 0.25rem; padding-block-start: 0.3rem;
+  border-block-start: 1px dashed var(--line);
+}
+.app-shell .rail .street__extra[hidden] { display: none; }
+.app-shell .rail .street__extra .street__maps { margin-inline-start: 0; }
+.app-shell .rail .street__extra .street__delete { margin-inline-start: auto; }
+@media (hover: none) and (pointer: coarse) {
+  .app-shell .rail .street__more { min-width: 44px; min-height: 44px; }
+}
+
+/* Daily goal: label, progress bar and count on one line. */
+.daily-goal {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-block: 0.6rem; padding: 0.5rem 0.75rem;
+  border: 1px solid var(--stone-200); border-radius: 12px;
+  background: var(--stone-50); color: var(--ink); font-size: 0.9rem;
+}
+.daily-goal__label { font-weight: 600; white-space: nowrap; }
+.daily-goal__progress {
+  flex: 1 1 auto; min-width: 2rem; height: 8px;
+  border-radius: 999px; background: var(--stone-200); overflow: hidden;
+}
+.daily-goal__bar { display: block; width: var(--pct, 0%); height: 100%; border-radius: inherit; background: var(--accent); }
+.daily-goal--done .daily-goal__bar { background: var(--good); }
+.daily-goal__count, .daily-goal__streak { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+
+/* Info panel: the three links read as separate links, not as one sentence. */
+.app-shell .info-about__links { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
+@media (hover: none) and (pointer: coarse) {
+  .app-shell .info-about__links a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+@media (min-width: 621px) and (max-width: 900px) {
+  /* Tablet drawer: the collapsed chip sits in the progress pill's corner, so the pill moves below it. */
+  .app-shell:has(#rail[data-sheet="collapsed"]:not(.is-closed)) .topbar__progress {
+    inset-block-start: calc(100% + 0.5rem + 68px);
+  }
+}
+
+@media (max-width: 620px) {
+  /* Neighbourhood row: name and toggle on the first line; count, bar and percent below. */
+  .app-shell .rail .area-group__head {
+    grid-template-columns: auto minmax(3.5rem, 1fr) auto auto;
+    grid-template-areas:
+      "name  name badge toggle"
+      "count bar  pct   toggle";
+  }
+  .app-shell .rail .area-group__pct { min-width: 0; }
+}
+
+@media (max-width: 480px) {
+  /* The drawer sizes stay available on a phone, but compactly: the three labels
+     are shorter than the space a full-width row would take. */
+  .app-shell .sheet-states { margin-block: 0.15rem 0.35rem; padding: 1px; }
+  .app-shell .sheet-states button { min-height: 44px; padding: 0.15rem 0.1rem; font-size: 0.74rem; line-height: 1.2; }
+  .app-shell .rail .list-section__title {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  .app-shell .topbar__progress .progress__left { display: none; }
+}
+
+/* ---------- Phone: the street rail is a bottom sheet, so the map stays visible ----------
+   A side drawer on a 390px phone leaves almost no map, and the list is exactly the place
+   from which the map is used. On phones the rail becomes a bottom sheet: "half" shows the
+   map above the list, "expanded" is a reading mode, "collapsed" is a slim bar at the
+   bottom that still reports the result count. */
+@media (max-width: 620px) {
+  .app-shell .rail:not(.is-closed) {
+    inset-block: auto calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    inset-inline: 0.5rem;
+    width: auto;
+    border-radius: 18px;
+    padding: 0.35rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell .rail:not(.is-closed)[data-sheet="half"] {
+    width: auto;
+    height: min(56vh, 34rem);
+    height: min(56dvh, 34rem);
+  }
+  .app-shell .rail:not(.is-closed)[data-sheet="expanded"] {
+    width: auto;
+    height: min(86vh, 46rem);
+    height: min(86dvh, 46rem);
+  }
+  .app-shell .rail:not(.is-closed)[data-sheet="collapsed"] {
+    width: auto;
+    height: auto;
+    min-height: 3.1rem;
+    padding-block: 0.3rem;
+    inset-block-start: auto;
+    inset-block-end: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell .rail.is-closed { transform: translateY(115%); }
+  /* A grab handle belongs here: the natural gesture on a bottom sheet is vertical. */
+  .app-shell .rail .sheet-handle { display: flex; }
+  .app-shell .rail[data-sheet="collapsed"] .sheet-handle { display: none; }
+  .app-shell .rail[data-sheet="collapsed"] .rail__top {
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .app-shell .rail[data-sheet="collapsed"] .rail__title { display: none; }
+  .app-shell .rail[data-sheet="collapsed"] .rail__close { display: none; }
+  .app-shell .rail[data-sheet="collapsed"] .sheet-peek { display: block; flex: 1 1 auto; }
+  .app-shell .rail[data-sheet="collapsed"] .sheet-expand { flex: none; width: auto; min-width: 0; margin: 0; }
+}
+
+/* ---------- Street card in the rail: it sits above the list it belongs to ---------- */
+/* Close is an icon in the corner instead of a full-width striped button: the card's
+   first line belongs to the street name, and the actions below must stay in view. */
+.app-shell .street-card { position: relative; }
+.app-shell .street-card__close {
+  position: absolute; inset-block-start: 0.55rem; inset-inline-end: 0.55rem;
+  display: grid; place-items: center;
+  width: 2.75rem; min-width: 2.75rem; height: 2.75rem; min-height: 2.75rem;
+  padding: 0; border-radius: 50%;
+  font: 700 1.1rem/1 var(--font);
+}
+.app-shell .street-card .map-popup__title { padding-inline-end: 3rem; }
+/* The card opens from the list, right above the row it describes: "מצא ברשימה"
+   would only scroll to that row, so it is left out of the rail card. */
+.app-shell .street-card .map-popup__find { display: none; }
+
+/* Desktop progress pill holds one short line: "0 מתוך 2,424 · נשארו 2,424". */
+@media (min-width: 901px) {
+  .app-shell .topbar__progress { max-width: min(19rem, calc(100vw - 2rem)); }
+  .app-shell .topbar__progress .progress__text { white-space: nowrap; }
+}
+
+/* ---------- Install banner versus the street list ---------- */
+/* The banner is fixed to the bottom edge, where the list also lives: on phones and
+   tablets it would cover rows, so it waits until the list is out of the way. */
+@media (max-width: 900px) {
+  body:has(#rail:not(.is-closed):not([data-sheet="collapsed"])) .pwa-install { display: none; }
+}
+@media (max-width: 620px) {
+  body:has(#rail:not(.is-closed)[data-sheet="collapsed"]) .pwa-install {
+    inset-block-end: calc(4.4rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Clear of the map key and the OpenStreetMap credit that sit in the bottom corner. */
+@media (min-width: 621px) {
+  body .pwa-install { inset-block-end: calc(4.8rem + env(safe-area-inset-bottom, 0px)); }
+}
+/* Desktop: the list is a sidebar, so the banner belongs to the map column beside it. */
+@media (min-width: 901px) {
+  body .pwa-install {
+    inset-inline-start: calc(410px + 1.6rem);
+    inset-inline-end: 0.75rem;
+  }
+  /* With the list closed the whole width is map again. */
+  body:has(#rail.is-closed) .pwa-install { inset-inline-start: 0.75rem; }
+}

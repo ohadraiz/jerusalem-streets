@@ -1086,8 +1086,11 @@
       if (destination && typeof destination.focus === "function") destination.focus();
     }
   }
-  function selectStreetCard(street) {
+  /* focusCard=false כשהבחירה מגיעה מהרשימה: המשתמש נמצא ברשימה, ואסור להעביר
+     את המיקוד למפה. הכרטיס עדיין נפתח, וה-live region מכריז על הבחירה. */
+  function selectStreetCard(street, focusCard) {
     if (!street || !cardHost) return;
+    var moveFocus = focusCard !== false;
     var active = document.activeElement;
     var insideCard = cardHost.contains(active);
     var opener = insideCard && selectedCard ? selectedCard.opener : active;
@@ -1098,7 +1101,9 @@
     var close = document.createElement("button");
     close.type = "button";
     close.className = "street-card__close";
-    close.textContent = "סגירת פרטי הרחוב";
+    close.textContent = "×";
+    close.setAttribute("aria-label", "סגירת פרטי הרחוב");
+    close.title = "סגירה";
     close.addEventListener("click", function () { closeSelectedCard(true); });
     cardHost.replaceChildren(close, content);
     cardHost.hidden = false;
@@ -1109,7 +1114,7 @@
     document.dispatchEvent(new CustomEvent("jlm-reveal-street-list"));
     var panel = cardHost.closest('[role="tabpanel"]');
     if (panel) panel.scrollTop = 0;
-    if (insideCard || (active && active.closest && active.closest('.street'))) close.focus({ preventScroll: true });
+    if (moveFocus && (insideCard || (active && active.closest && active.closest('.street')))) close.focus({ preventScroll: true });
     if (el.status) el.status.textContent = "נבחר הרחוב " + street.name + ". פרטי הרחוב מוצגים ברשימה.";
   }
   document.addEventListener("jlm-select-street", function (event) {
@@ -1379,7 +1384,7 @@
       maxWidth: 280,
       minWidth: 0,
       autoPanPaddingTopLeft: [18, Math.ceil(toolbarBottom) + 12],
-      autoPanPaddingBottomRight: [Math.ceil(railMapInset()) + 18, 18]
+      autoPanPaddingBottomRight: [Math.ceil(railMapInset()) + 18, Math.ceil(railMapBottomInset()) + 18]
     })
       .setLatLng(latlng)
       .setContent(content)
@@ -1584,15 +1589,37 @@
   }
 
   /* Give the map's right-side rail room without recreating or resizing Leaflet. */
+  /** On a phone the rail is a bottom sheet, not a side drawer: it hides map height, not width. */
+  function railIsBottomSheet() {
+    return !!(el.canvas && window.matchMedia && window.matchMedia("(max-width: 620px)").matches);
+  }
   function railMapInset() {
     var rail = document.getElementById('rail');
     if (!rail || rail.classList.contains('is-closed') || !el.canvas) return 0;
+    if (railIsBottomSheet()) return 0;
     /* The rail's width may still be animating when map navigation begins. */
     if (rail.dataset.sheet === 'collapsed' && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) return 84;
     var railRect = rail.getBoundingClientRect();
     var mapRect = el.canvas.getBoundingClientRect();
     if (railRect.right <= mapRect.left || railRect.left >= mapRect.right || railRect.bottom <= mapRect.top || railRect.top >= mapRect.bottom) return 0;
     return Math.min(mapRect.width * 0.65, Math.max(0, mapRect.right - railRect.left));
+  }
+  /* How much of the map height the open bottom sheet hides. */
+  function railMapBottomInset() {
+    var rail = document.getElementById('rail');
+    if (!rail || rail.classList.contains('is-closed') || !el.canvas || !railIsBottomSheet()) return 0;
+    var railRect = rail.getBoundingClientRect();
+    var mapRect = el.canvas.getBoundingClientRect();
+    if (railRect.top >= mapRect.bottom || railRect.bottom <= mapRect.top) return 0;
+    return Math.min(mapRect.height * 0.75, Math.max(0, mapRect.bottom - Math.max(railRect.top, mapRect.top)));
+  }
+  /* כמה מגובה המפה מסתיר סרגל הכלים הצף בראש המסך. */
+  function mapTopInset() {
+    if (!el.canvas) return 0;
+    var toolbar = document.querySelector('.topbar');
+    if (!toolbar) return 0;
+    var mapRect = el.canvas.getBoundingClientRect();
+    return Math.max(0, Math.min(mapRect.height, toolbar.getBoundingClientRect().bottom - mapRect.top));
   }
 
   var areaHighlightTimer = null;
@@ -1636,6 +1663,7 @@
       if (!fallbackBounds) return false;
       fitFallbackView(fallbackBounds);
       F.view.x += railMapInset() / (2 * F.view.scale);
+      F.view.y += railMapBottomInset() / (2 * F.view.scale);
       clampView();
       requestFallbackDraw();
       return true;
@@ -1666,7 +1694,7 @@
     var reduce = prefersReducedMotion();
     map.fitBounds(bounds.pad(0.08), {
       maxZoom: 16, animate: !reduce,
-      paddingTopLeft: [24, 90], paddingBottomRight: [Math.round(railMapInset()) + 24, 24]
+      paddingTopLeft: [24, 90], paddingBottomRight: [Math.round(railMapInset()) + 24, Math.round(railMapBottomInset()) + 24]
     });
 
     cancelAreaHighlight();
@@ -1685,15 +1713,23 @@
     return true;
   }
 
-  /** מקפיץ את המפה לרחוב ומדגיש אותו לכמה שניות במסלול Leaflet. */
-  function zoomToStreet(id, zoom) {
+  /**
+   * מקפיץ את המפה לרחוב ומדגיש אותו לכמה שניות במסלול Leaflet.
+   * options.openCard — פותח גם את כרטיס הרחוב ברשימה, בדיוק כמו לחיצה על הרחוב במפה,
+   * כך שבחירה מהרשימה לא משאירה את המשתמש בלי פרטי הרחוב.
+   */
+  function zoomToStreet(id, zoom, options) {
+    var openCard = !!(options && options.openCard);
     if (mode === "fallback") {
       var fallbackStreet = F.proj.filter(function (street) { return street.id === id; })[0];
       if (!fallbackStreet) return false;
       fitFallbackView(fallbackStreet.bbox);
       F.view.x += railMapInset() / (2 * F.view.scale);
+      /* מרכזים את הרחוב בחלק המפה שרואים: מתחת לסרגל העליון ומעל המגירה התחתונה. */
+      F.view.y += (railMapBottomInset() - mapTopInset()) / (2 * F.view.scale);
       clampView();
       requestFallbackDraw();
+      if (openCard) selectStreetCard(findSelectedStreet(id), false);
       return true;
     }
     if (mode !== "leaflet" || !map) return false;
@@ -1710,8 +1746,9 @@
     var reduce = prefersReducedMotion();
 
     var projectedCenter = map.project(center, targetZoom);
-    var visibleCenter = map.unproject(projectedCenter.add([railMapInset() / 2, 0]), targetZoom);
+    var visibleCenter = map.unproject(projectedCenter.add([railMapInset() / 2, (railMapBottomInset() - mapTopInset()) / 2]), targetZoom);
     map.flyTo(visibleCenter, targetZoom, { animate: !reduce, duration: 0.75 });
+    if (openCard) selectStreetCard(street, false);
 
     // ניווט לרחוב גובר על הדגשת שכונה שטרם הוחזרה
     cancelAreaHighlight();

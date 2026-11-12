@@ -434,8 +434,11 @@
   document.addEventListener('jlm-map-selection', function () {
     if (isMobile() && railIsOpen()) setSheetState(rail, 'rail', 'collapsed');
   });
+  /* בחירה מתוך הרשימה: הסרגל נשאר פתוח כדי שכרטיס הרחוב ייראה, ורק מפסיק
+     לכסות את כל המפה. סגירה מלאה כאן הייתה מסתירה בדיוק את מה שנבחר. */
   document.addEventListener('jlm-map-navigation', function () {
-    if (isMobile() && railIsOpen()) setSheetState(rail, 'rail', 'collapsed');
+    if (!isMobile() || !railIsOpen()) return;
+    if (sheetStateOf(rail, SHEET_RAIL_STATES) === 'expanded') setSheetState(rail, 'rail', 'half');
   });
   document.addEventListener('keydown', function (event) {
     var target = event.target;
