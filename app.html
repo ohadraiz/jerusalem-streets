@@ -96,14 +96,17 @@
     <!-- סרגל עליון קומפקטי מעל המפה: מיתוג, חיפוש, מד התקדמות ופתיחת הפאנלים -->
     <header class="topbar" role="banner">
       <div class="topbar__brand">
-        <h1 class="topbar__title"><a href="welcome.html">ירושלים ברגל</a></h1>
+        <h1 class="topbar__title"><a href="welcome.html"><img class="phone-brand-mark" src="assets/icons/icon-192.png" alt="" width="32" height="32" />ירושלים ברגל</a></h1>
         <p class="topbar__tagline">יומן ביקורים ברחובות ירושלים</p>
       </div>
 
       <section class="searchbar" role="search" aria-labelledby="search-label">
         <div class="searchbar__row">
           <div class="field field--grow">
-            <label class="field__label" id="search-label" for="search">חיפוש רחוב</label>
+            <label class="field__label" id="search-label" for="search">
+              <span class="visually-hidden">חיפוש רחוב</span>
+              <span id="first-visit-prompt" hidden>באיזה רחוב הייתם?</span>
+            </label>
             <div class="searchbar__control">
               <input
                 id="search"
@@ -133,6 +136,7 @@
       </section>
 
       <div class="topbar__progress">
+        <button type="button" class="phone-progress-link" aria-label="הצגת ההתקדמות שלי" aria-describedby="progress-text">רחובות שביקרתי</button>
         <p class="progress__text" id="progress-text">—</p>
         <div class="progress" aria-hidden="true">
           <div class="progress__track"><span id="progress-bar"></span></div>
@@ -146,8 +150,8 @@
           <span class="topbar__toggle-label">רשימה</span>
         </button>
         <button type="button" class="btn topbar__toggle" id="info-toggle" aria-controls="info-drawer" aria-expanded="false">
-          <span class="topbar__toggle-icon" aria-hidden="true">ℹ</span>
-          <span class="topbar__toggle-label">מידע</span>
+          <span class="settings-label"><span class="settings-gear" aria-hidden="true">⚙︎</span> הגדרות</span>
+          <bdi class="phone-map-credit" dir="ltr">© OpenStreetMap</bdi>
         </button>
       </div>
     </header>
@@ -191,7 +195,7 @@
         <div class="rail__top">
           <button type="button" class="rail__close" id="rail-close" aria-label="סגירת סרגל הרשימה">×</button>
           <h2 class="rail__title">הרחובות שלי</h2>
-          <button type="button" class="sheet-expand" data-sheet-target="half">הרחבה</button>
+          <button type="button" class="sheet-expand" data-sheet-target="half">פתיחת הרחובות</button>
           <button type="button" class="btn btn--small" id="random-street" title="מציע רחוב שטרם ביקרתם בו" aria-keyshortcuts="r">🎲 רחוב אקראי</button>
         </div>
 
@@ -224,6 +228,7 @@
 
             <button type="button" class="btn btn--quiet" id="clear-filters" aria-keyshortcuts="n" hidden>ניקוי סינון</button>
           </div>
+          <button type="button" class="phone-filter-results" aria-controls="panel-streets">הצגת הרחובות</button>
 
         </section>
 
@@ -295,11 +300,17 @@
 
       <aside class="info-drawer is-closed" id="info-drawer" role="dialog" aria-modal="true" aria-labelledby="info-drawer-title" hidden>
         <div class="info-drawer__top">
-          <h2 class="info-drawer__title" id="info-drawer-title">מידע</h2>
-          <button type="button" class="rail__close" id="info-close" aria-label="סגירת פאנל המידע">×</button>
+          <h2 class="info-drawer__title" id="info-drawer-title">הגדרות</h2>
+          <button type="button" class="rail__close" id="info-close" aria-label="סגירת ההגדרות">×</button>
         </div>
 
-        <div class="info-drawer__scroll" tabindex="0" aria-label="תוכן פאנל המידע, ניתן לגלילה">
+        <div class="info-drawer__scroll" tabindex="0" aria-label="תוכן ההגדרות, ניתן לגלילה">
+        <section class="phone-map-sources" aria-labelledby="map-sources-title">
+          <h3 id="map-sources-title">מקורות המפה</h3>
+          <div id="map-source-links" dir="ltr">
+            <a class="map-data-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+          </div>
+        </section>
         <section class="stats" aria-labelledby="stats-title">
           <h2 class="visually-hidden" id="stats-title">סיכום</h2>
 
@@ -379,7 +390,7 @@
           <details class="faq__item">
             <summary class="faq__question"><h3 class="faq__q">איך מגבים או מעבירים את היומן למכשיר אחר?</h3></summary>
             <div class="faq__answer">
-              <p>בפאנל המידע יש כפתור <strong>ייצוא</strong> שיוריד קובץ JSON עם כל הביקורים, ההערות, הסיומים הידניים וההגדרות. במכשיר השני לוחצים <strong>ייבוא</strong> ובוחרים את הקובץ — הנתונים משוחזרים. הגיבוי עשוי להכיל פרטים אישיים שכתבתם בהערות, ולכן יש לשתף אותו בזהירות.</p>
+              <p>בהגדרות יש כפתור <strong>ייצוא</strong> שיוריד קובץ JSON עם כל הביקורים, ההערות, הסיומים הידניים וההגדרות. במכשיר השני לוחצים <strong>ייבוא</strong> ובוחרים את הקובץ — הנתונים משוחזרים. הגיבוי עשוי להכיל פרטים אישיים שכתבתם בהערות, ולכן יש לשתף אותו בזהירות.</p>
             </div>
           </details>
           <details class="faq__item">

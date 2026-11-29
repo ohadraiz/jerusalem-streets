@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#b5601f" />
+    <meta name="theme-color" content="#153e36" />
     <title>ירושלים ברגל — מעקב הליכות ברחובות ירושלים</title>
     <meta
       name="description"
@@ -67,35 +67,21 @@
       <section class="l-hero" aria-labelledby="hero-title">
         <div class="l-hero__inner">
           <div class="l-hero__text">
-            <p class="l-eyebrow">יומן הליכות בעיר</p>
-            <h1 class="l-hero__title" id="hero-title">
-              ירושלים ברגל: כל רחוב <span class="l-mark">שצעדתם בו</span> נשאר אצלכם.
-            </h1>
-            <p class="l-hero__lead">
-              יומן הליכות חינמי ל־2,424 רחובות ב־95 שכונות. יוצאים לסיבוב, מסמנים בדרך את הרחובות
-              שצעדתם בהם עם תאריך והערה — והעיר נבנית לכם רחוב אחר רחוב.
-            </p>
-
-            <div class="l-hero__actions">
-              <a class="btn btn--primary l-cta l-cta--primary" href="app.html">
-                פתחו את היומן
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M19 12H5M11 6l-6 6 6 6" />
-                </svg>
-              </a>
-              <a class="btn l-cta l-cta--map" href="app.html#map-section">
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Z" />
-                  <path d="M9 4v13M15 7v13" />
-                </svg>
-                למפה ישר
-              </a>
+            <h1 id="hero-title" class="l-hero__title">איפה כבר הלכתם <span>בירושלים?</span></h1>
+            <p class="l-hero__lead">מצאו את הרחוב שבו הלכתם, סמנו בו ביקור וראו איך הטיולים שלכם מצטברים למפה אישית.</p>
+            <a class="l-open-map" href="app.html">פתיחת מפת הרחובות <span aria-hidden="true">←</span></a>
+            <p class="l-hero__note">היומן נשמר במכשיר שלכם. אפשר להתחיל בלי הרשמה.</p>
+          </div>
+          <figure class="walk-print">
+            <div class="walk-print__art">
+              <img src="assets/screenshots/rehavia-walk.webp" width="960" height="640" alt="מפת רחביה. רחוב אבן עזרא מסומן בכחול להמחשת ביקור." fetchpriority="high" />
+              <span class="walk-print__stamp">ביקרתי <b aria-hidden="true">✓</b></span>
             </div>
-
-            <p class="l-hero__note">ללא הרשמה · היומן נשמר במכשיר · הרשימה זמינה אופליין לאחר טעינה ושמירה במטמון</p>
-            <p class="l-hero__fit">מתאים לסיבוב לבד, עם כלב, עם ילדים או עם אוזניות.</p>
-
-            <dl class="l-stats">
+            <figcaption><span><b>אבן עזרא</b><small>רחביה · דוגמה מהיומן</small></span><a href="https://www.openstreetmap.org/copyright" dir="ltr">© OpenStreetMap</a></figcaption>
+          </figure>
+        </div>
+      </section>
+      <div class="walk-numbers"><dl class="l-stats">
               <div class="l-stat">
                 <dt class="l-stat__label">רחובות במאגר</dt>
                 <dd class="l-stat__value">2,424</dd>
@@ -112,46 +98,7 @@
                 <dt class="l-stat__label">במכשיר שלכם</dt>
                 <dd class="l-stat__value">100%</dd>
               </div>
-            </dl>
-          </div>
-
-          <div class="l-art" aria-hidden="true">
-            <div class="l-art__frame">
-              <svg class="l-art__routes" viewBox="0 0 480 460" focusable="false">
-                <path class="l-route l-route--soft" d="M-30 360 C 70 320 120 250 215 265 S 390 315 510 250" />
-                <path class="l-route l-route--soft" d="M70 -30 C 90 90 55 180 120 265 S 205 390 215 490" />
-                <path class="l-route l-route--soft" d="M330 -30 C 315 80 365 150 330 220 S 280 320 300 490" />
-                <path
-                  class="l-route l-route--accent"
-                  pathLength="1"
-                  d="M-20 130 C 80 130 105 200 185 200 S 285 150 330 220 S 400 300 500 265"
-                />
-                <circle class="l-route__ring" cx="330" cy="220" r="26" />
-                <circle class="l-route__dot" cx="330" cy="220" r="10" />
-              </svg>
-
-              <div class="l-chip l-chip--visit">
-                <span class="l-chip__icon">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <path d="m5 12 5 5 9-10" />
-                  </svg>
-                </span>
-                <span class="l-chip__body">
-                  <strong>ביקרתי</strong>
-                  <small>רחוב אגרון · מחנה ישראל</small>
-                </span>
-              </div>
-
-              <div class="l-chip l-chip--fact">
-                <span class="l-chip__kicker">הידעת?</span>
-                <span class="l-chip__body">לרחוב אגרון קראו פעם "ממילא".</span>
-              </div>
-
-              <p class="l-art__caption">המפה האישית שלכם</p>
-            </div>
-          </div>
-        </div>
-      </section>
+            </dl></div>
 
       <section class="l-section l-value" id="value" aria-labelledby="value-title">
         <div class="l-value__text">

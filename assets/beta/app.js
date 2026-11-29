@@ -64,9 +64,11 @@
     empty: document.getElementById("empty-state"),
     loading: document.getElementById("list-loading"),
     search: document.getElementById("search"),
+    firstVisitPrompt: document.getElementById("first-visit-prompt"),
     searchClear: document.getElementById("search-clear"),
     searchStatus: document.getElementById("search-status"),
     resultCount: document.getElementById("result-count"),
+    filterResults: document.querySelector(".phone-filter-results"),
     searchHint: document.getElementById("search-hint"),
     area: document.getElementById("area-filter"),
     areaOptions: document.getElementById("area-options"),
@@ -1229,7 +1231,7 @@
     } else if (listView === "all") {
       text = "כל הרחובות מסודרים א׳–ת. אפשר לסמן ביקור בכפתור שליד כל רחוב.";
     } else {
-      text = "כדי לסמן ביקור — לחצו על ׳סמן ביקור׳ ברשומה, או על קו הרחוב במפה.";
+      text = "לחיצה על רחוב במפה פותחת את הכרטיס שלו. אפשר לסמן ביקור בכרטיס או בכפתור שליד שם הרחוב.";
     }
     if (el.listHint.textContent !== text) el.listHint.textContent = text;
   }
@@ -1313,6 +1315,10 @@
 
   /** המונה ליד שדה החיפוש — חזותי; ההכרזה לקורא מסך נעשית בנפרד (#search-status) */
   function updateResultCount(count) {
+    if (el.filterResults) {
+      el.filterResults.textContent = count ? "הצגת " + streetsLabel(count) : "לא נמצאו רחובות";
+      el.filterResults.disabled = count === 0;
+    }
     if (!el.resultCount) return;
     var text;
     if (isSearchMode()) {
@@ -1349,6 +1355,7 @@
     var left = total - visited;
     var percent = percentValue(visited, total);
 
+    if (el.firstVisitPrompt) el.firstVisitPrompt.hidden = visited > 0 || total === 0;
     el.statTotal.textContent = formatNumber(total);
     el.statVisited.textContent = formatNumber(visited);
     el.statLeft.textContent = formatNumber(left);
@@ -1438,6 +1445,11 @@
   function renderFilters() {
     var query = filters.query.trim();
     var active = hasActiveFilters();
+    var pendingArea = filters.status === "pending" ? filters.area : "";
+    if (el.mapSection && (el.mapSection.dataset.pendingArea || "") !== pendingArea) {
+      if (pendingArea) el.mapSection.dataset.pendingArea = pendingArea;
+      else delete el.mapSection.dataset.pendingArea;
+    }
 
     if (el.clearFiltersBtn) el.clearFiltersBtn.hidden = !active;
     if (el.listClear) el.listClear.hidden = !active;

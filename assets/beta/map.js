@@ -69,6 +69,7 @@
   var TILE_ERROR_THRESHOLD = 3;
   var LOD_STREET_LIMIT = 1500; // מעל: בזום נמוך (לפני LOD_ZOOM) מוצגים רק מבוקרים
   var LOD_ZOOM = 12;
+  var FALLBACK_LOD_SCALE = 32768;
   var MAIN_STREET_ZOOM = 13; // מתחת לזום הזה בחירת רחוב ללחיצה מעדיפה ציר ראשי
   var MAIN_STREET_MIN_METERS = 1000; // מתחת לזה לא נחשב ציר ראשי גם בזום נמוך
   var MAIN_STREET_FULL_METERS = 4000; // מאורך זה והלאה העדיפות המרבית
@@ -692,32 +693,65 @@
   var retries = 0; // ניסיונות אתחול חוזרים של Leaflet לפני מעבר לגיבוי
 
   var palette = null;
+  var phoneScreen = window.matchMedia && window.matchMedia("(max-width: 620px)");
+  var pendingArea = el.section && el.section.dataset.pendingArea;
+  var styleFrame = 0;
+  function scheduleStreetStyles() {
+    palette = null;
+    pendingArea = el.section && el.section.dataset.pendingArea;
+    if (styleFrame) return;
+    styleFrame = window.requestAnimationFrame(function () {
+      styleFrame = 0;
+      if (mode === "fallback") return requestFallbackDraw();
+      Object.keys(layerById).forEach(function (id) { updateLeafletStreet(id, isVisited(id)); });
+      if (areaHighlightTimer) paintAreaHighlight(areaHighlightIds, true);
+      if (selectedCard) paintHighlight(selectedCard.id, true);
+    });
+  }
+  [phoneScreen, window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)")].forEach(function (query) {
+    if (query && query.addEventListener) query.addEventListener("change", scheduleStreetStyles);
+    else if (query && query.addListener) query.addListener(scheduleStreetStyles);
+  });
+  if (window.MutationObserver) {
+    var styleObserver = new MutationObserver(scheduleStreetStyles);
+    if (el.section) styleObserver.observe(el.section, { attributes: true, attributeFilter: ["data-pending-area"] });
+    styleObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
   function paletteColors() {
     if (!palette) {
       palette = {
-        visited: cssColor("--good", "#2f7d5c"),
-        pending: cssColor("--accent", "#a98a5f")
+        visited: cssColor("--stroke-visited", "#1849c6"),
+        pending: cssColor("--stroke-pending", "#a54811")
       };
     }
     return palette;
   }
 
-  function styleFor(visited, hasPaths) {
-    var colors = paletteColors();
-    if (hasPaths) {
-      return visited
-        ? { color: colors.visited, weight: 6, opacity: 0.9 }
-        : { color: colors.pending, weight: 3, opacity: 0.6 };
+  function streetStroke(visited, area, cityScale) {
+    if (!phoneScreen || !phoneScreen.matches) {
+      return visited ? { weight: 6, opacity: 0.9 } : { weight: 3, opacity: 0.6 };
     }
-    return visited
-      ? {
-          color: colors.visited, weight: 2, radius: 7,
-          fillColor: colors.visited, fillOpacity: 0.95, opacity: 1
-        }
-      : {
-          color: colors.pending, weight: 2, radius: 5,
-          fillColor: colors.pending, fillOpacity: 0.5, opacity: 0.7
-        };
+    if (visited) return { weight: 5.5, opacity: 1 };
+    if (pendingArea && (pendingArea === "all" || pendingArea === (area || "אחר"))) {
+      return cityScale ? { weight: 2, opacity: 0.72 } : { weight: 3, opacity: 0.88 };
+    }
+    return cityScale ? { weight: 1.25, opacity: 0.56 } : { weight: 2, opacity: 0.78 };
+  }
+
+  function styleFor(visited, hasPaths, area) {
+    var colors = paletteColors();
+    var style = streetStroke(visited, area, mainPriorityMode);
+    style.color = visited ? colors.visited : colors.pending;
+    if (!hasPaths) {
+      var small = !visited && phoneScreen && phoneScreen.matches && mainPriorityMode;
+      style.radius = visited ? 7 : small ? 3 : 5;
+      style.weight = small ? 1 : 2;
+      style.fillColor = style.color;
+      style.fillOpacity = style.opacity;
+      if (!phoneScreen || !phoneScreen.matches) style.fillOpacity = visited ? 0.95 : 0.5;
+      style.opacity = Math.max(style.opacity, visited ? 1 : 0.7);
+    }
+    return style;
   }
 
   var activeReviewPanel = null;
@@ -909,13 +943,14 @@
     wrap.className = "map-popup";
     wrap.dir = "rtl";
 
-    var title = document.createElement("strong");
+    var title = document.createElement("h3");
     title.className = "map-popup__title";
     title.textContent = street.name;
 
     var area = document.createElement("span");
     area.className = "map-popup__area";
-    area.textContent = street.area;
+    area.textContent = street.area ? "שכונה · " + street.area : "";
+    area.hidden = !street.area;
 
     var state = document.createElement("span");
     state.className = "map-popup__state";
@@ -932,9 +967,10 @@
 
       function syncPopupUI() {
         var visited = isVisited(street.id);
+        toggle.classList.toggle("is-visited", visited);
         state.className = "map-popup__state" + (visited ? " is-visited" : "");
-        state.textContent = visited ? "ביקרתם כאן ✓" : "עוד לא ביקרתם";
-        toggle.textContent = visited ? "בטל סימון ביקור" : "סמן שביקרתי";
+        state.textContent = visited ? "ביקור מסומן ביומן ✓" : "טרם סומן ביקור";
+        toggle.textContent = visited ? "בטל סימון ביקור" : "הייתי ברחוב הזה";
         details.hidden = true;
         reviewButton.hidden = !visited;
         if (visited && API && typeof API.getVisit === "function") {
@@ -1020,7 +1056,15 @@
       rating.appendChild(ratingStatus);
       details.appendChild(rating);
       toggle.addEventListener("click", function () {
-        if (toggleStreetSafe(street.id)) syncPopupUI();
+        if (!toggleStreetSafe(street.id)) return;
+        syncPopupUI();
+        if (isVisited(street.id) && state.animate && !prefersReducedMotion()) {
+          state.animate([
+            { transform: "scale(1.16) rotate(-5deg)" },
+            { transform: "scale(.96) rotate(1deg)", offset: .65 },
+            { transform: "none" }
+          ], { duration: 320, easing: "ease-out" });
+        }
       });
 
       syncPopupUI();
@@ -1032,7 +1076,7 @@
       var note = document.createElement("span");
       note.className = "map-popup__note";
       note.textContent = "סימון מהמפה אינו זמין כרגע — סמנו ביקור מהרשימה.";
-      state.textContent = isVisited(street.id) ? "ביקרתם כאן ✓" : "עוד לא ביקרתם";
+      state.textContent = isVisited(street.id) ? "ביקור מסומן ביומן ✓" : "טרם סומן ביקור";
       wrap.appendChild(note);
     }
 
@@ -1153,10 +1197,10 @@
 
     if (street.paths.length) {
       street.paths.forEach(function (polyline) {
-        layers.push(window.L.polyline(polyline, styleFor(visited, true)));
+        layers.push(window.L.polyline(polyline, styleFor(visited, true, street.area)));
       });
     } else {
-      layers.push(window.L.circleMarker([street.lat, street.lng], styleFor(visited, false)));
+      layers.push(window.L.circleMarker([street.lat, street.lng], styleFor(visited, false, street.area)));
     }
 
     /* הקווים עצמם לא מקבלים אירועים: בחירת הרחוב נעשית ברמת המפה,
@@ -1167,7 +1211,7 @@
     });
 
     layerById[street.id] = layers;
-    metaById[street.id] = { hasPaths: Boolean(street.paths.length) };
+    metaById[street.id] = { hasPaths: Boolean(street.paths.length), area: street.area };
   }
 
   /* אורך הפוליליינים במטרים (קירוב equirectangular) — מדד לעדיפות "רחוב ראשי".
@@ -1578,7 +1622,7 @@
     var meta = metaById[id] || { hasPaths: true };
     layers.forEach(function (layer) {
       if (!layer.setStyle) return;
-      layer.setStyle(active ? { weight: 9, opacity: 1 } : styleFor(isVisited(id), meta.hasPaths));
+      layer.setStyle(active ? { weight: 9, opacity: 1 } : styleFor(isVisited(id), meta.hasPaths, meta.area));
     });
   }
 
@@ -1591,7 +1635,7 @@
   /* Give the map's right-side rail room without recreating or resizing Leaflet. */
   /** On a phone the rail is a bottom sheet, not a side drawer: it hides map height, not width. */
   function railIsBottomSheet() {
-    return !!(el.canvas && window.matchMedia && window.matchMedia("(max-width: 620px)").matches);
+    return !!(el.canvas && phoneScreen && phoneScreen.matches);
   }
   function railMapInset() {
     var rail = document.getElementById('rail');
@@ -1634,7 +1678,7 @@
       if (!meta) return;
       layers.forEach(function (layer) {
         if (!layer.setStyle) return;
-        layer.setStyle(active ? { weight: 7, opacity: 1 } : styleFor(isVisited(id), meta.hasPaths));
+        layer.setStyle(active ? { weight: 7, opacity: 1 } : styleFor(isVisited(id), meta.hasPaths, meta.area));
       });
     });
   }
@@ -1782,7 +1826,7 @@
       return;
     }
 
-    var style = styleFor(visited, meta.hasPaths);
+    var style = styleFor(visited, meta.hasPaths, meta.area);
     layers.forEach(function (layer) {
       layer.setStyle(style);
       if (typeof layer.setRadius === "function") layer.setRadius(style.radius);
@@ -1804,6 +1848,22 @@
       // אולי זו דווקא החסימה השקטה (HTTP 200 עם תמונת שגיאה) — probe מרכב ומשדרג
       probeTiles();
     }
+  }
+
+  function placeMapCredits() {
+    var sourceLinks = document.getElementById("map-source-links");
+    if (!phoneScreen || !sourceLinks || !map.attributionControl) return;
+    var credits = map.attributionControl.getContainer();
+    var mapCorner = credits.parentNode;
+
+    // Move the live control so Leaflet keeps the links in sync with the active tile layer.
+    function place() {
+      var parent = phoneScreen.matches ? sourceLinks : mapCorner;
+      if (credits.parentNode !== parent) parent.appendChild(credits);
+    }
+    place();
+    phoneScreen.addListener(place);
+    map.once("unload", function () { phoneScreen.removeListener(place); });
   }
 
   function initLeaflet() {
@@ -1831,6 +1891,11 @@
     }
 
     // השכבה הראשונה נבחרת לפי השרשרת (file:// מדלג על OSM) ונבדקת ב-probe
+    map.on("layeradd layerremove", function (event) {
+      if (!(event.layer instanceof window.L.TileLayer)) return;
+      el.canvas.classList.toggle("has-base-tiles", event.type === "layeradd");
+      scheduleStreetStyles();
+    });
     switchProvider(chainIdx, null);
 
     group = window.L.layerGroup().addTo(map);
@@ -1886,6 +1951,7 @@
       });
       resizeObserver.observe(el.canvas);
     }
+    placeMapCredits();
 
     // ה-probe הראשון כבר הופעל ב-switchProvider (לפני setView — הוא קבוע על z12)
   }
@@ -1931,8 +1997,8 @@
   function fallbackColors() {
     return {
       bg: cssColor("--stone-100", "#f5f5f4"),
-      visited: cssColor("--good", "#2f7d5c"),
-      pending: cssColor("--accent", "#a98a5f"),
+      visited: paletteColors().visited,
+      pending: paletteColors().pending,
       ink: cssColor("--ink", "#1c1917"),
       border: cssColor("--stone-300", "#d6d3d1")
     };
@@ -2067,7 +2133,8 @@
     var any = false;
 
     // LOD: בזום התחלתי מרוחק וברשימות גדולות — רק מבוקרים (מחושב פעם אחת לכל ציור)
-    var showAll = streets.length <= LOD_STREET_LIMIT || F.view.scale >= 32768;
+    var showAll = streets.length <= LOD_STREET_LIMIT || F.view.scale >= FALLBACK_LOD_SCALE;
+    var cityScale = F.view.scale < FALLBACK_LOD_SCALE * 2;
 
     ctx.clearRect(0, 0, F.w, F.h);
     ctx.fillStyle = colors.bg;
@@ -2085,6 +2152,7 @@
       if (!showAll && !visited) return;
       if (!fallbackVisible(street.bbox)) return;
       any = true;
+      var stroke = streetStroke(visited, street.area, cityScale);
 
       if (street.hasPaths) {
         ctx.lineCap = "round";
@@ -2099,8 +2167,8 @@
           }
           // לא על צבע לבד: מבוקר = קו עבה; לא מבוקר = קו דק שקוף
           ctx.strokeStyle = visited ? colors.visited : colors.pending;
-          ctx.lineWidth = visited ? 6 : 3;
-          ctx.globalAlpha = visited ? 0.9 : 0.6;
+          ctx.lineWidth = stroke.weight;
+          ctx.globalAlpha = stroke.opacity;
           ctx.stroke();
           ctx.globalAlpha = 1;
         });
@@ -2116,7 +2184,7 @@
         ctx.beginPath();
         ctx.arc(pt[0], pt[1], radius, 0, Math.PI * 2);
         ctx.fillStyle = visited ? colors.visited : colors.pending;
-        ctx.globalAlpha = visited ? 0.95 : 0.5;
+        ctx.globalAlpha = phoneScreen && phoneScreen.matches ? stroke.opacity : visited ? 0.95 : 0.5;
         ctx.fill();
         ctx.globalAlpha = 1;
         // מבוקר: תו ✓ בתוך העיגול; לא מבוקר: נקודה מסומנת
@@ -2263,10 +2331,12 @@
   }
 
   function initFallback() {
+    el.canvas.classList.remove("has-base-tiles");
+    palette = null;
     var cv = document.createElement("canvas");
     cv.className = "map-fallback__canvas";
     cv.setAttribute("tabindex", "0");
-    cv.setAttribute("aria-label", "רינדור מפה מקומי בלי אריחים. החצים להזזה, פלוס ומינוס לזום, לחיצה על קו או נקודה מסמנת ביקור.");
+    cv.setAttribute("aria-label", "מפת רחובות מקומית. החצים מזיזים את המפה, פלוס ומינוס משנים זום. לחיצה על רחוב פותחת את הכרטיס שלו.");
     cv.style.position = "absolute";
     cv.style.inset = "0";
     cv.style.touchAction = "none";
