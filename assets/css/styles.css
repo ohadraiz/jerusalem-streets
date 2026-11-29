@@ -13,6 +13,10 @@
   --accent-soft: #f6e3d3;
   --good: #2f7d5c;
   --good-soft: #dff0e7;
+  --visited-on-light: #1849c6;
+  --pending-on-light: #a54811;
+  --map-visited: var(--visited-on-light);
+  --map-pending: var(--pending-on-light);
   --danger: #a63a2c;
   --focus: #6b3a0b;
   --btn-primary-bg: #8a4512;
@@ -54,6 +58,8 @@
     --accent-soft: #3a2817;
     --good: #6fc39a;
     --good-soft: #1d3329;
+    --map-visited: #91b8ff;
+    --map-pending: #ffb177;
     --danger: #e5776a;
     --focus: #ffcf9e;
     --btn-primary-bg: #e08b3f;
@@ -89,6 +95,8 @@
   --accent-soft: #3a2817;
   --good: #6fc39a;
   --good-soft: #1d3329;
+  --map-visited: #91b8ff;
+  --map-pending: #ffb177;
   --danger: #e5776a;
   --focus: #ffcf9e;
   --btn-primary-bg: #e08b3f;
@@ -920,6 +928,16 @@ summary,
   color: var(--ink-soft);
 }
 
+/* Raster backgrounds stay light across UI themes. The map key follows its own surface. */
+#map-canvas {
+  --stroke-visited: var(--map-visited);
+  --stroke-pending: var(--map-pending);
+}
+#map-canvas.has-base-tiles {
+  --stroke-visited: var(--visited-on-light);
+  --stroke-pending: var(--pending-on-light);
+}
+
 .map-legend li {
   display: flex;
   align-items: center;
@@ -934,19 +952,13 @@ summary,
 }
 
 .map-legend__swatch--visited {
-  background: var(--good);
+  background: var(--map-visited);
   height: 0.42rem;
 }
 
-/* "עוד לא": צבע מלא (ללא שקיפות) + קו מקווקו — כדי שלא יהיה מבוסס צבע בלבד */
 .map-legend__swatch--pending {
-  background: repeating-linear-gradient(
-    to right,
-    var(--accent) 0 0.3rem,
-    transparent 0.3rem 0.55rem
-  );
-  height: 0.3rem;
-  border-radius: 0;
+  background: var(--map-pending);
+  height: 3px;
 }
 
 /* התאמות ל-Leaflet: RTL בפופאפ, צבעי רקע לפי ערכת הנושא */
@@ -1052,11 +1064,11 @@ summary,
 .map-popup__state {
   margin-top: 0.25rem;
   font-size: 0.82rem;
-  color: var(--ink-soft);
+  color: var(--map-pending);
 }
 
 .map-popup__state.is-visited {
-  color: var(--good);
+  color: var(--map-visited);
   font-weight: 600;
 }
 
@@ -1842,8 +1854,8 @@ summary,
 }
 
 .street.is-visited {
-  border-color: var(--good);
-  background: var(--good-soft);
+  border-color: var(--map-visited);
+  background: color-mix(in srgb, var(--map-visited) 7%, var(--stone-50));
 }
 
 /* הדגשת הרחוב שאליו קפצנו מהרשימה */
@@ -2121,10 +2133,10 @@ body.dyk-modal-open {
   gap: 0.25rem;
   min-height: 2.25rem;
   padding: 0.2rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid currentColor;
   border-radius: 999px;
   background: var(--stone-50);
-  color: var(--ink);
+  color: var(--map-pending);
   cursor: pointer;
   white-space: nowrap;
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
@@ -2136,9 +2148,9 @@ body.dyk-modal-open {
 }
 
 .street__visit.is-visited {
-  background: var(--good);
-  border-color: var(--good);
-  color: var(--on-good);
+  background: var(--map-visited);
+  border-color: var(--map-visited);
+  color: var(--stone-50);
 }
 
 .street__maps {
@@ -4064,7 +4076,8 @@ body.app-shell {
 .app-shell .street-card { background: var(--shell-card); border-color: var(--shell-line); color: var(--shell-ink); }
 .app-shell .street-card .map-popup__title { color: var(--shell-ink); }
 .app-shell .street-card .map-popup__area { color: var(--shell-muted); }
-.app-shell .street-card .map-popup__state, .app-shell .street-card .map-popup__state.is-visited { background: var(--shell-pill); color: var(--shell-ink); }
+.app-shell .street-card .map-popup__state { background: var(--shell-surface); color: var(--map-pending); }
+.app-shell .street-card .map-popup__state.is-visited { background: var(--shell-surface); color: var(--map-visited); }
 .app-shell .street-card .map-popup__state.is-visited ~ .map-popup__toggle { background: var(--shell-surface); color: var(--shell-ink); border-color: var(--shell-line); }
 .app-shell .street-card button:focus-visible, .app-shell .rail-tabs button:focus-visible,
 .app-shell .sheet-states button:focus-visible, .app-shell .topbar button:focus-visible,
@@ -4376,6 +4389,216 @@ body.app-shell {
 @media (min-width: 621px) {
   body .pwa-install { inset-block-end: calc(4.8rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Phone walking journal. Keep a single map and the journal's existing controls. */
+@media (max-width: 620px) {
+  .app-shell .leaflet-tile-pane { filter: saturate(.65); }
+  .map-legend__swatch--visited { height: 5.5px; }
+  .map-legend__swatch--pending { height: 2px; }
+  .map-section[data-pending-area] .map-legend__swatch--pending { height: 3px; }
+}
+.phone-brand-mark,
+.phone-progress-link,
+.phone-map-credit,
+.phone-map-sources,
+.phone-filter-results { display: none; }
+
+@media (max-width: 620px) {
+  body.app-shell {
+    --phone-paper: var(--shell-surface);
+    --phone-ink: var(--shell-ink);
+    --phone-muted: var(--shell-muted);
+    --phone-tint: var(--shell-card);
+    --phone-rule: color-mix(in srgb, var(--phone-ink) 20%, var(--phone-paper));
+    --phone-forest: #174c40;
+    --phone-action: #11634e;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+
+  /* Two predictable rows: journal and progress, then street search and map tools. */
+  .app-shell .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px 44px;
+    grid-template-areas: "brand progress info info" "search search filter list";
+    gap: 5px 7px;
+    inset: 0 0 auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 5px) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+    color: #fff; background: var(--phone-forest);
+    border: 0; border-radius: 0 0 18px 18px;
+    box-shadow: 0 3px 14px #132e3230;
+  }
+  .app-shell .topbar .topbar__brand,
+  .app-shell .topbar .topbar__brand:focus-within {
+    grid-area: brand; position: static; width: auto; height: auto;
+    padding: 0; margin: 0; clip: auto; overflow: visible; background: none;
+  }
+  .app-shell .topbar .topbar__title { font-size: clamp(1rem, 5.2vw, 1.36rem); letter-spacing: -.035em; }
+  .app-shell .topbar .topbar__title a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%;
+    white-space: normal; line-height: 1.1;
+    padding: 0; margin: 0; color: white;
+  }
+  .phone-brand-mark { display: block; flex: none; border-radius: 9px; width: 30px; height: 30px; }
+  .app-shell .topbar .topbar__progress {
+    grid-area: progress; position: relative; inset: auto;
+    align-self: center; min-height: 44px; margin: 0; padding: 3px 6px;
+    max-width: none; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+  }
+  .phone-progress-link {
+    display: block; background: transparent; border: 0; color: #daf2df;
+    padding: 0; font: 600 .73rem/1.4 var(--font); cursor: pointer;
+  }
+  .phone-progress-link::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+  .phone-progress-link:focus-visible::after { outline: 2px solid #ffdd8e; }
+  .app-shell .topbar .topbar__progress .progress__text { font-size: .84rem; font-weight: 700; color: #fff; }
+  .app-shell .topbar__progress .progress__left,
+  .app-shell .topbar__progress .progress { display: none; }
+  .app-shell .topbar__actions { display: contents; }
+  .app-shell .topbar #info-toggle {
+    grid-area: info; display: flex; flex-direction: column; gap: 1px; width: 100%;
+    border-color: transparent; line-height: 1.15;
+  }
+  .app-shell .topbar #list-toggle { grid-area: list; }
+  .app-shell .topbar #filter-toggle { grid-area: filter; }
+  .app-shell .topbar #info-toggle .topbar__toggle-icon { display: none; }
+  .app-shell .topbar #info-toggle .topbar__toggle-label {
+    position: static; width: auto; height: auto; margin: 0; clip: auto;
+    font-size: .82rem; font-weight: 600;
+  }
+  .phone-map-credit { display: block; font: 500 .72rem/1.2 Arial, sans-serif; white-space: nowrap; }
+  .phone-map-sources { display: block; padding-block: .5rem; border-bottom: 1px solid var(--phone-rule); }
+  .phone-map-sources h3 { margin: 0; font-size: 1rem; }
+  #map-source-links { text-align: start; font-size: .875rem; }
+  #map-source-links .leaflet-control-attribution {
+    position: static; padding: 0; font: inherit; color: inherit; background: transparent;
+  }
+  #map-source-links a {
+    display: inline-flex; align-items: center; min-width: 44px; min-height: 44px;
+    color: var(--accent-text); text-decoration: underline;
+  }
+  #map-source-links:has(.leaflet-control-attribution a[href="https://www.openstreetmap.org/copyright"]) .map-data-credit { display: none; }
+  .app-shell .topbar .topbar__toggle {
+    justify-content: center; padding: 0; min-width: 44px; min-height: 44px;
+    color: white; background: #245b4e; border: 1px solid #87ac9e; border-radius: 12px;
+  }
+  .app-shell .topbar .topbar__toggle[aria-expanded="true"] { background: #e2f3e6; color: #174c40; }
+  .app-shell .topbar :focus-visible { outline: 3px solid #ffdd8e; outline-offset: 1px; }
+  .app-shell .searchbar { grid-area: search; }
+  /* Reserve one toolbar button beside the search field for the beta-only badge. */
+  .is-beta .app-shell .searchbar__control { margin-inline-end: 51px; }
+  .is-beta .app-shell .beta-badge {
+    inset-block-start: calc(var(--toolbar-bottom, 136px) - 55px);
+    inset-inline-end: calc(max(12px, env(safe-area-inset-left)) + 102px);
+    width: 44px; height: 44px; padding: 0; justify-content: center; gap: 0;
+    border-radius: 12px; font-size: 0;
+  }
+  .is-beta .app-shell .beta-badge::before { content: "β"; font-size: 1rem; }
+  .app-shell .searchbar .field__label:has(#first-visit-prompt:not([hidden])) {
+    position: static; width: auto; height: auto; margin: 0;
+    clip: auto; overflow: visible; white-space: normal;
+    color: #fff; font-size: 1rem; line-height: 1.25; font-weight: 700;
+  }
+  .app-shell .topbar :is(#filter-toggle, #list-toggle) { align-self: end; min-height: 46px; }
+  .app-shell #search {
+    width: 100%; min-height: 46px; margin: 0; padding-inline-start: 37px;
+    background: var(--phone-paper); color: var(--phone-ink);
+    border: 1px solid var(--phone-rule); border-radius: 13px; font: inherit; font-size: 1rem;
+  }
+  .app-shell #search::placeholder { color: var(--phone-muted); opacity: 1; }
+  .app-shell .searchbar__control { position: relative; }
+  .app-shell #search:not(:placeholder-shown) { padding-inline-end: 54px; }
+  .app-shell #search-clear:not([hidden]) {
+    position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%);
+    min-height: 44px; min-width: 44px; padding: 0 6px; border: 0; border-radius: 11px;
+    background: var(--phone-tint); color: var(--phone-ink);
+  }
+  .app-shell .searchbar__control::before,
+  .app-shell .searchbar__control::after {
+    content: ""; position: absolute; z-index: 1; pointer-events: none;
+    color: var(--phone-muted);
+  }
+  .app-shell .searchbar__control::before {
+    inset-inline-start: 13px; top: calc(50% - 9px); width: 11px; height: 11px;
+    border: 2px solid currentColor; border-radius: 50%;
+  }
+  .app-shell .searchbar__control::after {
+    inset-inline-start: 10px; top: calc(50% + 5px); width: 7px; height: 2px;
+    background: currentColor; transform: rotate(48deg);
+  }
+
+  /* The sheet title also acts as its draggable handle. Its siblings resize or close it. */
+  .app-shell .rail:not(.is-closed):not([data-sheet="collapsed"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 44px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 3px 6px;
+    inset-inline: 0; inset-block-end: 0;
+    max-height: calc(100dvh - var(--toolbar-bottom, 112px) - 6px);
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    border: 1px solid var(--phone-rule); border-bottom: 0; border-radius: 23px 23px 0 0;
+    background: var(--phone-paper); color: var(--phone-ink); box-shadow: 0 -4px 18px #142e3226;
+  }
+  .app-shell .rail:not(.is-closed)[data-sheet="half"] { height: min(50dvh, 32rem); }
+  .app-shell .rail:not(.is-closed)[data-sheet="expanded"] { height: calc(100dvh - var(--toolbar-bottom, 112px) - 8px); }
+  .app-shell:has(#rail:not(.is-closed)[data-sheet="half"]) .toast {
+    inset-block-end: calc(min(50dvh, 32rem) + 6px);
+  }
+  .app-shell:has(#rail:not(.is-closed)[data-sheet="collapsed"]) .toast {
+    inset-block-end: calc(4.4rem + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell:has(#toast:not([hidden])) .rail[data-sheet="expanded"] [role="tabpanel"] {
+    padding-block-end: calc(var(--phone-toast-height, 8rem) + 1.5rem);
+  }
+  .app-shell .rail:not([data-sheet="collapsed"]) .rail__top { display: contents; }
+  .app-shell .rail__title,
+  .app-shell .rail .sheet-handle { grid-area: 1 / 1; }
+  .app-shell .rail__title { align-self: center; font-size: 1.12rem; padding-inline-start: 23px; pointer-events: none; }
+  .app-shell .rail .sheet-handle { z-index: 1; justify-content: start; color: var(--phone-muted); }
+  .app-shell .rail .sheet-handle__grip { width: 15px; height: 6px; border-width: 2px 0; border-color: currentColor; border-radius: 0; background: none; }
+  .app-shell #rail-close { grid-area: 1 / 3; border: none; border-radius: 50%; background: var(--phone-tint); color: var(--phone-ink); }
+  .app-shell .rail .sheet-states { grid-area: 1 / 2; align-self: center; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; }
+  .app-shell .sheet-states button { flex: none; min-width: 44px; padding-inline: 3px; font-size: .75rem; color: var(--phone-muted); }
+  .app-shell .sheet-states button[aria-pressed="true"] { color: var(--phone-ink); background: var(--phone-tint); border-color: var(--phone-rule); box-shadow: none; }
+  .app-shell .rail-tabs {
+    grid-area: 2 / 1 / 3 / -1; gap: 3px; padding: 2px; margin: 1px 0 4px;
+    background: var(--phone-tint); border: 0; border-radius: 14px;
+  }
+  .app-shell .rail-tabs button { font-size: .93rem; color: var(--phone-muted); border: 0; border-radius: 11px; background: none; }
+  .app-shell .rail-tabs button[aria-selected="true"] { color: white; background: var(--phone-action); border: 0; }
+  .app-shell .rail [role="tabpanel"] { grid-area: 3 / 1 / 4 / -1; min-height: 0; overflow-y: auto; }
+  .app-shell .rail .list-section { padding: 0 2px; }
+  .phone-filter-results {
+    display: block; width: 100%; min-height: 46px; margin-block: 12px 4px; padding: 8px;
+    border: none; border-radius: 12px; background: var(--phone-action); color: white;
+    font: 700 1rem var(--font); cursor: pointer;
+  }
+  .phone-filter-results:disabled { color: var(--phone-muted); background: var(--phone-tint); cursor: default; }
+  .app-shell .rail .list-options__summary {
+    padding: 0 8px; border: none; border-block-end: 1px solid var(--phone-rule);
+    background: none; color: var(--phone-muted); border-radius: 0; min-height: 44px;
+  }
+  .app-shell .rail .street-list { background: var(--phone-paper); padding: 0; gap: 0; }
+  .app-shell .rail .street {
+    padding: 5px 2px; border: 0; border-bottom: 1px solid var(--phone-rule);
+    border-radius: 0; background: transparent; box-shadow: none;
+  }
+  .app-shell .rail .street.is-highlighted { background: var(--phone-tint); border-inline-start: 3px solid var(--shell-primary); }
+  .app-shell .rail .street__name { font-size: 1.04rem; color: var(--phone-ink); }
+  .app-shell .rail .street__area { color: var(--phone-muted); }
+  .app-shell .rail .street__visit { min-height: 44px; color: var(--map-pending); background: var(--phone-paper); border: 1px solid currentColor; border-radius: 12px; }
+  .app-shell .rail .street__visit.is-visited { color: var(--stone-50); background: var(--map-visited); border-color: var(--map-visited); }
+  .app-shell .rail .street__more { min-height: 44px; border-color: transparent; color: var(--phone-muted); }
+  .app-shell .street-card { margin: 2px 0 8px; padding: 14px; background: var(--phone-tint); border: 1px solid var(--phone-rule); box-shadow: none; }
+  .app-shell .street-card .map-popup__title { font-size: 1.4rem; }
+  .app-shell .map-popup .map-popup__toggle { min-height: 46px; width: 100%; border-radius: 11px; background: var(--phone-action); color: #fff; }
+  .app-shell .rail .sheet-expand { font-weight: 700; }
+  .app-shell .leaflet-control-zoom { border-radius: 13px; overflow: hidden; }
+  .app-shell .leaflet-control-zoom a { color: var(--phone-ink); background: var(--phone-paper); }
+}
+@media (max-width: 350px) {
+  .app-shell .rail__title { font-size: .95rem; padding-inline-start: 18px; }
+}
+
 /* Desktop: the list is a sidebar, so the banner belongs to the map column beside it. */
 @media (min-width: 901px) {
   body .pwa-install {
@@ -4384,4 +4607,46 @@ body.app-shell {
   }
   /* With the list closed the whole width is map again. */
   body:has(#rail.is-closed) .pwa-install { inset-inline-start: 0.75rem; }
+}
+
+.settings-label { display: inline-flex; align-items: center; justify-content: center; gap: .3em; line-height: 1.1; }
+.settings-gear { font: 1.15em/1 "Segoe UI Symbol", sans-serif; }
+.app-shell .map-popup { gap: .38rem; }
+.app-shell .map-popup .map-popup__title {
+  box-sizing: border-box; display: grid; place-items: center; align-self: stretch;
+  min-height: 44px; margin: 0; padding-inline: 42px; text-align: center;
+  font: 800 clamp(1.2rem, 5vw, 1.55rem)/1.15 var(--font);
+  color: var(--shell-ink); overflow-wrap: anywhere;
+}
+.app-shell .map-popup .map-popup__area {
+  align-self: center; margin: -.15rem 0 .15rem; text-align: center;
+  font-size: .85rem; font-weight: 500; color: var(--shell-muted);
+}
+.app-shell .map-popup .map-popup__state {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  align-self: center; padding: .22rem .7rem; margin: 0 0 .22rem;
+  border: 1.5px dashed currentColor; border-radius: 999px; font-size: .8rem; font-weight: 700;
+  color: var(--map-pending); background: var(--shell-surface);
+}
+.app-shell .map-popup .map-popup__state.is-visited { color: var(--map-visited); border-style: solid; }
+.app-shell .map-popup .map-popup__toggle {
+  display: flex; align-items: center; justify-content: center; gap: .55em;
+  width: 100%; min-height: 46px; border: 1px solid var(--map-visited);
+  border-radius: 12px; background: var(--map-visited); color: var(--stone-50); font-weight: 700;
+}
+.app-shell .map-popup .map-popup__toggle:not(.is-visited)::before {
+  content: "+" / ""; display: grid; place-items: center; width: 1.35em; height: 1.35em;
+  border: 1px dashed currentColor; border-radius: 50%; font: 700 1em/1 Arial, sans-serif;
+}
+.app-shell .map-popup .map-popup__toggle.is-visited { background: var(--shell-surface); color: var(--map-visited); }
+.app-shell .street-card__close, .app-shell .map-fallback-card__close,
+.app-shell .leaflet-container a.leaflet-popup-close-button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; z-index: 2;
+  border: 2px solid var(--shell-ink); border-radius: 50%; color: var(--shell-surface);
+  background: var(--shell-ink); font: 700 1.7rem/1 Arial, sans-serif; text-decoration: none;
+}
+.app-shell .leaflet-container a.leaflet-popup-close-button { top: 4px; right: 4px; }
+.app-shell .map-fallback-card__close { position: absolute; top: .4rem; right: .4rem; }
+@media (max-width: 620px) {
+  .app-shell .topbar #info-toggle .settings-label { font-size: .8rem; }
 }

@@ -180,8 +180,8 @@
       expanded: "כיווץ סרגל הרשימה"
     },
     drawer: {
-      half: "הרחבת פאנל המידע",
-      expanded: "כיווץ פאנל המידע"
+      half: "הרחבת ההגדרות",
+      expanded: "כיווץ ההגדרות"
     }
   };
   var railHandle = null;
@@ -403,6 +403,28 @@
     button.addEventListener('click', function () { setSheetState(rail, 'rail', button.dataset.sheetTarget); });
   });
   var filterToggle = document.getElementById('filter-toggle');
+  var progressLink = document.querySelector('.phone-progress-link');
+  var filterResults = document.querySelector('.phone-filter-results');
+  if (filterResults) filterResults.addEventListener('click', function () {
+    selectTab(document.getElementById('tab-streets'), true);
+  });
+  if (progressLink) progressLink.addEventListener('click', function () {
+    openRail();
+    selectTab(document.getElementById('tab-progress'), true);
+  });
+
+  // The phone sheet keeps view settings and the optional random street action together.
+  var phoneLayout = window.matchMedia('(max-width: 620px)');
+  var randomStreet = document.getElementById('random-street');
+  var listControls = rail.querySelector('.list-controls');
+  var railTop = rail.querySelector('.rail__top');
+  function placeRandomStreet() {
+    var host = phoneLayout.matches ? listControls : railTop;
+    if (host && randomStreet && randomStreet.parentElement !== host) host.appendChild(randomStreet);
+  }
+  placeRandomStreet();
+  if (phoneLayout.addEventListener) phoneLayout.addEventListener('change', placeRandomStreet);
+  else phoneLayout.addListener(placeRandomStreet);
   if (filterToggle) filterToggle.addEventListener('click', function () {
     openRail();
     selectTab(document.getElementById('tab-filters'), true);
@@ -424,6 +446,12 @@
     if (topbar) document.documentElement.style.setProperty('--toolbar-bottom', Math.ceil(topbar.getBoundingClientRect().bottom) + 'px');
   }
   if (topbar && typeof window.ResizeObserver === 'function') new window.ResizeObserver(measureToolbar).observe(topbar);
+  var toast = document.getElementById('toast');
+  if (toast && typeof window.ResizeObserver === 'function') {
+    new window.ResizeObserver(function () {
+      document.documentElement.style.setProperty('--phone-toast-height', toast.offsetHeight + 'px');
+    }).observe(toast);
+  }
   window.addEventListener('resize', measureToolbar);
   measureToolbar();
   document.addEventListener('jlm-reveal-street-list', function () {

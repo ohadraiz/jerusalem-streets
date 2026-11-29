@@ -11,7 +11,7 @@ const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 async function runScenario(failShell, failFacts) {
   const listeners = {};
   const stored = new Map([
-    ["jlm-shell-v5", new Map([["./app.html", "old offline app"]])],
+    ["jlm-shell-v6", new Map([["./app.html", "old offline app"]])],
     ["jlm-facts-v1", new Map()],
     ["unrelated-cache", new Map()]
   ]);
@@ -22,7 +22,7 @@ async function runScenario(failShell, failFacts) {
       if (!stored.has(name)) stored.set(name, new Map());
       return {
         async addAll(urls) {
-          if (name === "jlm-shell-v6" && failShell) throw new Error("shell request failed");
+          if (name === "jlm-shell-v7" && failShell) throw new Error("shell request failed");
           if (name === "jlm-facts-v1" && failFacts) throw new Error("fact request failed");
           for (const url of urls) stored.get(name).set(url, "cached");
         }
@@ -46,21 +46,21 @@ async function runScenario(failShell, failFacts) {
   if (failShell) {
     await assert.rejects(install, /shell request failed/);
     assert.equal(skipped, false, "failed shell install must not activate");
-    assert.equal(stored.get("jlm-shell-v5").get("./app.html"), "old offline app");
+    assert.equal(stored.get("jlm-shell-v6").get("./app.html"), "old offline app");
     assert.equal(claimed, false);
     return;
   }
   await install;
   assert.equal(skipped, true);
   for (const resource of ["./app.html", "./assets/css/styles.css", "./assets/js/app.js", "./assets/data.js"]) {
-    assert(stored.get("jlm-shell-v6").has(resource), `missing ${resource}`);
+    assert(stored.get("jlm-shell-v7").has(resource), `missing ${resource}`);
   }
   let activation;
   listeners.activate({ waitUntil(promise) { activation = promise; } });
   await activation;
   assert.equal(claimed, true);
-  assert.equal(stored.has("jlm-shell-v5"), false);
-  assert.equal(stored.has("jlm-shell-v6"), true);
+  assert.equal(stored.has("jlm-shell-v6"), false);
+  assert.equal(stored.has("jlm-shell-v7"), true);
   assert.equal(stored.has("jlm-facts-v1"), true);
   assert.equal(stored.has("unrelated-cache"), true);
 }

@@ -119,7 +119,8 @@ async function state(page, id, visited) {
   }, { id, visited, key: storageKey });
   assert.deepEqual(await stored(page), visited ? [id] : [], 'stored visit IDs');
   assert.equal(await page.locator(`#street-list .street[data-id="${id}"] [data-action="toggle-visit"]`).getAttribute('aria-pressed'), String(visited), 'list row visit state');
-  assert.equal(await page.locator('#street-card').getByRole('button', { name: visited ? 'בטל סימון ביקור' : 'סמן שביקרתי', exact: true }).count(), 1, 'card visit control');
+  assert.equal(await page.locator('#street-card').getByRole('button', { name: visited ? 'בטל סימון ביקור' : 'הייתי ברחוב הזה', exact: true }).count(), 1, 'card visit control');
+  assert.equal(await page.locator('#first-visit-prompt').evaluate(prompt => prompt.hidden), visited, 'first-visit prompt follows the journal');
   await page.locator('#tab-progress').click();
   assert.equal((await page.locator('#panel-progress #stat-visited').innerText()).trim(), visited ? '1' : '0', 'progress visited count');
   await page.locator('#tab-streets').click();
@@ -186,7 +187,7 @@ async function assertMapSelection(page, point) {
   const title = await card.locator('.map-popup__title').evaluate(node => node.textContent.trim());
   assert.ok(title, 'card shows a street name');
   assert.ok(point.near.includes(title), `tap at ${Math.round(point.x)},${Math.round(point.y)} selected "${title}"; streets within 14px: ${point.near.join(', ') || 'none'}`);
-  assert.equal(await card.getByRole('button', { name: 'סמן שביקרתי', exact: true }).count(), 1, 'card remains unvisited');
+  assert.equal(await card.getByRole('button', { name: 'הייתי ברחוב הזה', exact: true }).count(), 1, 'card remains unvisited');
   assert.deepEqual(await stored(page), [], 'map tap must not record a visit');
 }
 async function runViewport(name, viewport) {
@@ -194,15 +195,21 @@ async function runViewport(name, viewport) {
   await scenario(`${name} 2 select without visit`, viewport, async page => { const id = await selectStreet(page); await state(page, id, false); });
   await scenario(`${name} 3 mark visit`, viewport, async page => {
     const id = await selectStreet(page);
-    await page.locator('#street-card').getByRole('button', { name: 'סמן שביקרתי', exact: true }).click();
+    await page.locator('#street-card').getByRole('button', { name: 'הייתי ברחוב הזה', exact: true }).click();
     await state(page, id, true);
+    await page.reload();
+    assert.deepEqual(await stored(page), [id], 'first visit survives reload');
+    assert.equal(await page.locator('#stat-visited').textContent(), '1', 'saved visit restored');
+    assert.equal(await page.locator('#first-visit-prompt').isHidden(), true, 'returning journal skips the prompt');
   });
   await scenario(`${name} 4 remove visit`, viewport, async page => {
     const id = await selectStreet(page);
-    await page.locator('#street-card').getByRole('button', { name: 'סמן שביקרתי', exact: true }).click();
+    await page.locator('#street-card').getByRole('button', { name: 'הייתי ברחוב הזה', exact: true }).click();
     await state(page, id, true);
     await page.locator('#street-card').getByRole('button', { name: 'בטל סימון ביקור', exact: true }).click();
     await state(page, id, false);
+    await page.locator('#toast-undo').click();
+    await state(page, id, true);
   });
   await scenario(`${name} 5 tabs and RTL keyboard`, viewport, async page => {
     for (const name of ['filters', 'progress', 'streets']) { await page.locator(`#tab-${name}`).click(); await panels(page, name); }

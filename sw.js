@@ -12,7 +12,7 @@
  */
 "use strict";
 
-const CACHE_NAME = "jlm-shell-v6";
+const CACHE_NAME = "jlm-shell-v7";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -21,6 +21,7 @@ const PRECACHE = [
   "./index.html",
   "./app.html",
   "./welcome.html",
+  "./assets/screenshots/rehavia-walk.webp",
   "./manifest.webmanifest",
   "./assets/css/styles.css",
   "./assets/css/landing.css",
