@@ -9,6 +9,21 @@
   <title>ירושלים ברגל — יומן הליכות ברחובות ירושלים</title>
   <meta name="description" content="יומן הליכות חינמי בעברית ל־2,424 רחובות ב־95 שכונות בירושלים. מסמנים את הרחובות שכבר צעדתם בהם, מוסיפים תאריך והערה, ורואים התקדמות לפי שכונה. ללא הרשמה, ללא שרת משלנו." />
   <meta name="author" content="אהד רייז" />
+  <link rel="canonical" href="https://ohadraiz.github.io/jerusalem-streets/landing.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ירושלים ברגל" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:title" content="ירושלים ברגל — יומן הליכות ברחובות ירושלים" />
+  <meta property="og:description" content="יומן הליכות חינמי בעברית ל־2,424 רחובות ב־95 שכונות בירושלים. מסמנים את הרחובות שכבר צעדתם בהם, מוסיפים תאריך והערה, ורואים התקדמות לפי שכונה. ללא הרשמה, ללא שרת משלנו." />
+  <meta property="og:url" content="https://ohadraiz.github.io/jerusalem-streets/landing.html" />
+  <meta property="og:image" content="https://ohadraiz.github.io/jerusalem-streets/jlm-desktop.png" />
+  <meta property="og:image:alt" content="צילום מסך אמיתי מהאפליקציה: מפת ירושלים עם רחובות מסומנים והתקדמות לפי שכונה" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="800" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ירושלים ברגל — יומן הליכות ברחובות ירושלים" />
+  <meta name="twitter:description" content="יומן הליכות חינמי בעברית ל־2,424 רחובות ב־95 שכונות בירושלים. ללא הרשמה." />
+  <meta name="twitter:image" content="https://ohadraiz.github.io/jerusalem-streets/jlm-desktop.png" />
   <link rel="icon" href="icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon-180.png" />
   <style>
@@ -437,7 +452,7 @@
           <img class="hero__poster" src="jlm-desktop.png" alt="צילום מסך אמיתי מהאפליקציה: מפת ירושלים עם רחובות מסומנים והתקדמות לפי שכונה" />
         </div>
         <div class="hero__overlay"></div>
-        <button class="scroll-indicator" aria-label="גלול למטה לתכונות" tabindex="0">
+        <button class="scroll-indicator" type="button" aria-label="גלול למטה לתכונות" tabindex="0">
           <svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4 4 4-4"/></svg>
         </button>
       </div>
@@ -476,8 +491,8 @@
         </div>
         <div class="demo__controls">
           <label for="demoSearch" class="visually-hidden">חפשו רחוב בעברית</label>
-          <input type="search" id="demoSearch" class="demo__search" aria-label="חפשו רחוב בעברית" placeholder="חפשו רחוב בעברית..." />
-          <button id="demoReset" class="demo__btn-reset" aria-label="אפס חיפוש ובחירה">אפס</button>
+          <input type="search" id="demoSearch" class="demo__search" placeholder="חפשו רחוב בעברית..." />
+          <button id="demoReset" class="demo__btn-reset" type="button" aria-label="אפס חיפוש ובחירה">אפס</button>
         </div>
         <div class="demo__banner-demo" aria-live="polite">
           מצב הדגמה בלבד — סימון הביקור אינו נשמר ליומן האמיתי
@@ -500,7 +515,7 @@
               <span id="demoCoords" class="demo__coords">קואורדינטות: —</span>
               <span id="demoMarkStatus" class="demo__mark-status unmarked">לא ביקר</span>
             </div>
-            <button id="demoBtnMark" class="demo__btn-mark" type="button">סמן כביקור לדוגמה</button>
+            <button id="demoBtnMark" class="demo__btn-mark" type="button" aria-pressed="false">סמן כביקור לדוגמה</button>
           </div>
         </div>
       </div>
@@ -795,6 +810,7 @@
           markStatusEl.className = 'demo__mark-status unmarked';
           markBtn.textContent = 'סמן כביקור לדוגמה';
           markBtn.classList.remove('marked');
+          markBtn.setAttribute('aria-pressed', 'false');
           markBtn.disabled = true;
           return;
         }
@@ -802,6 +818,7 @@
         markStatusEl.textContent = isMarked ? 'ביקר' : 'לא ביקר';
         markStatusEl.className = 'demo__mark-status ' + (isMarked ? 'marked' : 'unmarked');
         markBtn.textContent = isMarked ? 'בטל ביקור לדוגמה' : 'סמן כביקור לדוגמה';
+        markBtn.setAttribute('aria-pressed', String(isMarked));
         markBtn.classList.toggle('marked', isMarked);
         markBtn.disabled = false;
         // Update aria-label on the selected row
