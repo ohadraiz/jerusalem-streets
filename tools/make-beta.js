@@ -36,6 +36,8 @@ const COPIES = [
   "css/styles.css",
   "css/pwa.css",
   "js/store.js",
+  "js/street-search.js",
+  "js/journal-progress.js",
   "js/app.js",
   "js/map.js",
   "js/ui.js",

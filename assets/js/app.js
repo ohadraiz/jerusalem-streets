@@ -10,6 +10,8 @@
   "use strict";
 
   var Store = window.JLMStore;
+  var Search = window.JLMStreetSearch;
+  var Progress = window.JLMJournalProgress;
   var BASE_STREETS = (window.JLM_DATA && window.JLM_DATA.streets) || [];
   var NOTE_SAVE_DELAY = 400;
   var MAX_NOTE = 500;
@@ -673,23 +675,6 @@
     return now.getFullYear() + "-" + month + "-" + day;
   }
 
-  function normalize(text) {
-    return String(text || "")
-      .replace(/[\u0591-\u05C7]/g, "") // ניקוד וטעמים
-      .replace(/["'׳״`]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
-  }
-
-  /* מקפים (רגיל, מקף עברי, קו מפריד) מחברים מילים בשמות רחובות; בחיפוש הם שקולים לרווח. */
-  var HYPHENS = /[-־‐-―]/g;
-  var HAS_HYPHEN = /[-־‐-―]/;
-
-  /** טקסט לחיפוש: כמו normalize, ומקף נחשב לרווח — "א נאוורס" מוצא את "א-נאוורס" */
-  function searchText(text) {
-    return normalize(String(text || "").replace(HYPHENS, " "));
-  }
 
   /** "רחוב אחד" / "12 רחובות" — בלי "1 רחובות" */
   function streetsLabel(count) {
@@ -741,21 +726,16 @@
   }
 
   function isVisited(id) {
-    return Object.prototype.hasOwnProperty.call(state.visited, id);
+    return Progress.hasVisit(state.visited, id);
   }
 
   function countVisited() {
-    var count = 0;
-    allStreets().forEach(function (street) {
-      if (isVisited(street.id)) count += 1;
-    });
-    return count;
+    return cityProgress().visited;
   }
 
   /** אחוז עם ספרה אחת — 18.4% ולא 18% */
   function percentValue(visited, total) {
-    if (!total) return 0;
-    return (visited / total) * 100;
+    return Progress.percentValue(visited, total);
   }
 
   /**
@@ -764,7 +744,7 @@
    * אינם 10% מהעיר (רמות, השכונה הגדולה ביותר, מכילה 93 רחובות בלבד).
    */
   function cityProgress() {
-    return { visited: countVisited(), total: allStreets().length };
+    return Progress.stats(allStreets(), state.visited);
   }
 
   function percentText(visited, total) {
@@ -790,31 +770,11 @@
 
   /* ---------- סינון ---------- */
 
-  var searchIndex = Object.create(null);
-  /* שם הרחוב בלבד (בלי השכונה) — לדירוג התוצאות לפי קרבה לשאילתה */
-  var searchNames = Object.create(null);
+  var searchIndex;
   var searchRenderTimer = 0;
 
   function rebuildIndex() {
-    searchIndex = Object.create(null);
-    searchNames = Object.create(null);
-    allStreets().forEach(function (street) {
-      var name = String(street.name || "");
-      var key = searchText(name + " " + (street.area || ""));
-      /* שם עם מקף נמצא גם בכתיב מחובר: "אנאוורס" */
-      if (HAS_HYPHEN.test(name)) key += " " + normalize(name.replace(HYPHENS, ""));
-      searchIndex[street.id] = key;
-      searchNames[street.id] = searchText(name);
-    });
-  }
-
-  /** דירוג התאמה: 0 שם זהה לשאילתה, 1 שם שמתחיל בה, 2 מילה בשם שמתחילה בה, 3 כל התאמה אחרת */
-  function searchRank(street, query) {
-    var name = searchNames[street.id] || "";
-    if (name === query) return 0;
-    if (name.indexOf(query) === 0) return 1;
-    if ((" " + name).indexOf(" " + query) !== -1) return 2;
-    return 3;
+    searchIndex = Search.createIndex(allStreets());
   }
 
   function passesStatus(street) {
@@ -825,12 +785,11 @@
   }
 
   function visibleStreets() {
-    var query = searchText(filters.query);
+    var query = Search.queryText(filters.query);
     return allStreets().filter(function (street) {
       if (filters.area !== "all" && (street.area || "אחר") !== filters.area) return false;
       if (!passesStatus(street)) return false;
-      if (!query) return true;
-      return (searchIndex[street.id] || "").indexOf(query) !== -1;
+      return Search.matches(searchIndex, street, query);
     });
   }
 
@@ -849,44 +808,19 @@
    * בחיפוש ההתאמה הקרובה ביותר קודמת ("יפו" לפני "בן יפונה"), ובתוך כל דרגה — לפי האותיות.
    */
   function flatStreets() {
-    var query = isSearchMode() ? searchText(filters.query) : "";
-    return visibleStreets().slice().sort(function (a, b) {
-      if (query) {
-        var rank = searchRank(a, query) - searchRank(b, query);
-        if (rank) return rank;
-      }
-      var order = String(a.name || "").localeCompare(String(b.name || ""), "he");
-      return streetSortMode === "desc" ? -order : order;
-    });
+    return Search.sorted(visibleStreets(), searchIndex, Search.queryText(filters.query), streetSortMode);
   }
 
   /* ---------- נתוני השכונות ---------- */
 
   /** מוחזר מפה שכונה → { area, total, visited, streets } */
   function computeAreaIndex() {
-    var byArea = Object.create(null);
-
-    allStreets().forEach(function (street) {
-      var area = street.area || "אחר";
-      if (!byArea[area]) byArea[area] = { area: area, total: 0, visited: 0, streets: [] };
-      byArea[area].total += 1;
-      if (isVisited(street.id)) byArea[area].visited += 1;
-      byArea[area].streets.push(street);
-    });
-
-    return byArea;
+    return Progress.areaIndex(allStreets(), state.visited);
   }
 
   /** מוני גלם ומוני ביקורים של שכונה אחת */
   function areaStats(area) {
-    var total = 0;
-    var visited = 0;
-    allStreets().forEach(function (street) {
-      if ((street.area || "אחר") !== area) return;
-      total += 1;
-      if (isVisited(street.id)) visited += 1;
-    });
-    return { total: total, visited: visited };
+    return Progress.stats(allStreets(), state.visited, area);
   }
 
   function streetsInArea(area) {
@@ -1652,7 +1586,7 @@
     var batch = [];
     pending.forEach(function (street) {
       batch.push({ id: street.id, prev: null });
-      state.visited[street.id] = { date: today(), note: "", rating: 0, mood: "" };
+      state.visited[street.id] = Progress.newVisit(today());
     });
 
     pushUndo({ batch: batch, name: "סימון " + formatNumber(pending.length) + " רחובות בשכונה " + area });
@@ -2050,10 +1984,9 @@
     var cityBefore = cityProgress();
 
     /* עותק לפני השינוי — מאפשר לבטל את הפעולה ולהחזיר תאריך והערה */
-    var wasVisited = isVisited(id);
-    var prev = wasVisited
-      ? { date: state.visited[id].date, note: state.visited[id].note, rating: state.visited[id].rating, mood: state.visited[id].mood }
-      : null;
+    var change = Progress.toggleChange(state.visited, id, today());
+    var prev = change.previous;
+    var wasVisited = prev !== null;
 
     var message;
     if (wasVisited) {
@@ -2061,7 +1994,7 @@
       if (expandedVisitId === id) expandedVisitId = null;
       message = "הביקור ב" + street.name + " בוטל";
     } else {
-      state.visited[id] = { date: today(), note: "", rating: 0, mood: "" };
+      state.visited[id] = change.next;
       expandedVisitId = id;
       message = "סומן ביקור ב" + street.name;
     }
@@ -2722,7 +2655,7 @@
     }
 
     var area = el.addArea.value.trim() || "אחר";
-    var baseId = "custom-" + normalize(name).replace(/\s+/g, "-").replace(/[^a-z0-9\u0590-\u05FF-]/g, "");
+    var baseId = "custom-" + Search.normalize(name).replace(/\s+/g, "-").replace(/[^a-z0-9\u0590-\u05FF-]/g, "");
     var id = baseId || "custom-" + Date.now();
     var suffix = 2;
 

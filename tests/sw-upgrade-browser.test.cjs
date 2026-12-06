@@ -1,7 +1,6 @@
 "use strict";
 
-// Local, isolated browser test. The server exposes the committed v6 snapshot
-// first, then the working-tree v7 worker; no user profile or network is used.
+// Local, isolated browser test: committed v7 shell -> working-tree v8.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
@@ -9,7 +8,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { once } = require("node:events");
 const root = path.resolve(__dirname, "..");
-const oldRevision = process.env.JLM_TEST_OLD_REV || "4d8a200";
+const oldRevision = process.env.JLM_TEST_OLD_REV || "8f6aad0";
 const modulePath = process.env.PLAYWRIGHT_MODULE || path.join(process.env.APPDATA || "", "npm/node_modules/@playwright/cli/node_modules/playwright");
 const { chromium } = require(modulePath);
 const oldWorker = execFileSync("git", ["show", `${oldRevision}:sw.js`], { cwd: root });
@@ -66,12 +65,12 @@ const server = http.createServer((req, res) => {
     await page.goto(`${base}/harness.html`);
     await page.evaluate(() => navigator.serviceWorker.register("/sw.js"));
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30000 });
-    assert((await page.evaluate(() => caches.keys())).includes("jlm-shell-v6"));
+    assert((await page.evaluate(() => caches.keys())).includes("jlm-shell-v7"));
 
     phase = "failed";
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
     await page.waitForFunction(async () => { const r = await navigator.serviceWorker.getRegistration(); return !r.installing; }, null, { timeout: 30000 });
-    assert((await page.evaluate(() => caches.keys())).includes("jlm-shell-v6"), "old shell must survive failed update");
+    assert((await page.evaluate(() => caches.keys())).includes("jlm-shell-v7"), "old shell must survive failed update");
     await context.setOffline(true);
     await page.goto(`${base}/app.html`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2424, null, { timeout: 30000 });
@@ -80,13 +79,15 @@ const server = http.createServer((req, res) => {
     await context.setOffline(false);
     phase = "new";
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
-    await page.waitForFunction(async () => (await caches.keys()).includes("jlm-shell-v7") && !(await caches.keys()).includes("jlm-shell-v6"), null, { timeout: 30000 });
+    await page.waitForFunction(async () => (await caches.keys()).includes("jlm-shell-v8") && !(await caches.keys()).includes("jlm-shell-v7"), null, { timeout: 30000 });
     await page.goto(`${base}/app.html`, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2424 && window.JLMStore, null, { timeout: 30000 });
     await context.setOffline(true);
     await page.reload({ waitUntil: "commit", timeout: 15000 });
     await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2424 && window.JLMStore, null, { timeout: 30000 });
-    console.log("PASS successful update: new app and data load offline");
+    await page.locator('input[type="search"]').fill("יפו");
+    await page.waitForFunction(() => document.querySelector("#street-list li.street .street__name")?.textContent.trim() === "יפו");
+    console.log("PASS successful update: offline ranked search");
     await context.close();
   } finally {
     if (browser) await browser.close();

@@ -25,6 +25,8 @@ const jsFiles = [
   "assets/data.js",
   "assets/geo.js",
   "assets/js/store.js",
+  "assets/js/street-search.js",
+  "assets/js/journal-progress.js",
   "assets/js/app.js",
   "assets/js/map.js",
   ...fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".js")).map((f) => "tools/" + f)
@@ -180,6 +182,12 @@ if (data && geo) {
 
 /* ---------- סיכום ---------- */
 
+try {
+  execFileSync(process.execPath, [path.join(root, "tests", "journal-domain.test.js")]);
+  check("Journal domain regression", true);
+} catch (error) {
+  check("Journal domain regression", false, error.message);
+}
 const failed = checks.filter((entry) => !entry.ok);
 for (const entry of checks) {
   if (!entry.ok) console.log("FAIL  " + entry.name + (entry.detail ? " — " + entry.detail : ""));
