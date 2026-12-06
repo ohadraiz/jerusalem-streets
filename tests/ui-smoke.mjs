@@ -191,6 +191,17 @@ async function assertMapSelection(page, point) {
   assert.deepEqual(await stored(page), [], 'map tap must not record a visit');
 }
 async function runViewport(name, viewport) {
+  if (name === 'desktop') await scenario('desktop ranked search', viewport, async page => {
+    const input = page.locator('input[type="search"]');
+    for (const [query, ids] of [
+      ['יפו', ['yafo','jlm-4d8aba63cd','jlm-a7ce72f236','jlm-571c8a3f26','jlm-49d0327d14','jlm-751760881b','jlm-96503193e0','jlm-24c08b61eb']],
+      ['בן־יהודה', ['ben-yehuda']], ['בןיהודה', []]
+    ]) {
+      await input.fill(query);
+      await page.waitForFunction(expected => JSON.stringify(Array.from(document.querySelectorAll('#street-list li.street'), el => el.dataset.id)) === JSON.stringify(expected), ids);
+    }
+    assert.deepEqual(await stored(page), []);
+  });
   await scenario(`${name} 1 load`, viewport, async page => { await panels(page, 'streets'); assert.deepEqual(await stored(page), []); });
   await scenario(`${name} 2 select without visit`, viewport, async page => { const id = await selectStreet(page); await state(page, id, false); });
   await scenario(`${name} 3 mark visit`, viewport, async page => {

@@ -12,7 +12,7 @@
  */
 "use strict";
 
-const CACHE_NAME = "jlm-shell-v7";
+const CACHE_NAME = "jlm-shell-v8";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -31,6 +31,8 @@ const PRECACHE = [
   "./assets/geo.js",
   "./assets/main-streets.js",
   "./assets/js/app.js",
+  "./assets/js/street-search.js",
+  "./assets/js/journal-progress.js",
   "./assets/js/store.js",
   "./assets/js/map.js",
   "./assets/js/ui.js",
