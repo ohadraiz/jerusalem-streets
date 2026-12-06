@@ -40,6 +40,21 @@
     <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
     <link rel="stylesheet" href="assets/css/styles.css" />
     <link rel="stylesheet" href="assets/css/landing.css" />
+    <style>
+      #main { isolation:isolate; position:relative }
+      .walk-film { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; pointer-events:none }
+      .film-content { --paper:color-mix(in srgb,var(--stone-50) 95%,transparent); background:color-mix(in srgb,var(--stone-50) 38%,transparent); display:flow-root }
+      .film-content .l-band { background:transparent }
+      .film-content :is(.l-section__head,.l-value__text,.l-stats,.l-privacy>div) { background:var(--paper); padding:clamp(1rem,3vw,2rem); border-radius:16px }
+      .film-content .l-section__head { width:fit-content; max-width:100% }
+      .film-content .walk-numbers { padding-block-start:1rem }
+      .film-setting { min-height:44px; padding-inline:.65rem; border:1px solid currentColor; border-radius:1rem; background:var(--stone-50); color:var(--stone-900); cursor:pointer; font:inherit }
+      .film-setting:focus-visible { outline:3px solid currentColor; outline-offset:2px }
+      #main .l-hero { background:transparent }
+      .l-hero::before { content:""; position:absolute; inset:0; z-index:-1;
+        background:linear-gradient(to left,rgba(10,38,33,.91),rgba(10,38,33,.67) 42%,rgba(10,38,33,.09)); }
+      @media(prefers-reduced-motion:reduce){ .walk-film { display:none } #main .l-hero { background:#153e36 } }
+    </style>
   </head>
   <body class="l-page">
     <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
@@ -59,11 +74,13 @@
           <a class="l-nav__link" href="#how">איך זה עובד</a>
           <a class="l-nav__link" href="#data">על הנתונים</a>
           <a class="l-nav__cta" href="app.html">כניסה לאפליקציה</a>
+          <button type="button" class="film-setting" hidden>רקע קבוע</button>
         </nav>
       </div>
     </header>
 
     <main id="main">
+      <video class="walk-film" aria-hidden="true" muted loop playsinline preload="none"></video>
       <section class="l-hero" aria-labelledby="hero-title">
         <div class="l-hero__inner">
           <div class="l-hero__text">
@@ -81,6 +98,30 @@
           </figure>
         </div>
       </section>
+      <script>
+        (() => {
+          const film = document.querySelector('.walk-film');
+          const motion = matchMedia('(prefers-reduced-motion: reduce)');
+          const still = document.querySelector('.film-setting');
+          let timer;
+          const stop = () => {
+            clearTimeout(timer);
+            film.pause();
+            still.hidden = true;
+          };
+          still.onclick = stop;
+          film.addEventListener('playing', () => {
+            still.hidden = false;
+            if (!timer) timer = setTimeout(stop, 32000);
+          });
+          motion.addEventListener('change', () => { if (motion.matches) stop(); });
+          if (!motion.matches) {
+            film.src = 'walking-hero-silent.mp4';
+            film.play().catch(() => {});
+          }
+        })();
+      </script>
+      <div class="film-content">
       <div class="walk-numbers"><dl class="l-stats">
               <div class="l-stat">
                 <dt class="l-stat__label">רחובות במאגר</dt>
@@ -446,6 +487,7 @@
           <p class="l-final__note">הרשימה והיומן זמינים ללא רשת לאחר שמירה במטמון; הורדת אריחי המפה דורשת חיבור.</p>
         </div>
       </section>
+      </div>
     </main>
 
     <footer class="l-footer">
