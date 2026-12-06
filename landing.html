@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#b5601f" />
+  <meta name="generator" content="cook" />
+  <title>ירושלים ברגל — יומן הליכות ברחובות ירושלים</title>
+  <meta name="description" content="יומן הליכות חינמי בעברית ל־2,424 רחובות ב־95 שכונות בירושלים. מסמנים את הרחובות שכבר צעדתם בהם, מוסיפים תאריך והערה, ורואים התקדמות לפי שכונה. ללא הרשמה, ללא שרת משלנו." />
+  <meta name="author" content="אהד רייז" />
+  <link rel="icon" href="icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <style>
+    :root {
+      --bg: #fbf8f3;
+      --surface: #ffffff;
+      --text: #1f1b16;
+      --muted: #5a534a;
+      --border: #e3dccf;
+      --accent: #b5601f;
+      --accent-strong: #8f4a14;
+      --accent-hover: #7c3f10;
+      --accent-soft: #f6e9da;
+      --on-accent: #ffffff;
+      --focus: #8f4a14;
+      --radius: 14px;
+      --shadow: 0 1px 2px rgba(31,27,22,.06), 0 8px 24px rgba(31,27,22,.06);
+      --stone: #d8c3a5;
+      --stone-dark: #8f7a5b;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14120f;
+        --surface: #1e1b17;
+        --text: #f2eee9;
+        --muted: #b8afa3;
+        --border: #3a342c;
+        --accent: #e39a53;
+        --accent-strong: #f0ad6b;
+        --accent-hover: #f5b87a;
+        --accent-soft: #2a2218;
+        --on-accent: #14120f;
+        --focus: #f0ad6b;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.4);
+        --stone: #5c5040;
+        --stone-dark: #3a3024;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent-strong); text-underline-offset: 2px; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .demo-item:focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px;
+    }
+    .skip-link {
+      position: absolute; inset-inline-start: 1rem; top: -3rem; z-index: 10;
+      background: var(--surface); color: var(--text); padding: .75rem 1rem;
+      border: 1px solid var(--border); border-radius: var(--radius); min-height: 44px;
+      transition: top .15s;
+    }
+    .skip-link:focus { top: 1rem; }
+    .wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+    /* Header */
+    .site-head { border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 5; }
+    .site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 64px; flex-wrap: wrap; }
+    .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 700; color: var(--text); text-decoration: none; min-height: 44px; min-width: 44px; }
+    .brand__mark { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+    .nav { display: flex; align-items: center; gap: .25rem; flex-wrap: wrap; }
+    .nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: .5rem .8rem; border-radius: var(--radius); text-decoration: none; color: var(--text); }
+    .nav a:hover { background: var(--accent-soft); }
+    .nav .nav-cta { background: var(--accent-strong); color: var(--on-accent); font-weight: 700; margin-inline-start: .4rem; }
+    .nav .nav-cta:hover { background: var(--accent-hover); }
+    /* Hero - full width, full available height below nav on desktop */
+    .hero {
+      position: relative;
+      padding-block: 0;
+      overflow: hidden;
+      min-height: 70vh;
+      height: auto;
+    }
+    @media (min-width: 1024px) {
+      .hero { min-height: calc(100dvh - 64px); }
+    }
+    .hero__video-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .hero__video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+    .hero__poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero__video { display: none; }
+      .hero__poster { display: block; }
+    }
+    .hero__overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(251,248,243,.45) 0%, rgba(20,18,15,.65) 100%);
+    }
+    @media (prefers-color-scheme: dark) {
+      .hero__overlay { background: linear-gradient(180deg, rgba(20,18,15,.75) 0%, rgba(20,18,15,.85) 100%); }
+    }
+    .hero__grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      align-items: center;
+      height: 100%;
+      position: relative;
+      z-index: 2;
+    }
+    @media (min-width: 900px) {
+      .hero__grid { grid-template-columns: 1fr; }
+    }
+    .hero__content {
+      position: relative;
+      z-index: 3;
+      padding-block: clamp(2rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+      padding-inline: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 42rem;
+      margin-inline: auto;
+      text-align: right;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      padding: .35rem .8rem;
+      border-radius: 999px;
+      font-size: .9rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      width: fit-content;
+    }
+    .hero__eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: var(--stone-dark);
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .hero h1 { font-size: clamp(1.9rem, 5.5vw, 3.2rem); line-height: 1.18; margin: 0 0 1.1rem; letter-spacing: -.015em; }
+    .hero__lead { font-size: clamp(1.05rem, 2.2vw, 1.35rem); color: var(--muted); margin: 0 0 1.5rem; max-width: 36rem; }
+    .hero__actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+      min-height: 48px; padding: .7rem 1.4rem; border-radius: var(--radius);
+      font-weight: 700; text-decoration: none; border: 1px solid transparent; font-size: 1rem;
+    }
+    .btn--primary { background: var(--accent-strong); color: var(--on-accent); }
+    .btn--primary:hover { background: var(--accent-hover); }
+    .btn--ghost { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn--ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+    .hero__note { color: var(--muted); font-size: .9rem; margin: 0; }
+    .hero__shot {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin: 0;
+    }
+    .hero__shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hero__shot figcaption {
+      position: absolute; inset-inline-end: 1rem; bottom: 1rem;
+      background: rgba(251,248,243,.9); color: var(--muted);
+      font-size: .8rem; padding: .4rem .7rem; border-radius: 6px;
+      border: 1px solid var(--border); max-width: 70%;
+    }
+    @media (prefers-color-scheme: dark) {
+      .hero__shot figcaption { background: rgba(20,18,15,.85); }
+    }
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute; inset-inline-end: 1rem; bottom: 1rem;
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      background: var(--surface); color: var(--text);
+    }
+    .scroll-indicator:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .scroll-indicator svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+    /* Stats */
+    .stats { border-block: 1px solid var(--border); background: var(--surface); }
+    .stats dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0; padding-block: 1.5rem; }
+    @media (max-width: 640px) { .stats dl { grid-template-columns: repeat(2, 1fr); } }
+    .stat { text-align: center; display: flex; flex-direction: column; }
+    .stat dt { color: var(--muted); font-size: .85rem; order: 2; }
+    .stat dd { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; order: 1; }
+    /* Sections */
+    section { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+    .section-head { max-width: 42rem; margin-bottom: 2rem; }
+    .section-head h2 { font-size: clamp(1.5rem, 3.5vw, 2.2rem); line-height: 1.2; margin: 0 0 .6rem; }
+    .section-head p { color: var(--muted); margin: 0; }
+    /* Cards grid */
+    .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; transition: transform 0.22s ease, box-shadow 0.22s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+    @media (prefers-reduced-motion: reduce) { .card:hover { transform: none; } }
+    .card h3 { margin: .75rem 0 .4rem; font-size: 1.1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+    .icon { width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-strong); display: inline-flex; align-items: center; justify-content: center; }
+    .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* Steps */
+    .steps { list-style: decimal; list-style-position: inside; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+    .step h3 { margin: 0 0 .4rem; font-size: 1.1rem; }
+    .step p { margin: 0; color: var(--muted); }
+    /* Band */
+    .band { background: var(--surface); border-block: 1px solid var(--border); }
+    /* Facts */
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 0; }
+    .fact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+    .fact dt { font-weight: 700; margin-bottom: .3rem; }
+    .fact dd { margin: 0; color: var(--muted); font-size: .96rem; }
+    /* Privacy */
+    .privacy { display: flex; gap: 1rem; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+    .privacy h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+    .privacy p { margin: 0; color: var(--muted); }
+    /* FAQ */
+    .faq { max-width: 46rem; }
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .25rem 1.1rem; margin-bottom: .6rem; }
+    summary { cursor: pointer; font-weight: 600; padding: .8rem 0; min-height: 44px; display: list-item; }
+    details[open] summary { border-bottom: 1px solid var(--border); margin-bottom: .6rem; }
+    details p { color: var(--muted); margin: 0 0 .8rem; }
+    code { background: var(--accent-soft); padding: .1rem .35rem; border-radius: 6px; font-size: .92em; }
+    /* Final */
+    .final { text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(2rem, 5vw, 3.5rem) 1.5rem; }
+    .final h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 0 0 .6rem; }
+    .final p { color: var(--muted); margin: 0 0 1.5rem; }
+    .final__note { font-size: .9rem; margin-top: 1.25rem !important; }
+    .final__note a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-inline: .4rem; }
+    /* Footer */
+    .site-footer { border-top: 1px solid var(--border); padding-block: 2rem; color: var(--muted); font-size: .92rem; }
+    .site-footer .wrap { display: grid; gap: 1rem; }
+    .footer-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+    .footer-nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+    .site-footer p { margin: 0; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    /* Interactive demo */
+    .demo-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1.5rem, 4vw, 3rem) 1.5rem; margin-block: clamp(2rem, 5vw, 4rem); }
+    .demo-section .section-head { text-align: center; }
+    .demo__controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: flex-end;
+    }
+    @media (min-width: 640px) {
+      .demo__controls { flex-direction: row; align-items: center; justify-content: flex-end; }
+    }
+    .demo__select {
+      min-height: 48px; padding: .7rem 1rem; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 1rem; font-weight: 500;
+      min-width: 220px; max-width: 340px;
+      cursor: pointer;
+    }
+    .demo__select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .demo__card {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      min-height: 200px;
+      display: flex; flex-direction: column; gap: .75rem;
+    }
+    .demo__card--empty {
+      justify-content: center; align-items: center; text-align: center;
+    }
+    .demo__card h3 { margin: 0; font-size: 1.5rem; color: var(--text); }
+    .demo__card p { margin: 0; color: var(--muted); font-size: 1rem; }
+    .demo__meta { font-size: .9rem; color: var(--accent-strong); font-weight: 600; margin-top: auto; }
+    .demo__coords { font-family: ui-monospace, SFMono-Regular, monospace; font-size: .85rem; }
+    /* Interactive demo: search, mark visit, demo-state banner */
+    .demo__search {
+      min-height: 48px; padding: .7rem 1rem; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); font-size: 1rem; font-weight: 500;
+      min-width: 220px; max-width: 340px;
+      cursor: text;
+    }
+    .demo__search:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .demo__search::placeholder { color: var(--muted); }
+    .demo__btn-reset {
+      min-height: 48px; padding: .7rem 1rem; border-radius: var(--radius);
+      border: 1px solid var(--border); background: transparent;
+      color: var(--text); font-size: 1rem; font-weight: 500;
+      cursor: pointer;
+    }
+    .demo__btn-reset:hover { background: var(--accent-soft); }
+    .demo__btn-reset:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .demo__btn-mark {
+      min-height: 44px; padding: .5rem 1rem; border-radius: var(--radius);
+      border: 1px solid var(--accent); background: var(--accent);
+      color: var(--on-accent); font-size: .95rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .demo__btn-mark:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .demo__btn-mark.marked {
+      background: #2f6f4f; border-color: #2f6f4f;
+    }
+    .demo__btn-mark.marked:hover { background: #265a42; border-color: #265a42; }
+    .demo__banner-demo {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: var(--accent-soft); color: var(--accent-strong);
+      padding: .35rem .8rem; border-radius: 999px;
+      font-size: .85rem; font-weight: 600;
+      margin-bottom: .75rem;
+      width: fit-content;
+    }
+    .demo__banner-demo::before {
+      content: "";
+      width: 8px; height: 8px; background: var(--stone-dark);
+      border-radius: 50%; display: inline-block;
+    }
+    .demo__no-results {
+      text-align: center; color: var(--muted); padding: 2rem 1rem;
+    }
+    .demo__no-results p { margin: 0 0 .75rem; }
+    .demo__street-list {
+      max-height: 260px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: var(--radius); background: var(--surface);
+      margin-top: .5rem;
+    }
+    .demo__street-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .6rem .8rem; border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .demo__street-item:last-child { border-bottom: none; }
+    .demo__street-item:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; background: var(--accent-soft); }
+    .demo__street-item.selected { background: var(--accent-soft); font-weight: 700; }
+    .demo__street-name { font-weight: 600; }
+    .demo__street-area { font-size: .85rem; color: var(--muted); }
+    .demo__mark-status {
+      font-size: .8rem; font-weight: 700; padding: .2rem .5rem;
+      border-radius: 999px; border: 1px solid;
+    }
+    .demo__mark-status.marked { background: #e7f2ea; color: #2f6f4f; border-color: #2f6f4f; }
+    .demo__mark-status.unmarked { background: var(--accent-soft); color: var(--accent-strong); border-color: var(--accent); }
+
+    /* Jerusalem stone accent */
+    .stone-accent {
+      position: relative;
+    }
+    .stone-accent::after {
+      content: "";
+      position: absolute; inset-inline-start: 0; bottom: 0;
+      height: 4px; background: var(--stone); border-radius: 2px 2px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="ירושלים ברגל, לראש הדף">
+        <span class="brand__mark" aria-hidden="true">י</span>
+        <span>ירושלים ברגל</span>
+      </a>
+      <nav class="nav" aria-label="ניווט ראשי">
+        <a href="#features">תכונות</a>
+        <a href="#how">איך זה עובד</a>
+        <a href="#data">על הנתונים</a>
+        <a href="#privacy">פרטיות</a>
+        <a href="#faq">שאלות נפוצות</a>
+        <a class="nav-cta" href="https://ohadraiz.github.io/jerusalem-streets/app.html">פתח את היומן</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <span id="top"></span>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__grid">
+        <div class="hero__content">
+          <span class="hero__eyebrow">יומן הליכות לרחובות ירושלים</span>
+          <h1 id="hero-title">גלו איזה רחוב בירושלים כבר צעדתם בו — והוסיפו את הבאים.</h1>
+          <p class="hero__lead">
+            מסמנים את הרחובות שכבר צעדתם בהם בירושלים, מוסיפים תאריך והערה,
+            ורואים את ההתקדמות לפי שכונה — ללא הרשמה וללא שרת משלנו.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="https://ohadraiz.github.io/jerusalem-streets/app.html">פתח את היומן</a>
+            <a class="btn btn--ghost" href="#how">איך זה עובד</a>
+          </div>
+          <p class="hero__note">היומן נשמר במכשיר שלכם. גרסה 1.5.0 · מאת אהד רייז.</p>
+        </div>
+        <div class="hero__video-wrap" aria-hidden="true">
+          <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="jlm-desktop.png">
+            <source src="walking-hero-silent.mp4" type="video/mp4" />
+            הדפדפן שלך לא תומך בסרטוני וידאו.
+          </video>
+          <img class="hero__poster" src="jlm-desktop.png" alt="צילום מסך אמיתי מהאפליקציה: מפת ירושלים עם רחובות מסומנים והתקדמות לפי שכונה" />
+        </div>
+        <div class="hero__overlay"></div>
+        <button class="scroll-indicator" aria-label="גלול למטה לתכונות" tabindex="0">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l4 4 4-4"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <div class="stats">
+      <div class="wrap">
+        <dl aria-label="מספרי האפליקציה">
+          <div class="stat"><dt>רחובות במאגר</dt><dd>2,424</dd></div>
+          <div class="stat"><dt>שכונות</dt><dd>95</dd></div>
+          <div class="stat"><dt>כרטיסי "הידעת?"</dt><dd>1,305</dd></div>
+          <div class="stat"><dt>נשמר במכשיר שלך</dt><dd>100%</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <section aria-labelledby="value-title">
+      <div class="wrap">
+        <div class="section-head stone-accent">
+          <h2 id="value-title">מה אפשר לגלות ברחובות ירושלים</h2>
+          <p>
+            כל רחוב בירושלים יש לו סיפור. ביומן הזה אתם סמנים את הרחובות שכבר צעדתם בהם, מוסיפים תאריך והערה,
+            ורואים איך הסיורים שלכם מצטברים למפה אישית של העיר. אין חשבון, אין מרדף אחרי נקודות, אין שרת משלנו.
+            רק אתם, הרחובות שכבר צעדתם בהם, ואלה שעוד מחכים מעבר לפינה.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive demo: real streets from project data -->
+    <section class="demo-section" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="section-head stone-accent" style="text-align:center;">
+          <h2 id="demo-title">הכירו רחוב מהיומן</h2>
+          <p>חפשו רחוב אמיתי מנתוני היומן וסמנו אותו כביקור לדוגמה — מצב הדגמה בלבד, לא משפיע על היומן האמיתי.</p>
+        </div>
+        <div class="demo__controls">
+          <label for="demoSearch" class="visually-hidden">חפשו רחוב בעברית</label>
+          <input type="search" id="demoSearch" class="demo__search" aria-label="חפשו רחוב בעברית" placeholder="חפשו רחוב בעברית..." />
+          <button id="demoReset" class="demo__btn-reset" aria-label="אפס חיפוש ובחירה">אפס</button>
+        </div>
+        <div class="demo__banner-demo" aria-live="polite">
+          מצב הדגמה בלבד — סימון הביקור אינו נשמר ליומן האמיתי
+        </div>
+        <div class="demo__street-list" id="demoStreetList" role="listbox" aria-label="תוצאות חיפוש רחובות">
+        </div>
+        <div id="demoNoResults" class="demo__no-results visually-hidden">
+          <p>לא נמצאו רחובות התואמים לחיפוש.</p>
+          <button id="demoClearSearch" class="demo__btn-reset" type="button">נקה חיפוש והציגו הכול</button>
+        </div>
+        <div class="demo__card" id="demoCard" role="region" aria-live="polite" aria-labelledby="demoTitle">
+          <div class="demo__card--empty">
+            <p>בחרו רחוב מהרשימה כדי לראות כרטיס דוגמה.</p>
+          </div>
+          <div id="demoCardContent" class="visually-hidden">
+            <h3 id="demoTitle">שם הרחוב</h3>
+            <p id="demoArea">שכונה</p>
+            <p id="demoFact">עובדה על הרחוב תופיע כאן.</p>
+            <div class="demo__meta">
+              <span id="demoCoords" class="demo__coords">קואורדינטות: —</span>
+              <span id="demoMarkStatus" class="demo__mark-status unmarked">לא ביקר</span>
+            </div>
+            <button id="demoBtnMark" class="demo__btn-mark" type="button">סמן כביקור לדוגמה</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="features" aria-labelledby="features-title">
+        <div class="wrap">
+          <div class="section-head stone-accent">
+            <h2 id="features-title">מה מחכה ביומן</h2>
+            <p>ארבעה כלים במסך אחד: מפה, יומן, עובדות והתקדמות — בלי להסתבך באמצע הרחוב.</p>
+          </div>
+          <ul class="cards">
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Z"/><path d="M9 4v13M15 7v13"/></svg></span>
+              <h3>מפה חיה של ירושלים</h3>
+              <p>כל רחוב מסומן על המפה. מה שכבר ביקרתם בו מקבל צבע אחר, ומה שנשאר ממשיך להזמין. מפה במסך מלא, בלי מפתח API.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m9 15 2 2 4-4"/></svg></span>
+              <h3>יומן ביקורים אישי</h3>
+              <p>תאריך, הערה, דירוג של 1 עד 5 ומצב רוח לכל רחוב. אפשר לתקן, לבטל, למחוק עם אפשרות ביטול, ולייצא ולשחזר את כל היומן.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20h16"/><path d="M6 16v-4M11 16V8M16 16V5M21 16v-9"/></svg></span>
+              <h3>התקדמות לפי שכונה</h3>
+              <p>אחוז השלמה לכל שכונה בירושלים, סטטיסטיקות, יעד יומי, הישגים והשלמה ידנית של שכונה. סיכום שמראה כמה מהעיר כבר עברתם.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v18"/><path d="M5 9h14M5 15h14"/></svg></span>
+              <h3>חיפוש וגילוי רחובות</h3>
+              <p>חיפוש בעברית עם נרמול מקפים ודירוג תוצאות, סינון ומיון, רחוב אקראי להפתעה, והוספת רחוב משלכם ליומן.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z"/></svg></span>
+              <h3>הידעת? סיפורי רחובות</h3>
+              <p>1,305 כרטיסי עובדות רחוב עם מקורות. שמות הרחובות הם ארכיון; מאחורי כל אחד מהם מסתתר סיפור על האנשים והאירועים שמאחורי השם.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg></span>
+              <h3>גיבוי והעברה בין מכשירים</h3>
+              <p>מייצאים קובץ JSON של כל היומן ומייבאים אותו במכשיר אחר. הקובץ מכיל את הביקורים, ההערות וההגדרות שלכם — בלי ענן.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <h3>נגישות ושימוש נוח</h3>
+              <p>מצב בהיר וכהה, קיצורי מקלדת, תמיכה בקוראי מסך, מטרות מגע 44 פיקסלים ופוקוס גלוי, בעברית מימין לשמאל. מבנה נגיש שמכוון ל־WCAG AA.</p>
+            </li>
+            <li class="card">
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+              <h3>אפליקציית ווב ו־PWA</h3>
+              <p>אפשר להתקין למסך הבית. אחרי ביקור ראשון הרשימה, החיפוש והסימון עובדים ללא רשת; אריחי המפה דורשים חיבור לאינטרנט.</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <section id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="section-head stone-accent">
+          <h2 id="how-title">איך מתחילים לצעוד בירושלים</h2>
+          <p>אין מסלול אחד נכון. פותחים את היומן, יוצאים לדרך, וחוזרים לסמן.</p>
+        </div>
+        <ol class="steps">
+          <li class="step"><h3>בוחרים לאן</h3><p>מחפשים רחוב לפי שם, עוברים בין שכונות בירושלים, או מבקשים רחוב אקראי כשבא לכם הפתעה.</p></li>
+          <li class="step"><h3>מסמנים בדרך</h3><p>לוחצים "ביקרתי" כשאתם בשטח, מוסיפים תאריך, הערה, דירוג ומצב רוח. אפשר לחזור ולמלא את זה אחר כך.</p></li>
+          <li class="step"><h3>חוזרים לסיבוב הבא</h3><p>רואים אילו רחובות כבר עברתם, קוראים עובדה אחת על רחוב, ובוחרים את הרחוב הבא לסיור.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="band">
+      <section id="data" aria-labelledby="data-title">
+        <div class="wrap">
+          <div class="section-head stone-accent">
+            <h2 id="data-title">על הנתונים שביומן</h2>
+            <p>מה כולל מאגר הרחובות, מאיפה הוא מגיע, ומה לא כלול בו.</p>
+          </div>
+          <dl class="facts">
+            <div class="fact"><dt>מה זה</dt><dd>יומן הליכות דיגיטלי חינמי לרחובות ירושלים: סימון ביקור, תאריך, הערה והתקדמות לפי שכונה. ללא הרשמה; רישומי הביקורים נשמרים בדפדפן שלכם.</dd></div>
+            <div class="fact"><dt>כמה רחובות</dt><dd>2,424 רחובות ב־95 שכונות במאגר הבסיס. אפשר להוסיף רחובות משלכם בתוך האפליקציה.</dd></div>
+            <div class="fact"><dt>מקור</dt><dd>נתוני הרחובות והגיאומטריה מ־OpenStreetMap, מתוך עותק Geofabrik של ישראל ופלסטין מ־20 באוקטובר 2026.</dd></div>
+            <div class="fact"><dt>רישיון</dt><dd>ODbL 1.0, עם ייחוס ל־OpenStreetMap contributors. שכבת האריחים משתמשת ב־OpenStreetMap, OpenStreetMap DE או OpenTopoMap. Leaflet כלול ברישיון BSD-2-Clause.</dd></div>
+            <div class="fact"><dt>עדכון אחרון</dt><dd>נתוני הרחובות עודכנו ב־21 באוקטובר 2026. גרסת האפליקציה 1.5.0.</dd></div>
+            <div class="fact"><dt>מה לא כלול</dt><dd>רחובות ללא גיאומטריה ב־OSM, כבישים מהירים, מנהרות, ושכונות שהוסרו לפי בקשה. אין שיוך שכונות אוטומטי מלא. אין סנכרון אוטומטי בין מכשירים.</dd></div>
+          </dl>
+        </div>
+      </section>
+    </div>
+
+    <section id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="privacy">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div>
+            <h2 id="privacy-title">הנתונים נשארים אצלכם</h2>
+            <p>
+              רישומי הביקורים נשמרים מקומית בדפדפן תחת <code>localStorage</code> (<code>jlm-street-journal-v1</code>), ללא חשבון משתמש, ללא שליחת רישומים לשרת, וללא סנכרון לענן.
+              אין שימוש ב־GPS; אתם מסמנים את הרחוב שבו הייתם מתי שנוח לכם. ניקוי נתוני האתר בדפדפן עלול למחוק את היומן, ולכן מומלץ לייצא גיבוי.
+              הערה כנה: טעינת האתר ואריחי המפה כרוכות בבקשות רשת לשרתי האירוח ולספקי המפה; ספקי המפה רואים את כתובת ה־IP שלכם ואת האזור במפה, אך לא את רישומי הביקורים שלכם. פתיחת קישור למקור עוברת לאתר חיצוני.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head stone-accent">
+          <h2 id="faq-title">שאלות נפוצות</h2>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>האם האפליקציה חינמית?</summary>
+            <p>כן. אין תשלום, אין הרשמה ואין חשבון משתמש.</p>
+          </details>
+          <details>
+            <summary>איפה נשמרים הביקורים שלי?</summary>
+            <p>בדפדפן שלכם ב־<code>localStorage</code>, ללא שליחת רישומי הביקורים לשרת. אין סנכרון אוטומטי בין מכשירים; ניקוי נתוני האתר עלול למחוק את היומן, ולכן כדאי לייצא גיבוי.</p>
+          </details>
+          <details>
+            <summary>האפליקציה עוקבת אחרי המיקום שלי?</summary>
+            <p>אין שימוש ב־GPS. אתם מסמנים את הרחוב שבו הייתם, מתי שנוח לכם. טעינת אריחי המפה כרוכה בבקשות רשת לספקי המפה, אך אינה שולחת להם את רישומי הביקורים שלכם.</p>
+          </details>
+          <details>
+            <summary>אפשר לסמן רחוב שכבר הלכתי בו?</summary>
+            <p>כן. אפשר לשנות את תאריך הביקור בכל רשומה, כך שגם סיבוב מהשבוע שעבר ייכנס ליומן במקום הנכון.</p>
+          </details>
+          <details>
+            <summary>אפשר להשתמש בלי אינטרנט?</summary>
+            <p>כן, לאחר שקובצי האפליקציה נשמרו במטמון הדפדפן. הרשימה, החיפוש והסימון עובדים אופליין; רקע המפה צריך חיבור כדי להוריד אריחים. עובדות רחוב זמינות ללא רשת רק אם קובציהן נשמרו במטמון.</p>
+          </details>
+          <details>
+            <summary>איך מעבירים את היומן למכשיר אחר?</summary>
+            <p>מייצאים קובץ JSON מהאפליקציה ומייבאים אותו במכשיר השני. הקובץ מכיל את הביקורים, ההערות וההגדרות.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="final-title">
+      <div class="wrap">
+        <div class="final stone-accent">
+          <h2 id="final-title">הרחוב הבא בירושלים כבר מחכה לכם.</h2>
+          <p>פתחו את היומן, צאו לסיבוב, ותנו לעיר להפתיע אתכם. הרשימה והיומן זמינים ללא רשת לאחר שמירה במטמון; הורדת אריחי המפה דורשת חיבור.</p>
+          <a class="btn btn--primary" href="https://ohadraiz.github.io/jerusalem-streets/app.html">פתח את היומן</a>
+          <p class="final__note"><a href="https://ohadraiz.github.io/jerusalem-streets/app.html#map-section">או קפצו ישר למפה</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>ירושלים ברגל</strong> · יומן הליכות · גרסה 1.5.0 · מאת אהד רייז · ללא הרשמה, ללא שרת משלנו, ללא מעקב.</p>
+      <nav class="footer-nav" aria-label="ניווט תחתון">
+        <a href="https://ohadraiz.github.io/jerusalem-streets/">דף הבית</a>
+        <a href="https://ohadraiz.github.io/jerusalem-streets/app.html">האפליקציה</a>
+        <a href="https://ohadraiz.github.io/jerusalem-streets/versions.html">היסטוריית גרסאות</a>
+        <a href="https://github.com/ohadraiz/jerusalem-streets">GitHub</a>
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap ODbL</a>
+        <a href="#main">חזרה לראש הדף</a>
+      </nav>
+      <p>נתוני רחובות וגיאומטריה: © OpenStreetMap contributors, ODbL. Leaflet 1.9.4, BSD-2-Clause. עובדות רחוב עם מקורות. היומן שלכם נשמר במכשיר בלבד.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* Interactive demo: real streets from project data */
+    (function () {
+      const streets = [
+        { key: 'ben-yehuda', name: 'בן יהודה', area: 'נחלאות', lat: 31.780938, lng: 35.21511, fact: 'הרחוב קיבל את שמו בעקבות מותו של אליעזר בן־יהודה, מחייה הלשון העברית, ב־1922.' },
+        { key: 'yafo', name: 'יפו', area: 'נחלאות', lat: 31.784134, lng: 35.213216, fact: 'אחד הרחובות הראשיים בירושלים, המחבר בין מרכז העיר לשכונות המערביות.' },
+        { key: 'king-george', name: 'המלך ג׳ורג׳', area: 'מחנה ישראל', lat: 31.777019, lng: 35.216739, fact: 'רחוב מרכזי במרכז העיר הקרוי על שם המלך ג׳ורג׳ החמישי של הממלכה המאוחדת.' },
+        { key: 'emeq-refaim', name: 'עמק רפאים', area: 'המושבה הגרמנית', lat: 31.76487, lng: 35.220819, fact: 'רחוב היסטורי במושבה הגרמנית עם בתי אבן עתיקים ובתי קפה.' },
+        { key: 'shrei-yisrael', name: 'שרי ישראל', area: 'רוממה', lat: 31.789768, lng: 35.206915, fact: 'רחוב בשכונת רוממה במרכז ירושלים, סמוך למוסדות ציבור ובתי כנסת.' },
+        { key: 'even-ezra', name: 'אבן עזרא', area: 'רחביה', lat: 31.774735, lng: 35.213842, fact: 'רחוב בשכונת רחביה היוקרתית, קרוי על הפרשן המקראי רבי אברהם אבן עזרא.' },
+        { key: 'beit-lechem', name: 'דרך בית לחם', area: 'תלפיות', lat: 31.75205, lng: 35.218334, fact: 'ציר ראשון בדרום ירושלים המוביל לכיוון בית לחם, עם מסחר ובתי עסק.' }
+      ];
+
+      // Demo state: which streets are marked as visited in this demo only (not persisted)
+      const marked = new Set();
+
+      const searchInput = document.getElementById('demoSearch');
+      const resetBtn = document.getElementById('demoReset');
+      const clearSearchBtn = document.getElementById('demoClearSearch');
+      const streetList = document.getElementById('demoStreetList');
+      const noResults = document.getElementById('demoNoResults');
+      const card = document.getElementById('demoCard');
+      const cardContent = document.getElementById('demoCardContent');
+      const emptyState = card.querySelector('.demo__card--empty');
+      const titleEl = document.getElementById('demoTitle');
+      const areaEl = document.getElementById('demoArea');
+      const factEl = document.getElementById('demoFact');
+      const coordsEl = document.getElementById('demoCoords');
+      const markStatusEl = document.getElementById('demoMarkStatus');
+      const markBtn = document.getElementById('demoBtnMark');
+
+      let selectedKey = null;
+
+      function normalizeText(t) {
+        return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      }
+
+      function filterStreets(query) {
+        const q = normalizeText(query);
+        return streets.filter(s => normalizeText(s.name).includes(q) || normalizeText(s.area).includes(q));
+      }
+
+      function renderList(query) {
+        const results = filterStreets(query);
+        streetList.innerHTML = '';
+        if (results.length === 0) {
+          streetList.classList.add('visually-hidden');
+          noResults.classList.remove('visually-hidden');
+          cardContent.classList.add('visually-hidden');
+          emptyState.classList.remove('visually-hidden');
+          selectedKey = null;
+          updateMarkBtn(null);
+          return;
+        }
+        streetList.classList.remove('visually-hidden');
+        noResults.classList.add('visually-hidden');
+        results.forEach(s => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.role = 'option';
+          item.className = 'demo__street-item' + (selectedKey === s.key ? ' selected' : '');
+          item.tabIndex = 0;
+          item.setAttribute('aria-label', s.name + ', ' + s.area + (marked.has(s.key) ? ', מסומן כביקר' : ', לא ביקר'));
+          item.innerHTML =
+            '<div>' +
+            '<span class="demo__street-name">' + escapeHtml(s.name) + '</span>' +
+            '<span class="demo__street-area">' + escapeHtml(s.area) + '</span>' +
+            '</div>' +
+            '<span class="demo__mark-status ' + (marked.has(s.key) ? 'marked' : 'unmarked') + '">' +
+            (marked.has(s.key) ? 'ביקר' : 'לא ביקר') +
+            '</span>';
+          item.addEventListener('click', function () { selectStreet(s.key); });
+          item.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectStreet(s.key);
+            }
+          });
+          streetList.appendChild(item);
+        });
+        if (selectedKey && !results.some(s => s.key === selectedKey)) {
+          selectedKey = null;
+          cardContent.classList.add('visually-hidden');
+          emptyState.classList.remove('visually-hidden');
+          updateMarkBtn(null);
+        } else if (selectedKey) {
+          showStreet(selectedKey);
+        }
+      }
+
+      function escapeHtml(t) {
+        return t.replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function selectStreet(key) {
+        selectedKey = key;
+        renderList(searchInput.value);
+        showStreet(key);
+        // Move focus to card title for screen reader
+        titleEl.focus();
+      }
+
+      function showStreet(key) {
+        const s = streets.find(x => x.key === key);
+        if (!s) return;
+        emptyState.classList.add('visually-hidden');
+        cardContent.classList.remove('visually-hidden');
+        titleEl.textContent = s.name;
+        areaEl.textContent = s.area + ' · ';
+        factEl.textContent = s.fact;
+        coordsEl.textContent = 'קואורדינטות: ' + s.lat.toFixed(6) + ', ' + s.lng.toFixed(6);
+        updateMarkStatus(s.key);
+        // Highlight selected row in list
+        [...streetList.children].forEach(child => {
+          child.classList.toggle('selected', child.getAttribute('aria-label').startsWith(s.name));
+        });
+      }
+
+      function updateMarkStatus(key) {
+        if (!key) {
+          markStatusEl.textContent = 'לא ביקר';
+          markStatusEl.className = 'demo__mark-status unmarked';
+          markBtn.textContent = 'סמן כביקור לדוגמה';
+          markBtn.classList.remove('marked');
+          markBtn.disabled = true;
+          return;
+        }
+        const isMarked = marked.has(key);
+        markStatusEl.textContent = isMarked ? 'ביקר' : 'לא ביקר';
+        markStatusEl.className = 'demo__mark-status ' + (isMarked ? 'marked' : 'unmarked');
+        markBtn.textContent = isMarked ? 'בטל ביקור לדוגמה' : 'סמן כביקור לדוגמה';
+        markBtn.classList.toggle('marked', isMarked);
+        markBtn.disabled = false;
+        // Update aria-label on the selected row
+        [...streetList.children].forEach(child => {
+          if (child.getAttribute('aria-label').startsWith(streets.find(s => s.key === key).name)) {
+            child.setAttribute('aria-label', child.getAttribute('aria-label').replace(/, (מסומן כביקר|לא ביקר)$/, ', ' + (isMarked ? 'מסומן כביקר' : 'לא ביקר')));
+          }
+        });
+      }
+
+      function toggleMark() {
+        if (!selectedKey) return;
+        if (marked.has(selectedKey)) {
+          marked.delete(selectedKey);
+        } else {
+          marked.add(selectedKey);
+        }
+        updateMarkStatus(selectedKey);
+        renderList(searchInput.value);
+        markBtn.focus();
+      }
+
+      function resetAll() {
+        marked.clear();
+        selectedKey = null;
+        searchInput.value = '';
+        renderList('');
+        cardContent.classList.add('visually-hidden');
+        emptyState.classList.remove('visually-hidden');
+        updateMarkBtn(null);
+        searchInput.focus();
+      }
+
+      function updateMarkBtn(key) {
+        if (!key) {
+          markBtn.textContent = 'סמן כביקור לדוגמה';
+          markBtn.classList.remove('marked');
+          markBtn.disabled = true;
+          markStatusEl.textContent = 'לא ביקר';
+          markStatusEl.className = 'demo__mark-status unmarked';
+          return;
+        }
+        updateMarkStatus(key);
+      }
+
+      // Events
+      searchInput.addEventListener('input', function () {
+        renderList(this.value);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        resetAll();
+      });
+
+      clearSearchBtn.addEventListener('click', function () {
+        resetAll();
+      });
+
+      markBtn.addEventListener('click', function () {
+        toggleMark();
+      });
+
+      markBtn.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleMark();
+        }
+      });
+
+      // Initialize
+      renderList('');
+    })();
+  </script>
+</body>
+</html>
