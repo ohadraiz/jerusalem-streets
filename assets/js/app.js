@@ -1972,6 +1972,8 @@
   function pushUndo(entry) {
     undoStack.push(entry);
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    var persistentUndo = document.getElementById("undo-persistent");
+    if (persistentUndo) persistentUndo.hidden = false;
   }
 
   function toggleStreet(id, options) {
@@ -2023,7 +2025,7 @@
         ". ביקרתם " + formatNumber(cityAfter.visited) + " מתוך " + formatNumber(cityAfter.total) +
         ". אפשר לבטל את הפעולה."
     );
-    showToast(text, wasVisited ? "החזר את הביקור" : "בטל את הסימון");
+    showToast(text, wasVisited ? "החזר את הביקור" : "בטל את הסימון", 2500);
 
     /* חיווי קולי וחגיגה — רק כשמסמנים (לא כשמבטלים) */
     if (!wasVisited) {
@@ -2094,7 +2096,7 @@
 
   /* ---------- ביטול פעולה (בזיכרון בלבד) ---------- */
 
-  function showToast(message, undoLabel) {
+  function showToast(message, undoLabel, duration) {
     if (!el.toast) return;
     /* לפני שההתראה מופיעה — שומרים את מקום הפוקוס, כדי להחזיר אליו אם ההתראה
        נסגרת (או מתפוגשת) בזמן שהפוקוס היה בתוך ההתראה */
@@ -2111,7 +2113,9 @@
     }
     el.toast.hidden = false;
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(hideToast, TOAST_TIMEOUT);
+    toastTimer = window.setTimeout(function () {
+      if (!el.toast.contains(document.activeElement)) hideToast();
+    }, duration || TOAST_TIMEOUT);
   }
 
   function hideToast() {
@@ -2133,6 +2137,8 @@
   /** מחזיר את הרחובים למצבם לפני הפעולה האחרונה — כולל תאריך והערה */
   function undoLastAction() {
     var entry = undoStack.pop();
+    var persistentUndo = document.getElementById("undo-persistent");
+    if (persistentUndo) persistentUndo.hidden = undoStack.length === 0;
     if (!entry) {
       announce("אין פעולה שאפשר לבטל.");
       return;
@@ -2280,6 +2286,8 @@
       state = result.state;
       deletedIds = new Set(state.deleted || []);
       undoStack.length = 0;
+      var persistentUndo = document.getElementById("undo-persistent");
+      if (persistentUndo) persistentUndo.hidden = true;
       hideToast();
       invalidateStreets();
       visibleLimit = PAGE_SIZE;
@@ -2316,14 +2324,61 @@
 
   /* ---------- אירועים ---------- */
 
+  var suggestions = document.getElementById("search-suggestions");
+  function hideSuggestions() {
+    if (!suggestions) return;
+    suggestions.hidden = true;
+    suggestions.textContent = "";
+  }
+  function zoomSearchResult(street) {
+    if (!street) return;
+    hideSuggestions();
+    var map = window.JLMMap;
+    var zoomed = false;
+    try {
+      zoomed = Boolean(map && typeof map.zoomToStreet === "function" && map.zoomToStreet(street.id, 16, { openCard: false }));
+    } catch (error) { zoomed = false; }
+    if (zoomed) {
+      document.dispatchEvent(new CustomEvent("jlm-map-navigation"));
+      scrollToMap();
+      var mapCanvas = document.getElementById("map-canvas");
+      if (mapCanvas) mapCanvas.focus({ preventScroll: true });
+      announce("ממקד את המפה ברחוב " + street.name + ".");
+    } else {
+      announce("המפה אינה זמינה כרגע.");
+    }
+  }
+  function renderSuggestions() {
+    if (!suggestions) return;
+    suggestions.textContent = "";
+    if (!filters.query.trim()) { suggestions.hidden = true; return; }
+    flatStreets().slice(0, 8).forEach(function (street) {
+      var li = document.createElement("li");
+      var button = document.createElement("button");
+      var name = document.createElement("span");
+      var status = document.createElement("span");
+      button.type = "button";
+      name.textContent = street.name;
+      status.textContent = Object.prototype.hasOwnProperty.call(state.visited, street.id) ? "ביקרתם" : "טרם ביקרתם";
+      status.className = "search-suggestion__status";
+      button.appendChild(name);
+      button.appendChild(status);
+      button.addEventListener("click", function () { zoomSearchResult(street); });
+      li.appendChild(button);
+      suggestions.appendChild(li);
+    });
+    suggestions.hidden = !suggestions.children.length;
+  }
   el.search.addEventListener("input", function (event) {
     filters.query = event.target.value;
+    hideSuggestions();
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
     renderFilters();
     window.clearTimeout(searchRenderTimer);
     searchRenderTimer = window.setTimeout(function () {
       var count = renderList();
+      renderSuggestions();
       announceResults(count);
     }, SEARCH_DEBOUNCE);
   });
@@ -2339,12 +2394,34 @@
       announce("אין תוצאות לקפיצה");
       return;
     }
-    gotoStreet(list[0].id);
+    zoomSearchResult(list[0]);
+  });
+  el.search.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") hideSuggestions();
+    if (event.key === "ArrowDown" && suggestions && !suggestions.hidden) {
+      var first = suggestions.querySelector("button");
+      if (first) { event.preventDefault(); first.focus(); }
+    }
+  });
+  if (suggestions) suggestions.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { hideSuggestions(); el.search.focus(); }
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      var buttons = Array.prototype.slice.call(suggestions.querySelectorAll("button"));
+      var index = buttons.indexOf(document.activeElement);
+      if (index < 0 || !buttons.length) return;
+      event.preventDefault();
+      if (event.key === "ArrowUp" && index === 0) el.search.focus();
+      else buttons[(index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length].focus();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (!event.target.closest(".searchbar")) hideSuggestions();
   });
 
   if (el.searchClear) {
     el.searchClear.addEventListener("click", function () {
       el.search.value = "";
+      hideSuggestions();
       filters.query = "";
       visibleLimit = PAGE_SIZE;
       flatListPage = 1;
@@ -2692,6 +2769,8 @@
   if (el.toastUndo) {
     el.toastUndo.addEventListener("click", undoLastAction);
   }
+  var persistentUndoButton = document.getElementById("undo-persistent");
+  if (persistentUndoButton) persistentUndoButton.addEventListener("click", undoLastAction);
   if (el.listClear) {
     el.listClear.addEventListener("click", function () {
       clearAllFilters({ focus: false });
@@ -3525,6 +3604,20 @@
   syncStatusButtons();
   syncThemeColor();
 
+  /* קישור מתצוגת הקונסטלציה: מציגים את הרחוב ברשימה ופותחים את הכרטיס דרך זרימת היומן הרגילה. */
+  var constellationStreet = new URLSearchParams(window.location.search).get("street");
+  if (constellationStreet) {
+    var requestedStreet = findStreet(constellationStreet);
+    if (!requestedStreet) {
+      requestedStreet = BASE_STREETS.find(function (street) { return street.name === constellationStreet; });
+    }
+    if (requestedStreet) {
+      filters.query = requestedStreet.name;
+      if (el.search) el.search.value = requestedStreet.name;
+      filters.area = requestedStreet.area || "all";
+    }
+  }
+
   /* משרטטים שלד, ורק אחרי הפריים הראשון רונדרים את הרשימה המלאה (בלי לחסום את הציור) */
   if (el.list) {
     buildAchievementsGallery();
@@ -3538,6 +3631,7 @@
       bootRenderDone = true;
       render();
       if (el.loading) el.loading.hidden = true;
+      if (constellationStreet && requestedStreet) gotoStreet(requestedStreet.id);
     }
     requestAnimationFrame(function () {
       requestAnimationFrame(bootRender);

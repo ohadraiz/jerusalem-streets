@@ -563,13 +563,15 @@ summary,
   background: var(--stone-50);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 14px;
   padding: 0.45rem 0.9rem;
-  transition: transform 120ms ease, border-color 160ms ease, background 160ms ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: transform 120ms ease, border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
 .btn:hover {
   border-color: var(--stone-500);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .18), inset 0 1px 0 rgba(255, 255, 255, .15);
 }
 
 .btn:active {
@@ -580,7 +582,7 @@ summary,
 .btn--quiet {
   background: transparent;
   color: var(--ink-soft);
-  border-style: dashed;
+  border-style: solid;
 }
 
 .btn--quiet:hover {
@@ -592,7 +594,7 @@ summary,
 .btn--small {
   font-size: 0.82rem;
   padding: 0.3rem 0.7rem;
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 /* מצב לחוץ — למשל "מצב ללא רשת" של המפה */
@@ -3351,6 +3353,15 @@ body.app-shell {
   border: 0;
 }
 
+.app-shell .progress-glow-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-block: .35rem 1rem;
+  text-decoration: none;
+}
+
 .app-shell .map-section .map-wrap {
   position: absolute;
   inset: 0;
@@ -4650,3 +4661,65 @@ body.app-shell {
 @media (max-width: 620px) {
   .app-shell .topbar #info-toggle .settings-label { font-size: .8rem; }
 }
+
+/* Modern controls on the journal itself; preserve each action's existing colours and states. */
+.app-shell :is(.topbar__toggle, .rail__close, .sheet-expand, .street__visit, .street__delete, .map-fallback-card__close) {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.app-shell :is(.topbar__toggle, .rail__close, .sheet-expand, .street__visit, .street__delete, .map-fallback-card__close):focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.app-shell .search-suggestions {
+  position: absolute;
+  z-index: 80;
+  inset-inline: 0;
+  top: 100%;
+  max-height: min(45vh, 24rem);
+  overflow-y: auto;
+  margin: .25rem 0 0;
+  padding: .3rem;
+  list-style: none;
+  border: 1px solid var(--shell-line);
+  border-radius: 14px;
+  background: var(--shell-surface);
+  color: var(--shell-ink);
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+}
+.app-shell .search-suggestions[hidden], .app-shell .undo-persistent[hidden] { display: none; }
+.app-shell .search-suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--shell-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.app-shell .search-suggestions button:hover { background: var(--shell-pill); }
+.app-shell .search-suggestions button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: -3px; }
+.app-shell .search-suggestion__status { font-size: .85rem; font-weight: 600; }
+.app-shell .undo-persistent {
+  position: fixed;
+  z-index: 125;
+  inset-inline-end: 1rem;
+  inset-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
+}
+.app-shell:has(#toast:not([hidden])) .undo-persistent { visibility: hidden; }
+.app-shell:has(#undo-persistent:not([hidden])) .info-drawer__scroll,
+.app-shell:has(#undo-persistent:not([hidden])) .rail [role="tabpanel"],
+.app-shell:has(#undo-persistent:not([hidden])) .rail .list-section {
+  padding-block-end: calc(5rem + env(safe-area-inset-bottom, 0px));
+}
+.app-shell .street-card { box-shadow: 0 4px 16px rgba(0,0,0,.12); }

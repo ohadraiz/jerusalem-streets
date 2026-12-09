@@ -81,6 +81,8 @@ function build(source) {
     output = output.split(from).join("assets/beta/" + path.basename(name));
   });
 
+  output = output.replaceAll('href="constellation.html"', 'href="constellation.html?beta=1"');
+
   if (!output.includes("</body>")) fail("לא נמצא </body> ב-app.html");
   if (output.includes("assets/js/beta-tools.js")) fail("app.html כבר טוען את beta-tools.js — בדוק את המקור");
   output = output.replace("</body>", BETA_SCRIPT + "  </body>");

@@ -729,13 +729,13 @@
 
   function streetStroke(visited, area, cityScale) {
     if (!phoneScreen || !phoneScreen.matches) {
-      return visited ? { weight: 6, opacity: 0.9 } : { weight: 3, opacity: 0.6 };
+      return visited ? { weight: cityScale ? 3.5 : 5, opacity: 0.9 } : { weight: cityScale ? 1.15 : 2, opacity: cityScale ? 0.38 : 0.55 };
     }
     if (visited) return { weight: 5.5, opacity: 1 };
     if (pendingArea && (pendingArea === "all" || pendingArea === (area || "אחר"))) {
       return cityScale ? { weight: 2, opacity: 0.72 } : { weight: 3, opacity: 0.88 };
     }
-    return cityScale ? { weight: 1.25, opacity: 0.56 } : { weight: 2, opacity: 0.78 };
+    return cityScale ? { weight: 1.05, opacity: 0.4 } : { weight: 1.7, opacity: 0.62 };
   }
 
   function styleFor(visited, hasPaths, area) {
@@ -2494,6 +2494,7 @@
     // עדכון ממוקד במופע אחד — בלי בנייה מחדש ובלי הכרזה (הרשימה כבר מכריזה)
     if (mode === "leaflet") {
       updateLeafletStreet(detail.id, visited);
+      if (visited && !prefersReducedMotion()) animateVisitedStreet(detail.id);
     } else if (mode === "fallback") {
       requestFallbackDraw();
     }
@@ -2503,6 +2504,23 @@
     }
     if (openPopupContext && openPopupContext.id === detail.id && openPopupContext.content.syncStreet) openPopupContext.content.syncStreet();
     if (fallbackCard && fallbackCard.id === detail.id && fallbackCard.content.syncStreet) fallbackCard.content.syncStreet();
+  }
+
+  function animateVisitedStreet(id) {
+    var layers = layerById[id];
+    var meta = metaById[id];
+    if (!layers || !meta) return;
+    var started = performance.now();
+    function frame(now) {
+      if (mode !== "leaflet" || layerById[id] !== layers || !isVisited(id)) return;
+      var progress = Math.min(1, (now - started) / 650);
+      var base = styleFor(true, meta.hasPaths, meta.area);
+      base.weight += Math.sin(progress * Math.PI) * 3;
+      layers.forEach(function (layer) { layer.setStyle(base); });
+      if (progress < 1) window.requestAnimationFrame(frame);
+      else if (selectedCard && selectedCard.id === id) paintHighlight(id, true);
+    }
+    window.requestAnimationFrame(frame);
   }
 
   function handleVisitedReplace() {

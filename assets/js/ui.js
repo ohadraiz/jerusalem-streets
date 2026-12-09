@@ -585,8 +585,12 @@
     });
   }
   refreshPeeks();
-  openRail();
-  setSheetState(rail, 'rail', 'half');
+  if (isMobile()) {
+    openRail();
+    setSheetState(rail, 'rail', 'half');
+  } else {
+    closeRail();
+  }
   scrim.setAttribute("hidden", "");
 
   var onBreakpointChange = function () {
