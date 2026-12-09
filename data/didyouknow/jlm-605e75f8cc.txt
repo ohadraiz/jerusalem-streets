@@ -1,0 +1,9 @@
+street_id: jlm-605e75f8cc
+street_name: עץ הדר
+area: מעלות דפנה
+fact: אברהם אבא עץ-הדר (שיינבאום; 1909–1996) היה ממייסדי ש"י, שירות המודיעין של ההגנה, ואבי הקשר היוני בארץ. הוא נולד בירושלים, וב-1930 עמד בראש שירות הידיעות בעיר.
+source: https://en.wikipedia.org/wiki/Avraham_Abba_Etz-Hadar
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

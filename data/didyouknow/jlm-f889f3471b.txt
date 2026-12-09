@@ -1,0 +1,9 @@
+street_id: jlm-f889f3471b
+street_name: שמגר
+area: קרית בעלז
+fact: מאיר שמגר (1925–2019) היה נשיא בית המשפט העליון בשנים 1983–1995. הוא למד היסטוריה ופילוסופיה באוניברסיטה העברית בירושלים ומשפטים בלונדון.
+source: https://en.wikipedia.org/wiki/Meir_Shamgar
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

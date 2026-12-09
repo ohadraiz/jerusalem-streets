@@ -1,0 +1,10 @@
+street_id: jlm-527bc21480
+street_name: המלאכה
+area: מאה שערים
+fact: רחוב המלאכה במאה שערים נקרא על שם האומנים ובעלי המקצוע שרוכזו באזור.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=256
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

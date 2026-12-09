@@ -1,0 +1,9 @@
+street_id: jlm-cf671876dc
+street_name: שיינברגר יוסף
+area: רמות
+fact: הרב יוסף שיינברגר (1919–2007) היה סופר ועסקן חרדי, ששימש כמזכיר העדה החרדית. הוא נולד בירושלים, ובבחרותו החל לפרסם מאמרים בכתב העת "קול ישראל".
+source: https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3%20%D7%A9%D7%99%D7%99%D7%A0%D7%91%D7%A8%D7%92%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-fb1cb9d513
+street_name: פרומקין
+area: נחלת שבעה
+fact: ישראל דב פרומקין (1850–1914) היה מחלוצי העיתונות העברית בארץ ישראל ומתרגם, ומייסד ומנהל "מושב הזקנים הכללי המאוחד" בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A9%D7%A8%D7%90%D7%9C%20%D7%93%D7%91%20%D7%A4%D7%A8%D7%95%D7%9E%D7%A7%D7%99%D7%9F
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

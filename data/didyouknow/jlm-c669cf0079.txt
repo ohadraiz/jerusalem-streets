@@ -1,0 +1,9 @@
+street_id: jlm-c669cf0079
+street_name: הרב וינוגרד
+area: קרית קמניץ
+fact: הרב יצחק וינוגרד (1851–1912) היה מייסד וראש ישיבת תורת חיים, שישבה ברובע המוסלמי בעיר העתיקה בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%95%D7%99%D7%A0%D7%95%D7%92%D7%A8%D7%93
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-daa531a26c
+street_name: המטבע היהודי
+area: כרם אברהם
+fact: מטבעות בר כוכבא הם מטבעות שהוטבעו שוב ושוב על ידי המנהל של מרד בר כוכבא (132–136 לספירה) והיו בשימוש בזמן המרד.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%98%D7%91%D7%A2%D7%95%D7%AA%20%D7%91%D7%A8%20%D7%9B%D7%95%D7%9B%D7%91%D7%90
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

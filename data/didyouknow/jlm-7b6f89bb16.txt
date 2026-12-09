@@ -1,0 +1,9 @@
+street_id: jlm-7b6f89bb16
+street_name: תרשיש
+area: גילה
+fact: תרשיש מופיעה בתנ"ך כשם מקום - לפי הסברות עיר או אזור גדול הרחוק מעבר לים מפיניקיה ומארץ ישראל - שייצאה כמויות גדולות של מתכות חשובות. משמעותו המדויקת של השם איננה ודאית.
+source: https://en.wikipedia.org/wiki/Tarshish
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

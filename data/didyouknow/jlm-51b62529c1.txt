@@ -1,0 +1,9 @@
+street_id: jlm-51b62529c1
+street_name: הרב שאול אבן דנן
+area: הר נוף
+fact: רבי שאול אבן דנאן (1882–1972) היה דיין ואב בית דין.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%90%D7%95%D7%9C%20%D7%90%D7%91%D7%9F%20%D7%93%D7%A0%D7%90%D7%9F
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

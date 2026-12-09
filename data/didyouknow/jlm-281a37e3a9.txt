@@ -1,0 +1,10 @@
+street_id: jlm-281a37e3a9
+street_name: אגודת ספורט הפועל
+area: מלחה
+fact: אגודת ספורט הפועל הוקמה בתל-אביב ב-1926 כאיגוד של ההסתדרות הכללית, בראשות דוד בן-גוריון, כדי לטפח תרבות גוף, בריאות וספורט בקרב הפועלים. המנון הפועל חובר על ידי עמנואל הרוסי והולחן על ידי מרדכי זעירא.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1452
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

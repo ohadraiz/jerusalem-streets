@@ -1,0 +1,9 @@
+street_id: jlm-595f9605e8d9
+street_name: החצב
+area: בית הכרם
+fact: החצב (Drimia) הוא סוג של צמחים רב-שנתיים בעלי בצל ממשפחת האספרגיים, הכולל כ-111 מינים. בישראל גדלים בר שני מינים: חצב מצוי וחצב גלוני.
+source: https://he.wikipedia.org/wiki/%D7%97%D7%A6%D7%91
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

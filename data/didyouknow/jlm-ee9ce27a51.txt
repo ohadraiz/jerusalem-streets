@@ -1,0 +1,9 @@
+street_id: jlm-ee9ce27a51
+street_name: התופים
+area: הרובע היהודי
+fact: מערכת התופים, בגרסתה המודרנית, היא מערכת כלי הקשה המהווה מכלול של תופים ומצילות המשמשים בסוגי מוזיקה רבים.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A2%D7%A8%D7%9B%D7%AA%20%D7%AA%D7%95%D7%A4%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,9 @@
+street_id: jlm-b0cb4362c7
+street_name: גבעת משה
+area: תל ארזה
+fact: גבעת משה (מוכרת גם כ"גוש 80") היא שכונה חרדית בירושלים, שנבנתה בשנות ה-60 בין סנהדריה לתל ארזה. הרחוב המרכזי בשכונה יוצא משדרות גולדה מאיר, והוא נקרא על שמו של משה פרוש.
+source: https://he.wikipedia.org/wiki/%D7%92%D7%91%D7%A2%D7%AA_%D7%9E%D7%A9%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

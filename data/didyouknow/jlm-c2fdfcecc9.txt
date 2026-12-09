@@ -1,0 +1,9 @@
+street_id: jlm-c2fdfcecc9
+street_name: הישיבה
+area: גאולה
+fact: ישיבת עטרת ירושלים (לשעבר עטרת כהנים) שוכנת ברחוב הגיא שברובע המוסלמי בעיר העתיקה, במבנה ששימש בעבר את ישיבת תורת חיים, ונעזב לאחר מאורעות תרפ"ט ותרצ"ו. היא הוקמה ב-1983 כחלק מפעילות ליישוב יהודים ברובע.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A9%D7%99%D7%91%D7%AA%20%D7%A2%D7%98%D7%A8%D7%AA%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: topic-article

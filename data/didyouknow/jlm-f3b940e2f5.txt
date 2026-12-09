@@ -1,0 +1,9 @@
+street_id: jlm-f3b940e2f5
+street_name: פרץ
+area: בקעה
+fact: רפי פרץ (נולד ב-1956) הוא רב אורתודוקסי ופוליטיקאי לשעבר, ששימש כרב הצבאי הראשי של צה"ל ומנהיג הבית היהודי. הוא נולד בירושלים וגדל בקריית היובל.
+source: https://en.wikipedia.org/wiki/Rafi_Peretz
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

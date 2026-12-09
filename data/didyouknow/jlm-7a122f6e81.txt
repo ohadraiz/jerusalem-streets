@@ -1,0 +1,9 @@
+street_id: jlm-7a122f6e81
+street_name: פרנקפורטר פליקס
+area: רמות א'
+fact: פליקס פרנקפורטר (1882–1965) היה משפטן יהודי-אמריקאי, היהודי השלישי שכיהן כשופט בבית המשפט העליון של ארצות הברית, אחרי לואי ברנדייס ובנג'מין קרדוזו.
+source: https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%99%D7%A7%D7%A1%20%D7%A4%D7%A8%D7%A0%D7%A7%D7%A4%D7%95%D7%A8%D7%98%D7%A8
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: medium
+method: person-article

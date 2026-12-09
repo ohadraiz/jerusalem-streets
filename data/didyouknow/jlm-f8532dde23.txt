@@ -1,0 +1,10 @@
+street_id: jlm-f8532dde23
+street_name: אבו בכר א-סדיק
+area: שייח' ג'ראח
+fact: אבו בכר א-סדיק היה מרעיו של הנביא מוחמד. הרחוב נמצא במזרח ירושלים, באזור באב א-זהרה.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4424
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: municipal-street-page

@@ -1,0 +1,9 @@
+street_id: jlm-0e6cb1e705
+street_name: קוטשר יחזקאל
+area: רמות
+fact: יחזקאל קוטשר (1909–1971) היה בלשן ופילולוג ישראלי, פרופסור באוניברסיטה העברית בירושלים ובאוניברסיטת בר-אילן וחתן פרס ישראל. הוא נטמן בהר המנוחות, ובירושלים קיים רחוב על שמו בשכונת רמות.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%97%D7%96%D7%A7%D7%90%D7%9C%20%D7%A7%D7%95%D7%98%D7%A9%D7%A8
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: high
+method: person-article

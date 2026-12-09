@@ -1,0 +1,9 @@
+street_id: jlm-962805b222eb
+street_name: מבוא דוד רזניק
+area: רחביה
+fact: דוד רזניק (1924–2012) היה אדריכל ומתכנן ערים ישראלי, חתן פרס ישראל לאדריכלות לשנת 1995. הוא עלה לישראל ב-1949, ולאחר שנותיו בקיבוץ עין השופט עבד כאדריכל במשרדו של זאב רכטר בתל אביב.
+source: https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%93%20%D7%A8%D7%96%D7%A0%D7%99%D7%A7
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

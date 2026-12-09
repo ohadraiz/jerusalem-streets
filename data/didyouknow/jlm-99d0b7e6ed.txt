@@ -1,0 +1,9 @@
+street_id: jlm-99d0b7e6ed
+street_name: השקמה
+area: נחלאות
+fact: שקמה (שם מדעי: Ficus sycomorus) הוא מין עץ ממשפחת התותיים מהסוג פיקוס, שבו כ-1,000 מינים. העץ קרוי גם פיקוס השקמה.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%A7%D7%9E%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

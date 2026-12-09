@@ -1,0 +1,9 @@
+street_id: jlm-1267d3dc57
+street_name: התמיד
+area: הרובע היהודי
+fact: קורבן תמיד הוא קורבן עולה הבא כקורבן ציבור שהוקרב בבית המקדש פעמיים בכל יום - בבוקר ובין הערביים.
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%95%D7%A8%D7%91%D7%9F%20%D7%94%D7%AA%D7%9E%D7%99%D7%93
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

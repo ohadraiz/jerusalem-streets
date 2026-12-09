@@ -1,0 +1,9 @@
+street_id: jlm-2441368e92
+street_name: התצפית
+area: עין כרם
+fact: תצפית בהקשר הצבאי היא התבוננות ומעקב בראייה אחר המתרחש במרחב מוגדר, לשם איסוף מודיעין חזותי או הכוונת פעולות צבאיות.
+source: https://he.wikipedia.org/wiki/%D7%AA%D7%A6%D7%A4%D7%99%D7%AA%20(%D7%A6%D7%91%D7%90)
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

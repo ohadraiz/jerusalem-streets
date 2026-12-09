@@ -1,0 +1,9 @@
+street_id: jlm-2df5de61c5
+street_name: הגננת
+area: גילה
+fact: גננת היא אדם העוסק בהוראה במסגרת גן ילדים, ואחראי על הלמידה של תלמידיו כחלק מתהליך החינוך.
+source: https://he.wikipedia.org/wiki/%D7%92%D7%A0%D7%A0%D7%AA
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

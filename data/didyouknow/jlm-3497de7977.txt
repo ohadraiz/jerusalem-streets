@@ -1,0 +1,9 @@
+street_id: jlm-3497de7977
+street_name: גל
+area: פסגת זאב מרכז
+fact: בפיזיקה, גל הוא התפשטות של הפרעה בתווך או בשדה. כך למשל, גל במים הוא הפרעה בגובה המים, גל קול הוא הפרעה בצפיפות האוויר, וגל אלקטרומגנטי הוא הפרעה בשדה החשמלי והמגנטי.
+source: https://he.wikipedia.org/wiki/%D7%92%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

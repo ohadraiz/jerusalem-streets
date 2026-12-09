@@ -1,0 +1,9 @@
+street_id: jlm-101c084bf3
+street_name: שושן
+area: מגרש הרוסים
+fact: אברהם אבן-שושן (1906–1984) היה בלשן ומילונאי, מחבר "המילון אבן-שושן", מהמילונים החשובים של העברית. הוא עלה לארץ ב-1925 ונפטר בירושלים.
+source: https://en.wikipedia.org/wiki/Avraham_Even-Shoshan
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

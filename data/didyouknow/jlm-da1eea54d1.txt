@@ -1,0 +1,9 @@
+street_id: jlm-da1eea54d1
+street_name: דגן
+area: גילה
+fact: בשכונת גילה חלק מהרחובות קרויים על שם פרחים ובשמים, ובהם הרחובות דגן, תירוש ויצהר.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%AA%20%D7%A8%D7%97%D7%95%D7%91%D7%95%D7%AA%20%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: topic-article

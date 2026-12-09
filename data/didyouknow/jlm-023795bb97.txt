@@ -1,0 +1,9 @@
+street_id: jlm-023795bb97
+street_name: כיכר נח פלוג
+area: רמת בית הכרם
+fact: נח פלוג (1925–2011) היה כלכלן ישראלי ודיפלומט שהוביל את המאבק למען זכויותיהם של ניצולי השואה.
+source: https://he.wikipedia.org/wiki/%D7%A0%D7%97%20%D7%A4%D7%9C%D7%95%D7%92
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

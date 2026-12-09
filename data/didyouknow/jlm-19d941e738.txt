@@ -1,0 +1,9 @@
+street_id: jlm-19d941e738
+street_name: יורם רונן
+area: גבעת משואה
+fact: יורם רונן (1933–1997) היה עיתונאי, שדרן רדיו ומגיש טלוויזיה, יליד ירושלים. הוא החל בגלי צה"ל ובקול ישראל, ורחוב על שמו נקרא בגבעת משואה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A8%D7%9D%20%D7%A8%D7%95%D7%A0%D7%9F
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

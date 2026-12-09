@@ -1,0 +1,9 @@
+street_id: jlm-85963edd08
+street_name: עמשא
+area: מלחה
+fact: עמשא, בנה של אביגיל אחות דוד, היה בן דודו של יואב, מפקד צבא דוד. לאחר מרד אבשלום ומותו שב דוד לירושלים, ומינה את עמשא למפקד הצבא במקום יואב.
+source: https://en.wikipedia.org/wiki/Amasa
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

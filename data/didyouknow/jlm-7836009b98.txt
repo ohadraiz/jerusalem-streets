@@ -1,0 +1,9 @@
+street_id: jlm-7836009b98
+street_name: סגל משה צבי
+area: רמות
+fact: משה צבי סגל (1875–1968) היה רב, בלשן וחוקר תלמוד ישראלי.
+source: https://en.wikipedia.org/wiki/Moshe_Zvi_Segal
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

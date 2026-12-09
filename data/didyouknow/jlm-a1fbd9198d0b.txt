@@ -1,0 +1,10 @@
+street_id: jlm-a1fbd9198d0b
+street_name: הסהר
+area: הרובע המוסלמי
+fact: שם הרחוב הוא תרגום של שמו הערבי, "זוקאק אל-הילאל" (סמטת הסהר), והוא נמצא ברובע המוסלמי שבעיר העתיקה.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=5571
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

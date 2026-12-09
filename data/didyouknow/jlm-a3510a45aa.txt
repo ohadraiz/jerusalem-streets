@@ -1,0 +1,9 @@
+street_id: jlm-a3510a45aa
+street_name: מעגל
+area: בית הכרם
+fact: במעגל, כל מיתר העובר דרך מרכז המעגל נקרא קוטר, ואורכו שווה לפעמיים הרדיוס.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A2%D7%92%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

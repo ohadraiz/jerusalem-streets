@@ -1,0 +1,9 @@
+street_id: jlm-ba24c44922
+street_name: מבוא מידב
+area: סן סימון
+fact: בשנת 2010 החליטה עיריית ירושלים לקרוא לרחוב בו פועל שבט הצופים "מבוא מידב" על שמו של עמנואל מנחם מידב, מייסד השבט, שנפל במלחמת העצמאות בהגנה על הרובע היהודי.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%91%D7%98%20%D7%9E%D7%A9%D7%95%D7%90%D7%95%D7%AA%20-%20%D7%A6%D7%95%D7%A4%D7%99%20%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: topic-article

@@ -1,0 +1,10 @@
+street_id: jlm-5b156f44df
+street_name: אגודת ספורט מכבי
+area: מלחה
+fact: תנועת מכבי העולמית הוקמה לפי חזונו של מקס נורדאו, "יהדות השרירים", בנאומו בקונגרס הציוני השני ב-1898, ושמה לקוח מכינויו של יהודה המכבי. מועדון הספורט היהודי הראשון בעולם הוקם באיסטנבול ב-1895.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1455
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

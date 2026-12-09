@@ -1,0 +1,10 @@
+street_id: jlm-1dea2a0d8196
+street_name: היבוק
+area: נחלאות
+fact: נחל יבוק (בערבית: נחל זרקאא, "הנחל הכחול") הוא נחל איתן בירדן, אחד מיובליו החשובים של הירדן. בשכונת נחלאות קרוי רחוב על שמו, לצד רחובות הקרויים על שם אזורים ונחלים בארץ.
+source: https://he.wikipedia.org/wiki/%D7%A0%D7%97%D7%9C%20%D7%99%D7%91%D7%95%D7%A7
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%AA%20%D7%A8%D7%97%D7%95%D7%91%D7%95%D7%AA%20%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: topic-article

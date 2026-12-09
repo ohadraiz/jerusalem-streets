@@ -1,0 +1,9 @@
+street_id: jlm-2ba673e7a0c4
+street_name: דו נואס
+area: נחלת שבעה
+fact: יוסף ד'ו נואס (450–527) היה המלך היהודי האחרון של ממלכת חמיר. על שמו קרוי הרחוב הפונה צפונה מרחוב יפו מול נחלת שבעה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3%20%D7%93'%D7%95%20%D7%A0%D7%95%D7%90%D7%A1
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

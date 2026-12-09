@@ -1,0 +1,9 @@
+street_id: jlm-03e4f38b77
+street_name: יוספטל
+area: פסגת זאב מערב
+fact: גיורא יוספטל (1912–1962) היה פעיל ציוני בגרמניה, מבכירי הסוכנות היהודית, חבר הכנסת ושר בממשלות ישראל.
+source: https://he.wikipedia.org/wiki/%D7%92%D7%99%D7%95%D7%A8%D7%90%20%D7%99%D7%95%D7%A1%D7%A4%D7%98%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

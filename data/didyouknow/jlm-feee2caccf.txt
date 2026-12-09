@@ -1,0 +1,10 @@
+street_id: jlm-feee2caccf
+street_name: המוסכים
+area: תלפיות
+fact: הרחוב נקרא על שם המוסכים שפעלו בו, באזור התעשייה תלפיות.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1793
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

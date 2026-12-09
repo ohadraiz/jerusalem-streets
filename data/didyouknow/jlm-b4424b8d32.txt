@@ -1,0 +1,10 @@
+street_id: jlm-b4424b8d32
+street_name: אדלמן
+area: בתי אונגרין
+fact: מרדכי אדלמן (1847–1922) היה סופר ועסקן ציבורי, שסייר בקהילות ארצות המזרח ופרסם את רשמיו. הרחוב בבתי אונגרין נושא את שמו.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=191
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

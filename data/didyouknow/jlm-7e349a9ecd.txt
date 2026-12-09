@@ -1,0 +1,9 @@
+street_id: jlm-7e349a9ecd
+street_name: הרקמה
+area: רוממה
+fact: רקמת תאים היא צבר תאים וחומרים בין-תאיים בעלי מוצא, תפקוד ומבנה משותפים, האחראים על ביצוע פעולה מסוימת או יותר.
+source: https://he.wikipedia.org/wiki/%D7%A8%D7%A7%D7%9E%D7%AA%20%D7%AA%D7%90%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

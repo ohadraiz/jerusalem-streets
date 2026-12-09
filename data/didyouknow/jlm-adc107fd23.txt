@@ -1,0 +1,10 @@
+street_id: jlm-adc107fd23
+street_name: ברנשטיין
+area: הולילנד
+fact: פרץ ברנשטיין (1890–1971) היה ממנהיגי הציונות הכללית, מחותמי מגילת העצמאות, שר בממשלות ישראל וחבר הכנסת מטעם הציונים הכלליים, המפלגה הליברלית וגח"ל.
+source: https://he.wikipedia.org/wiki/%D7%A4%D7%A8%D7%A5%20%D7%91%D7%A8%D7%A0%D7%A9%D7%98%D7%99%D7%99%D7%9F
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: high
+method: person-article

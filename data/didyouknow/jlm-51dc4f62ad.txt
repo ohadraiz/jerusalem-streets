@@ -1,0 +1,10 @@
+street_id: jlm-51dc4f62ad
+street_name: המחנכת
+area: גילה
+fact: חנה מרים שפיצר (1886–1955) הייתה אשת חינוך ילידת ירושלים, שייסדה וניהלה את תלמוד תורה לבנות א' בבית יהודיוף שבשכונת הבוכרים - בית הספר העברי הראשון לבנות בירושלים - וכן את בית חנה ובית ספר רוחמה.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=5460
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

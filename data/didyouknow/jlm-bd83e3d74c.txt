@@ -1,0 +1,9 @@
+street_id: jlm-bd83e3d74c
+street_name: הרב יצחק חי טייב
+area: הר נוף
+fact: הרב יצחק חי טייב (1743–1837) היה מרבניה החשובים של יהדות תוניסיה, שהתפרסם בבקיאותו.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%97%D7%99%20%D7%98%D7%99%D7%99%D7%91
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

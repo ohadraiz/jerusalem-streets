@@ -1,0 +1,9 @@
+street_id: jlm-0f269cbe87
+street_name: כיכר בנימין שחור
+area: רמות
+fact: בנימין נטע שחור (1916–1979) היה ממייסדי תנועת בני עקיבא ומראשי הפועל המזרחי, חבר הכנסת וסגן שר הדתות. הוא נולד בירושלים לרב משה לייב שחור ולשרה, בתו של דב ימיני ממייסדי פתח תקווה.
+source: https://he.wikipedia.org/wiki/%D7%91%D7%A0%D7%99%D7%9E%D7%99%D7%9F%20%D7%A9%D7%97%D7%95%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

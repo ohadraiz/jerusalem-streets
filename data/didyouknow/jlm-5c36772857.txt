@@ -1,0 +1,9 @@
+street_id: jlm-5c36772857
+street_name: מוזס זגפריד
+area: ארנונה
+fact: זיגפריד מוזס (1887–1974) היה משפטן וכלכלן יהודי-גרמני, מנהיג ציוני בגרמניה בין מלחמות העולם ומבקר המדינה הראשון של ישראל. על שמו קרויים רחוב בשכונת תלפיות (ארנונה) ובית אבות בשכונת בקעה בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%92%D7%A4%D7%A8%D7%99%D7%93%20%D7%9E%D7%95%D7%96%D7%A1
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

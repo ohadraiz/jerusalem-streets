@@ -1,0 +1,9 @@
+street_id: jlm-0018e53841
+street_name: משה זקס
+area: בית ישראל
+fact: משה זקס (1800–1870) היה עסקן ירושלמי ושד"ר, שנחשב לראשון העולים מגרמניה לארץ במאה ה-19. הוא התיישב בירושלים ב-1830, ורחוב בעיר נקרא על שמו.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%94%20%D7%96%D7%A7%D7%A1
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

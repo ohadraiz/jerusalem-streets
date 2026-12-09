@@ -1,0 +1,9 @@
+street_id: jlm-4cd40d21f4
+street_name: תלמה ילין
+area: רמת בית הכרם
+fact: תלמה ילין (1895–1959) הייתה צ'לנית ישראלית ילידת אנגליה בעלת שם עולמי.
+source: https://he.wikipedia.org/wiki/%D7%AA%D7%9C%D7%9E%D7%94%20%D7%99%D7%9C%D7%99%D7%9F%20(%D7%A6'%D7%9C%D7%A0%D7%99%D7%AA)
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: medium
+method: person-article

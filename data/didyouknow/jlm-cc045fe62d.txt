@@ -1,0 +1,10 @@
+street_id: jlm-cc045fe62d
+street_name: התנופה
+area: תלפיות
+fact: תנופה היא תנועה חזקה ומהירה; בלשון היום-יום משמשת גם במשמעות של פוטנציאל זינוק ("לקחתי תנופה") או התקדמות מהירה וצמיחה.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1847
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: municipal-street-page

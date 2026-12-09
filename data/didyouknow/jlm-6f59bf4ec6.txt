@@ -1,0 +1,9 @@
+street_id: jlm-6f59bf4ec6
+street_name: אשר וינר
+area: גבעות ארנונה
+fact: אשר וינר (1936–2000) היה מנכ"ל משרד הבינוי והשיכון בשנים 1979–1985. הוא למד כלכלה באוניברסיטה העברית והשתקע בירושלים, ובתקופת כהונתו הוקמה בבירה שכונת פסגת זאב.
+source: https://he.wikipedia.org/wiki/%D7%90%D7%A9%D7%A8_%D7%95%D7%99%D7%A0%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

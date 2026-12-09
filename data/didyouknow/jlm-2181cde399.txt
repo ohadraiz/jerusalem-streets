@@ -1,0 +1,9 @@
+street_id: jlm-2181cde399
+street_name: חלחול
+area: נחלאות
+fact: חלחול (בערבית: حلحول) היא עיר פלסטינית בגדה המערבית, כ-5 קילומטרים צפונית לחברון.
+source: https://en.wikipedia.org/wiki/Halhul
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

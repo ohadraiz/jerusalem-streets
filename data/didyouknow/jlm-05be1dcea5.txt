@@ -1,0 +1,9 @@
+street_id: jlm-05be1dcea5
+street_name: הדקל
+area: אבו בסל (שערי ירושלים)
+fact: רחוב הדקל נמנה עם קבוצת רחובות במחנה יהודה הקרויים על שם עצים, ובהם התפוח, השזיף, האשכול וארבעת המינים.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%AA%20%D7%A8%D7%97%D7%95%D7%91%D7%95%D7%AA%20%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: medium
+method: topic-article

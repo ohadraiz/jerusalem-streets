@@ -1,0 +1,9 @@
+street_id: jlm-d62611f248
+street_name: שמחה דיניץ
+area: רמת בית הכרם
+fact: שמחה דיניץ (1929–2003) היה חבר הכנסת, דיפלומט ויו"ר הסוכנות היהודית. הוא נקבר בהר הרצל, ורחוב בשכונת רמת בית הכרם בירושלים נקרא על שמו.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%97%D7%94%20%D7%93%D7%99%D7%A0%D7%99%D7%A5
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-5551c26e28
+street_name: עמירם סיוון
+area: רמת בית הכרם
+fact: עמירם סיון (1938–2003) היה מנכ"ל משרד האוצר בשנים 1976–1980, ולאחר מכן עמד בראש בנק הפועלים. רחוב בשכונת רמת בית הכרם בירושלים נקרא על שמו.
+source: https://he.wikipedia.org/wiki/%D7%A2%D7%9E%D7%99%D7%A8%D7%9D%20%D7%A1%D7%99%D7%95%D7%9F
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

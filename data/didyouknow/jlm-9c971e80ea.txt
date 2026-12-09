@@ -1,0 +1,9 @@
+street_id: jlm-9c971e80ea
+street_name: טנטור
+area: גבעת המטוס
+fact: טנטור הוא מתחם נוצרי בדרום ירושלים, סמוך לגילה ובית צפאפא. שמו, שפירושו בערבית "כובע מחודד", ניתן לו בשל הגבעה הבולטת שעליה הוא שוכן; ב-1869 רכש הקונסול האוסטרו-הונגרי בירושלים את אדמותיו, וב-1877 נפתח בו בית חולים קטן.
+source: https://he.wikipedia.org/wiki/%D7%98%D7%A0%D7%98%D7%95%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

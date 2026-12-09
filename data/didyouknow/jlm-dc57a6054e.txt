@@ -1,0 +1,9 @@
+street_id: jlm-dc57a6054e
+street_name: העילוי
+area: גבעת שאול
+fact: רבי שלמה פוליצ'ק (1877–1928) כונה "העילוי ממייצ'ט" והתפרסם כגאון הלכה, ראש ישיבות לידא ורבנו יצחק אלחנן. שמו הונצח ברחוב "העילוי" בקריית משה.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9C%D7%9E%D7%94%20%D7%A4%D7%95%D7%9C%D7%99%D7%A6'%D7%A7
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

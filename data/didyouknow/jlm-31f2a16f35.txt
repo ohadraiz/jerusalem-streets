@@ -1,0 +1,9 @@
+street_id: jlm-31f2a16f35
+street_name: חכם אברהם
+area: מלחה
+fact: הרב אברהם חכם (1882–1964) היה רב, דרשן ומנהיג רוחני בכורדיסטן הפרסית, שעלה לירושלים ב-1936 והתיישב בשכונת הבוכרים. הוא הקים את ישיבת מגן אברהם ואת בית הכנסת תפארת אברהם בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%90%D7%91%D7%A8%D7%94%D7%9D%20%D7%97%D7%9B%D7%9D
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-dab9c78b2a
+street_name: מעש
+area: אזור תעשיה עטרות
+fact: מעשרות היא המסכת השביעית בסדר זרעים של המשנה, התוספתא והתלמוד הירושלמי. היא עוסקת בסוגי התוצרת החייבים במעשר ובתנאים ובזמנים שבהם התוצרת נעשית חייבת, ובתקופות קדומות ניתן "מעשר ראשון" ללוויים - עשירית מהיבול.
+source: https://en.wikipedia.org/wiki/Ma%2527aserot
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

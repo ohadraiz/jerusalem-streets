@@ -1,0 +1,9 @@
+street_id: jlm-15dbc6e000
+street_name: דה רוסי
+area: רמת בית הכרם
+fact: עזריה דה רוסי (בערך 1511–1578) היה רופא, רב וחוקר יהודי-איטלקי ממנטובה. לפי המסורת, משפחתו הובאה לרומא מירושלים בימי טיטוס, והוא נודע בשם "עזריה מן האדומים".
+source: https://en.wikipedia.org/wiki/Azariah_dei_Rossi
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

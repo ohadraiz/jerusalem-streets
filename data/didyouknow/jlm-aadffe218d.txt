@@ -1,0 +1,9 @@
+street_id: jlm-aadffe218d
+street_name: מולכו
+area: טלביה
+fact: שלמה מולכו (בערך 1500–1532) היה מקובל יהודי-פורטוגלי שהכריז על עצמו כמשיח. הוא נפגש עם קרל החמישי, קיסר האימפריה הרומית הקדושה, נמסר לאינקוויזיציה ונשרף על המוקד. חיבורו "ספר המפואר" נדפס בשאלוניקי ב-1529.
+source: https://en.wikipedia.org/wiki/Solomon_Molcho
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-3e2226d709
+street_name: פרדס
+area: נווה יעקב
+fact: פרדס הוא מטע שבו גדלים עצי פרי הדר. בראשית המאה ה-20 היו בארץ ישראל פרדסים רבים, בהם פרדס מונטיפיורי ופרדסי פתח תקווה, ובעקבות העיור פחתו שטחיהם.
+source: https://he.wikipedia.org/wiki/%D7%A4%D7%A8%D7%93%D7%A1
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

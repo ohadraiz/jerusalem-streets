@@ -1,0 +1,9 @@
+street_id: jlm-289af01749
+street_name: מרדכי אלקחי
+area: תלפיות מזרח
+fact: מרדכי אלקחי (1925–1947) היה איש אצ"ל מעולי הגרדום, שהוצא להורג בכלא עכו בידי הבריטים. על שמו נקראו רחובות בכמה ערים, ובהן ירושלים.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A8%D7%93%D7%9B%D7%99%20%D7%90%D7%9C%D7%A7%D7%97%D7%99
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

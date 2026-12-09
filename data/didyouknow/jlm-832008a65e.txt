@@ -1,0 +1,9 @@
+street_id: jlm-832008a65e
+street_name: דויד חזן
+area: הבוכרים
+fact: חיים דוד חזן (1790–1869) היה אב בית דין באיזמיר והראשון לציון. ב-1855 עלה לארץ והתיישב בירושלים, שם נתמנה לבית הדין, וב-1863 יזם אספה גדולה בעיר לבדיקת מצב בני היישוב הישן.
+source: https://en.wikipedia.org/wiki/Chaim_David_Hazan
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,10 @@
+street_id: jlm-d26147e543ca
+street_name: אגמון
+area: גילה
+fact: אגמון הוא צמח מים הגדל באגמים ובשפת נחלים. אגמון האגם הוא מין עשבוני רב-שנתי ממשפחת הגמאיים, שגבעוליו הגליליים משמשים לקליעת מחצלות ולשזירת חבלים.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4559
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

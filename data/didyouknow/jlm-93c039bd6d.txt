@@ -1,0 +1,9 @@
+street_id: jlm-93c039bd6d
+street_name: יהושע ביצור
+area: גבעת משואה
+fact: יהושע ביצור (1926–1988) היה עיתונאי ופובליציסט, כתב מעריב בירושלים, שכונה בכנסת "חבר הכנסת ה-121". ב-1962 זכה בפרס ירושלים לעיתונות, ורחוב על שמו נקרא בגבעת משואה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%94%D7%95%D7%A9%D7%A2%20%D7%91%D7%99%D7%A6%D7%95%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

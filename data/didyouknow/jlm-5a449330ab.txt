@@ -1,0 +1,9 @@
+street_id: jlm-5a449330ab
+street_name: ברוך צוקרמן
+area: נווה יעקב
+fact: ברוך צוקרמן (1887–1970) היה מנהיג פועלים ועיתונאי אמריקאי-ישראלי, עורך העיתון היידי "יידישע קאמפפער" ומראשי התומכים בהקמת יד ושם. משפחתו עברה לירושלים, וביתה הפך למקום מפגש של מנהיגי התנועה הציונית.
+source: https://en.wikipedia.org/wiki/Baruch_Zuckerman
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

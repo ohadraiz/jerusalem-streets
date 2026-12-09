@@ -1,0 +1,9 @@
+street_id: jlm-6216ce7135
+street_name: מנורה
+area: שערי חסד
+fact: החנוכייה, המכונה גם מנורת החנוכה, היא פמוט בעל תשעה קנים שמדליקים בשמונת ימי חנוכה. היא מנציחה, אך שונה ממנורת שבעת הקנים ששימשה בבית המקדש בירושלים.
+source: https://en.wikipedia.org/wiki/Hanukkah_menorah
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

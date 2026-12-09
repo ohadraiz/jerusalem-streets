@@ -1,0 +1,9 @@
+street_id: jlm-288a0d0251
+street_name: כיכר דב אשבל
+area: גבעת רם
+fact: דב אשבל (1895–1989) היה חוקר אקלים באוניברסיטה העברית, יליד ירושלים. הוא למד בסמינר למורים בעיר ושירת כקצין בצבא הטורקי במלחמת העולם הראשונה, וביוזמתו ובמימונו של פנחס רוטנברג עסק במחקר.
+source: https://he.wikipedia.org/wiki/%D7%93%D7%91%20%D7%90%D7%A9%D7%91%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

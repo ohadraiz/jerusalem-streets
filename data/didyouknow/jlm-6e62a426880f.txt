@@ -1,0 +1,9 @@
+street_id: jlm-6e62a426880f
+street_name: מדרגות נעות
+area: קרית מנחם
+fact: דרגנוע (מדרגות נעות) הוא אמצעי המקל על אנשים מוגבלים ומזרז מעבר בין קומות. בתחנת הרכבת ירושלים – יצחק נבון מותקנים 12 דרגנועים באורך 140 מטר כל אחד, בזווית של 30 מעלות.
+source: https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%92%D7%A0%D7%95%D7%A2
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: topic-article

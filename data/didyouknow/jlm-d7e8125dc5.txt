@@ -1,0 +1,9 @@
+street_id: jlm-d7e8125dc5
+street_name: הבושם
+area: גילה
+fact: "הבושם: סיפורו של רוצח" הוא רומן מאת פטריק זיסקינד שיצא לאור ב-1985. הספר תורגם ל-48 שפות ונמכרו ממנו יותר מ-20 מיליון עותקים ברחבי העולם.
+source: https://he.wikipedia.org/wiki/%D7%94%D7%91%D7%95%D7%A9%D7%9D:%20%D7%A1%D7%99%D7%A4%D7%95%D7%A8%D7%95%20%D7%A9%D7%9C%20%D7%A8%D7%95%D7%A6%D7%97
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

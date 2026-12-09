@@ -1,0 +1,9 @@
+street_id: jlm-7e95d43e47
+street_name: הרב שמואל ברוך
+area: אבו בסל (שערי ירושלים)
+fact: רבי שמואל בן ברוך מבמברג היה מבעלי התוספות, פוסק ופייטן מחכמי אשכנז.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%90%D7%9C%20%D7%91%D7%9F%20%D7%91%D7%A8%D7%95%D7%9A%20%D7%9E%D7%91%D7%9E%D7%91%D7%A8%D7%92
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

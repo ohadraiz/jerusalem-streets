@@ -1,0 +1,9 @@
+street_id: jlm-f3393cb095
+street_name: סנט ג'ורג'
+area: מורשה
+fact: ג'ורג' הקדוש (נפטר ב-303) היה מרטיר נוצרי קדום, חייל בצבא הרומי ממוצא יווני-קפדוקי. לפי המסורת הנוצרית הופיע חזיונו לפני הפרנקים בקרב אנטיוכיה ב-1098, ותיאור דומה מיוחס לשנה שלאחר מכן לירושלים.
+source: https://en.wikipedia.org/wiki/Saint_George
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

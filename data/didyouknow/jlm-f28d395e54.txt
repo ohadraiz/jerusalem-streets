@@ -1,0 +1,9 @@
+street_id: jlm-f28d395e54
+street_name: פרבשטיין
+area: קרית משה
+fact: אסתר פרבשטיין (נולדה ב-1946 בירושלים) היא היסטוריונית וחוקרת שואה, מהחוקרות החרדיות המובילות, שעסקה בתגובות הרוחניות של היהודים לרדיפות הנאצים.
+source: https://en.wikipedia.org/wiki/Esther_Farbstein
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

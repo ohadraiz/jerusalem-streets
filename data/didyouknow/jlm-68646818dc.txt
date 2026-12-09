@@ -1,0 +1,10 @@
+street_id: jlm-68646818dc
+street_name: אדניהו הכהן
+area: הבוכרים
+fact: הרב חאג'י אדוניהו הכהן היה רב וראש קהילת אנוסי משהד בפרס. לאחר שעלה לירושלים ב-1900 ייסד את בית הכנסת חאג'י אדוניהו בשכונת הבוכרים, השוכן ברחוב הנושא את שמו (שמו הקודם של הרחוב היה "יעקב").
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=124
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

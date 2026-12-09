@@ -1,0 +1,9 @@
+street_id: jlm-5c60af1b1d
+street_name: שמעון מישורי
+area: גבעות ארנונה
+fact: שמעון מישורי (1922–2010) היה כנר, ששימש 40 שנה ככנר הראשי של התזמורת הסימפונית ירושלים. ב-2021 החליטה עיריית ירושלים לקרוא רחוב על שמו במורדות ארנונה.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%A2%D7%95%D7%9F%20%D7%9E%D7%99%D7%A9%D7%95%D7%A8%D7%99
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

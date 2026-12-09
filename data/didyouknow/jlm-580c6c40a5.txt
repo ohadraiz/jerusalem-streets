@@ -1,0 +1,9 @@
+street_id: jlm-580c6c40a5
+street_name: עליית הנוער
+area: רמות ב'
+fact: עליית הנוער הייתה תנועה ציונית להעלאת צעירים יהודים לארץ ישראל, שהוקמה בגרמניה. בירושלים פעלו מוסדות הקליטה שלה, בהם "בית צעירות מזרחי" ומוסד בתלפיות לנערים בני 13–15.
+source: https://he.wikipedia.org/wiki/%D7%A2%D7%9C%D7%99%D7%99%D7%AA%20%D7%94%D7%A0%D7%95%D7%A2%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

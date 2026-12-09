@@ -1,0 +1,9 @@
+street_id: jlm-6b6743d8a5
+street_name: ויקטור ויוליוס
+area: נווה יעקב
+fact: רחוב ויקטור ויוליוס בנווה יעקב נקרא על שמם של ויקטור לוי ויוליוס ג'ייקובס, שנהרגו בפיצוץ מלון המלך דוד ב-1946. ג'ייקובס היה סגן מושל ירושלים וממייסדי התזמורת הפילהרמונית בארץ ישראל.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%9C%D7%99%D7%95%D7%A1%20%D7%92'%D7%99%D7%99%D7%A7%D7%95%D7%91%D7%A1
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

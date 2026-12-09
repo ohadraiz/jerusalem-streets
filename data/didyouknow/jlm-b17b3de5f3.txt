@@ -1,0 +1,9 @@
+street_id: jlm-b17b3de5f3
+street_name: דרך אמונה
+area: הר נוף
+fact: "דרך אמונה" הוא חיבור הלכתי העוסק במצוות התלויות בארץ ישראל, שחיבר הרב חיים קניבסקי על ספר זרעים במשנה תורה לרמב"ם, ונחשב לספר יסוד בתחומו.
+source: https://he.wikipedia.org/wiki/%D7%93%D7%A8%D7%9A%20%D7%90%D7%9E%D7%95%D7%A0%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,9 @@
+street_id: jlm-a9d305f961
+street_name: סירקיס
+area: קרית משה
+fact: רחוב סירקיס בקריית משה נקרא על שמו של דניאל סירקיס (1881–1965). ברחוב זה ממוקמים משרדי ישיבת מרכז הרב.
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%9E%D7%A9%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

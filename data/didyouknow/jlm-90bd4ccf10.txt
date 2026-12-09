@@ -1,0 +1,10 @@
+street_id: jlm-90bd4ccf10
+street_name: הכפיר
+area: מלחה
+fact: כפיר הוא אריה צעיר. האריה (Panthera leo) הוא טורף גדול ממשפחת החתוליים, השני בגודלו בקבוצת דמויי חתול. בארץ ישראל היו בעבר אריות, המוזכרים בתנ"ך, בין היתר בסיפור שמשון, ולפי הממצאים נכחדו מהארץ בתחילת המאה ה-17.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1354
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

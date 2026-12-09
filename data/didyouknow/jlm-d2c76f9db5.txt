@@ -1,0 +1,9 @@
+street_id: jlm-d2c76f9db5
+street_name: חירם
+area: רוממה
+fact: חירם הראשון היה מלך צור הפיניקית. לפי המקרא, הוא בנה את ארמון דוד בירושלים באמצעות ארזי הלבנון, ולאחר מות דוד שמר על הברית עם שלמה המלך.
+source: https://en.wikipedia.org/wiki/Hiram_I
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

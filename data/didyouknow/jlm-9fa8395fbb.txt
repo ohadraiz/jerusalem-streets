@@ -1,0 +1,9 @@
+street_id: jlm-9fa8395fbb
+street_name: לוץ צ'רלס
+area: נווה יעקב
+fact: קרל לוץ (1895–1975) היה דיפלומט שווייצרי שהציל עשרות אלפי יהודים הונגרים בתקופת השואה, מהבולטים שבחסידי אומות העולם. רחוב צ'ארלס לוץ בשכונת נווה יעקב בירושלים קרוי על שמו.
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%9C%20%D7%9C%D7%95%D7%A5
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-c3b3f5e371
+street_name: שנירר
+area: קרית בעלז
+fact: שרה שנירר (1883–1935) הייתה מחנכת וסופרת יידיש, מייסדת רשת בית יעקב לחינוך חרדי לבנות.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%A8%D7%94%20%D7%A9%D7%A0%D7%99%D7%A8%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

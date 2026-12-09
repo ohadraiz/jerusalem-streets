@@ -1,0 +1,9 @@
+street_id: jlm-a2c458982c
+street_name: מבוא סם שפיגל
+area: תלפיות
+fact: סם שפיגל (1901–1985) היה מפיק קולנוע יהודי-אמריקאי, זוכה פרסי אוסקר. ב-2005 קראה עיריית ירושלים לסמטה באזור התעשייה תלפיות, שבה שוכן בית הספר לקולנוע ולטלוויזיה הנושא את שמו, "מבוא סם שפיגל".
+source: https://he.wikipedia.org/wiki/%D7%A1%D7%9D%20%D7%A9%D7%A4%D7%99%D7%92%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

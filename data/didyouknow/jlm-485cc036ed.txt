@@ -1,0 +1,9 @@
+street_id: jlm-485cc036ed
+street_name: בית הכנסת
+area: נחלת שבעה
+fact: בית כנסת הוא בית התפילה היהודי, שמכונה "מקדש מעט". בתלמוד הירושלמי מסופר כי עוד לפני חורבן בית המקדש השני היו בירושלים 480 בתי כנסת.
+source: https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%AA%20%D7%9B%D7%A0%D7%A1%D7%AA
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

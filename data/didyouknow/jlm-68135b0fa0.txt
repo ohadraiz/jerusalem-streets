@@ -1,0 +1,9 @@
+street_id: jlm-68135b0fa0
+street_name: ר' שלום שבזי
+area: נחלאות
+fact: רבי שלום שבזי (1619–1686 או 1720) היה מגדולי החכמים והמשוררים של יהדות תימן, ושמו מונצח בשמותיהם של בתי כנסת רבים של העדה התימנית וכן ברחובות ובשכונות בישראל.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9C%D7%95%D7%9D%20%D7%A9%D7%91%D7%96%D7%99
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

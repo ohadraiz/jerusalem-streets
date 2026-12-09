@@ -1,0 +1,10 @@
+street_id: jlm-e0d762fd9b
+street_name: הממציא
+area: חומת שמואל
+fact: דוד לסקוב (1903–1989) היה מהנדס וממציא ישראלי בדרגת תת-אלוף, חתן שלושה פרסי ביטחון ישראל, בין השאר על פיתוח "גשר הגלילים". הוא שימש סגן קצין הנדסה ראשי ונחשב לחייל המבוגר ביותר בעולם.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1888
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

@@ -1,0 +1,9 @@
+street_id: jlm-08c4b67cea
+street_name: השיש
+area: גילה
+fact: שיש הוא סלע משקע ימי קרבונטי, לרוב קלציט ודולומיט, שעבר התמרה והתגבשות מחדש כתוצאה מחום או מלחץ במעמקי כדור הארץ.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%99%D7%A9
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,9 @@
+street_id: jlm-3aacf0cdecda
+street_name: נחל גילה
+area: גילה
+fact: נחל גילה הוא נחל בהרי יהודה מדרום לירושלים, המתחיל בבית לחם וזורם בין שכונת גילה למנזר כרמיזאן, עד שנשפך לנחל רפאים ליד גן החיות התנ"כי.
+source: https://he.wikipedia.org/wiki/%D7%A0%D7%97%D7%9C%20%D7%92%D7%99%D7%9C%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

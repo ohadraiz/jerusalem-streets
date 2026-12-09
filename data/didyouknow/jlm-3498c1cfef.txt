@@ -1,0 +1,9 @@
+street_id: jlm-3498c1cfef
+street_name: השקד
+area: נחלאות
+fact: שקד מצוי (Prunus amygdalus) הוא עץ פרי נשיר מתורבת ממשפחת הוורדיים, שמוצאו באזור טרנסקווקז. הוא אחד ממיני התרבות העתיקים בישראל, והעצים הקיימים בארץ הם ברובם פליטי נטיעות.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%A7%D7%93%20%D7%9E%D7%A6%D7%95%D7%99
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,10 @@
+street_id: jlm-2a29e6c3722c
+street_name: אהוד
+area: בקעה
+fact: אהוד בן גרא היה השופט השני ששפט את ישראל בתקופת השופטים. לפי ספר שופטים, משום שהיה שמאלי נשא את חרבו על ירך ימינו, וכך לא חשדו בו שומריו של עגלון מלך מואב והוא הצליח להתנקש בו.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1764
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

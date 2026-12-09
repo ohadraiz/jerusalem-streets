@@ -1,0 +1,10 @@
+street_id: jlm-8c2c494374
+street_name: אוהל יהושע
+area: קרית בעלז
+fact: הרחוב נקרא בעבר "פתח תקוה", וכיום הוא נושא את שמו של רבי יהושע רוקח (1825–1894), האדמו"ר השני מבעלז, שהקים ב-1871 את תנועת "מחזיקי הדת" וייסד את העיתון החרדי הראשון "קול מחזיקי הדת".
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4903
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

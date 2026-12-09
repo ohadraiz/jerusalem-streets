@@ -1,0 +1,9 @@
+street_id: jlm-e0cd277764
+street_name: עמנואל זוסמן
+area: חומת שמואל
+fact: עמנואל זיסמן (1935–2009) היה פוליטיקאי ודיפלומט ישראלי, חבר הכנסת בין 1988 ל-1999, שכיהן גם כחבר מועצת עיריית ירושלים וכיו"ר מפלגת העבודה באזור ירושלים.
+source: https://en.wikipedia.org/wiki/Emanuel_Zisman
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article
