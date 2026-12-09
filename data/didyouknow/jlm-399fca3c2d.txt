@@ -1,0 +1,10 @@
+street_id: jlm-399fca3c2d
+street_name: ההבטחה
+area: רמות ב'
+fact: שמו של הרחוב - "ההבטחה" - הוא שם סמלי, והוא נמצא בשכונת רמות אלון בירושלים.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4587
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: municipal-street-page

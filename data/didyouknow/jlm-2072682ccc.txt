@@ -1,0 +1,9 @@
+street_id: jlm-2072682ccc
+street_name: בינת יששכר
+area: קרית בעלז
+fact: רחוב בינת יששכר בקריית בעלז קרוי על שמו של האדמו"ר האמצעי מבעלז. הוא אחד משני הרחובות המובילים אל בית המדרש הגדול של החסידות, לצד קדושת אהרון.
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%91%D7%A2%D7%9C%D7%96
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

@@ -1,0 +1,9 @@
+street_id: jlm-fb1a93002791
+street_name: הסתוונית
+area: גילה
+fact: סתוונית (Colchicum) היא סוג צמחים עשבוניים רב-שנתיים בעלי פקעת (גאופיטים) השייכים למשפחת הסתווניים.
+source: https://he.wikipedia.org/wiki/%D7%A1%D7%AA%D7%95%D7%95%D7%A0%D7%99%D7%AA
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

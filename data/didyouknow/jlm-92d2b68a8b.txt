@@ -1,0 +1,10 @@
+street_id: jlm-92d2b68a8b
+street_name: אל ארדשיר
+area: פסגת זאב צפון
+fact: הרחוב נקרא על שמו של אל ארדשיר, משורר מפורסם, והוא נמצא בשכונת בית חנינא בצפון-מזרח ירושלים.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4631
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: municipal-street-page

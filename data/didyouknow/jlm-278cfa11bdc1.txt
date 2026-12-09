@@ -1,0 +1,9 @@
+street_id: jlm-278cfa11bdc1
+street_name: מרום ציון
+area: בית וגן
+fact: קריית נוער בבית וגן היא ישיבה תיכונית ציונית-דתית, שנוסדה בשם מתיבתא "מרום ציון" בידי הרב אלכסנדר לינצ'נר, חתנו של הרב שרגא פייבל מנדלוביץ' מייסד "תורה ודעת".
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%99%D7%99%D7%AA%20%D7%A0%D7%95%D7%A2%D7%A8
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

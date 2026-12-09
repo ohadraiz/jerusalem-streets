@@ -1,0 +1,9 @@
+street_id: jlm-6b67f28a06
+street_name: אלעשה
+area: סנהדריה
+fact: קרב אלעשה נערך באפריל 160 לפנה"ס בין המורדים היהודים בפיקוד יהודה המכבי לבין צבא הממלכה הסלאוקית בפיקוד בקכידס. הקרב הסתיים בניצחון הסלאוקים ובמותו של יהודה המכבי.
+source: https://en.wikipedia.org/wiki/Battle_of_Elasa
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: topic-article

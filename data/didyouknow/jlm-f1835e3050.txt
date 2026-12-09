@@ -1,0 +1,9 @@
+street_id: jlm-f1835e3050
+street_name: אל אח'טאל
+area: הרובע המוסלמי
+fact: אל-אח'טל (גיאת' בן ע'ות', המאה ה-7) היה מגדולי המשוררים הערבים בתקופה האומיית, בן שבט תג'לב, ומשבטו היה נוצרי. רחוב בבאב א-זהרה בירושלים קרוי על שמו.
+source: https://en.wikipedia.org/wiki/Al-Akhtal_al-Taghlibi
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

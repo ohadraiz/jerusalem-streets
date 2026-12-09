@@ -1,0 +1,9 @@
+street_id: jlm-29aea12349
+street_name: הזית
+area: מקור ברוך
+fact: זית אירופי (Olea europaea), או עץ הזית, הוא עץ או שיח ירוק-עד תרבותי שממלא תפקיד כלכלי ניכר בכל אגן הים התיכון.
+source: https://he.wikipedia.org/wiki/%D7%96%D7%99%D7%AA%20%D7%90%D7%99%D7%A8%D7%95%D7%A4%D7%99
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

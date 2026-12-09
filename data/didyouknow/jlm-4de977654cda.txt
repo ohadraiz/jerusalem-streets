@@ -1,0 +1,9 @@
+street_id: jlm-4de977654cda
+street_name: ר' יעקב בי רב
+area: מחנה ישראל
+fact: רבי יעקב בירב (1474–1541) היה מגדולי חכמי ארץ ישראל במאה ה-16 ויוזם ניסיון חידוש הסמיכה ב-1538.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A2%D7%A7%D7%91%20%D7%91%D7%99%D7%A8%D7%91
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

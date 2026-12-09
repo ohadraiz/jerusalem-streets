@@ -1,0 +1,10 @@
+street_id: jlm-f8be680757
+street_name: המעלות
+area: שערי חסד
+fact: רחוב המעלות בשערי חסד נקרא על שם המעלות שבבתים הבנויים ברחוב.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=448
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

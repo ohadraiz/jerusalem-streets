@@ -1,0 +1,9 @@
+street_id: jlm-6d3add12bf
+street_name: שערי משה
+area: מאה שערים
+fact: שערי משה הוא שמה הנוסף של שכונת בתי ויטנברג בשולי מאה שערים, שנוסדה ב-1885 בתרומת הנדיב משה ויטנברג, נשיא חסידי חב"ד בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%91%D7%AA%D7%99%20%D7%95%D7%99%D7%98%D7%A0%D7%91%D7%A8%D7%92
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

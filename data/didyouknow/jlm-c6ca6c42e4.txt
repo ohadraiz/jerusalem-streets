@@ -1,0 +1,9 @@
+street_id: jlm-c6ca6c42e4
+street_name: פרס
+area: זכרון משה
+fact: ישעיהו פרס (1874–1955) היה חוקר ארץ ישראל ומחנך, שנולד וחי רוב חייו בירושלים. הוא כתב את הכרכים הראשונים של האנציקלופדיה הטופוגרפית-היסטורית של ארץ ישראל, וכיהן כמזכיר הראשון של הסתדרות המורים.
+source: https://en.wikipedia.org/wiki/Yeshayahu_Press
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

@@ -1,0 +1,9 @@
+street_id: jlm-c20bae4965
+street_name: המקובלים
+area: הרובע היהודי
+fact: מקובל הוא כינוי לאדם העוסק בקבלה ונחשב לבעל ידיעה בתורתה ובמסורותיה.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A7%D7%95%D7%91%D7%9C
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

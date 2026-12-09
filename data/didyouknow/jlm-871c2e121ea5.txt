@@ -1,0 +1,10 @@
+street_id: jlm-871c2e121ea5
+street_name: אבן יהושע
+area: מאה שערים
+fact: שכונת אבן יהושע הוקמה בשנת 1891 על ידי יוסף ריבלין ונקראה על שם חותנו, ר' יהושע יעלין. השכונה נמצאת בצפון ירושלים, סמוך לרחוב שטראוס, בין גאולה לבתי ורשה, ובמקור כללה בתים קטנים והייתה סמוכה למאה שערים.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=184
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

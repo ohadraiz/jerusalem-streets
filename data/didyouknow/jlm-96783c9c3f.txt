@@ -1,0 +1,9 @@
+street_id: jlm-96783c9c3f
+street_name: שרי ראובן
+area: רמות
+fact: ראובן שרי (1903–1989) היה פוליטיקאי ישראלי יליד רוסיה, שכיהן בכנסת בין 1949 ל-1955 ופעל בפוליטיקה המקומית של ירושלים.
+source: https://en.wikipedia.org/wiki/Reuven_Shari
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

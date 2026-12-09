@@ -1,0 +1,9 @@
+street_id: jlm-aa65b66026
+street_name: סמית ג'ורג' אדם
+area: קרית מנחם בגין
+fact: ג'ורג' אדם סמית' (1856–1942) היה תאולוג סקוטי, מחבר הספר הדו-כרכי "ירושלים: טופוגרפיה, כלכלה והיסטוריה מראשיתה ועד שנת 70 לספירה" (1907).
+source: https://en.wikipedia.org/wiki/George_Adam_Smith
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

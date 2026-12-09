@@ -1,0 +1,9 @@
+street_id: jlm-e811004ad1
+street_name: שיבת ציון
+area: רמות
+fact: שיבת ציון היא חזרת היהודים מגלות בבל לארץ ישראל בעקבות הצהרת כורש, החל מ-538 לפנה"ס. העולים חידשו את עבודת המזבח בירושלים, ועד מהרה שבה העיר להיות המרכז לעם היהודי.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%99%D7%91%D7%AA%20%D7%A6%D7%99%D7%95%D7%9F
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: topic-article

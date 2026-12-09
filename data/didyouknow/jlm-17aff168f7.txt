@@ -1,0 +1,10 @@
+street_id: jlm-17aff168f7
+street_name: ההעברה
+area: רמות
+fact: "העברה" הייתה חברה להעברת הון יהודי מגרמניה הנאצית לארץ ישראל במסגרת הסכמי ההעברה, שנוצרו ממפגש אינטרסים בין השלטון הנאצי, המוסדות הציוניים, יהודי גרמניה ושלטונות המנדט הבריטי.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=5310
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

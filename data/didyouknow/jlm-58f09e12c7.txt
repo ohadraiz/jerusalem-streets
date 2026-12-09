@@ -1,0 +1,9 @@
+street_id: jlm-58f09e12c7
+street_name: סול ליפצין
+area: חומת שמואל
+fact: סול ליפצין (1901–1995) היה חוקר, סופר ומחנך לספרות יידיש וגרמנית, שנפטר בירושלים.
+source: https://en.wikipedia.org/wiki/Sol_Liptzin
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

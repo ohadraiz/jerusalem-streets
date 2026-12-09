@@ -1,0 +1,9 @@
+street_id: jlm-6f62eb32b7
+street_name: כהנוב
+area: שערי חסד
+fact: רחוב כהנוב בשערי חסד נקרא על שמו של הרב משה נחמיה כהניו, ראש ישיבת עץ חיים. הרחובות בשכונה נושאים כמעט כולם שמות של דמויות דתיות מההיסטוריה היהודית.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%A2%D7%A8%D7%99%20%D7%97%D7%A1%D7%93
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

@@ -1,0 +1,9 @@
+street_id: jlm-351dba831e36
+street_name: דלתון
+area: מחנה ישראל
+fact: בגאומטריה, דלתון הוא מרובע בעל שני זוגות של צלעות סמוכות השוות באורכן.
+source: https://he.wikipedia.org/wiki/%D7%93%D7%9C%D7%AA%D7%95%D7%9F
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

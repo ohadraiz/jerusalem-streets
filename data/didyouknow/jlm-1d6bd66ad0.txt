@@ -1,0 +1,9 @@
+street_id: jlm-1d6bd66ad0
+street_name: הרב יוסף חיים שרים
+area: רמת דניה
+fact: הרב יוסף חיים שרים (1851–1949) היה שד"ר ושליח ארץ ישראל בגולה מטעם העדה הספרדית.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%A1%D7%A3%20%D7%97%D7%99%D7%99%D7%9D%20%D7%A9%D7%A8%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

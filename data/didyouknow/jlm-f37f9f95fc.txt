@@ -1,0 +1,9 @@
+street_id: jlm-f37f9f95fc
+street_name: הרב דוד רוזנטל
+area: הר נוף
+fact: הרב אברהם דוד רוזנטל (1903–1999) היה פוסק, דיין וראש בית דין.
+source: https://he.wikipedia.org/wiki/%D7%90%D7%91%D7%A8%D7%94%D7%9D%20%D7%93%D7%95%D7%93%20%D7%A8%D7%95%D7%96%D7%A0%D7%98%D7%9C
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

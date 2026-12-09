@@ -1,0 +1,9 @@
+street_id: jlm-36ee0e2b1b
+street_name: אוצר הספרים
+area: בתי אונגרין
+fact: שמות רחובות אחדים במאה שערים נלקחו ממושגים יהודיים - ובהם אוצר הספרים, חברת ש"ס, עין יעקב ועונג שבת.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%9E%D7%95%D7%AA%20%D7%A8%D7%97%D7%95%D7%91%D7%95%D7%AA%20%D7%91%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: high
+method: topic-article

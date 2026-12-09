@@ -1,0 +1,10 @@
+street_id: jlm-e404e27d43
+street_name: הנגר
+area: בתי אונגרין
+fact: נגרות היא מקצוע עיבוד עץ למוצרים לתועלת האדם - רהיטים, כלים, פיגומים ובתים - בעזרת פטיש, מסור, אזמל ומקצועה. אדם העוסק בנגרות נקרא נגר, והעץ הוא מחומרי הבנייה העתיקים ביותר: שימושו הראשון בבניינים מתוארך לתקופת האבן.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=2506
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

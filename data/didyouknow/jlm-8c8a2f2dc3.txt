@@ -1,0 +1,10 @@
+street_id: jlm-8c8a2f2dc3
+street_name: המסגר
+area: מאה שערים
+fact: רחוב המסגר במאה שערים נקרא על שם חרשי הברזל שפעלו בו.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=197
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

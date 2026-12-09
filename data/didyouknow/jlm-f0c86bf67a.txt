@@ -1,0 +1,9 @@
+street_id: jlm-f0c86bf67a
+street_name: השיבולים
+area: עין כרם
+fact: שיבולת (שִׁבֹּלֶת) היא מילה מקראית, המשמשת בשפות שונות גם במשמעות של אמצעי זיהוי אתני או תרבותי (Shibboleth).
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%99%D7%91%D7%95%D7%9C%D7%AA
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

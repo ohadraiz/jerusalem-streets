@@ -1,0 +1,9 @@
+street_id: jlm-9cbc3ed41d
+street_name: הסחלב
+area: עיר גנים
+fact: סחלביים היא משפחה מגוונת ורחבה של צמחים בעלי פרחים, שפרחיהם לרוב צבעוניים וריחנים - הידועים יותר בשמם העממי "משפחת הסחלבים".
+source: https://he.wikipedia.org/wiki/%D7%A1%D7%97%D7%9C%D7%91%D7%99%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

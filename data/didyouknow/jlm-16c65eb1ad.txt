@@ -1,0 +1,9 @@
+street_id: jlm-16c65eb1ad
+street_name: שאול ברקלי
+area: עין כרם
+fact: שאול ברקלי (1897–1970) היה בלשן עברי, מחנך וסופר, ששימש כמנהל "בית חינוך" בירושלים. רחוב על שמו נקרא בשכונת עין כרם.
+source: https://he.wikipedia.org/wiki/%D7%A9%D7%90%D7%95%D7%9C%20%D7%91%D7%A8%D7%A7%D7%9C%D7%99
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

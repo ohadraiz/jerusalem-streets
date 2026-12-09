@@ -1,0 +1,9 @@
+street_id: jlm-ab59f71da3
+street_name: פלוסר
+area: ארנונה
+fact: דוד פלוסר (1917–2000) היה פרופסור ליהדות ולנצרות קדומה בתקופת בית שני באוניברסיטה העברית בירושלים.
+source: https://en.wikipedia.org/wiki/David_Flusser
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

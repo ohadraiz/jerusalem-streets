@@ -1,0 +1,9 @@
+street_id: jlm-1436621447
+street_name: הכרפס
+area: גילה
+fact: כרפס הוא ירק הנכלל בקערת ליל הסדר. מקור השם ביוונית עתיקה: καρπός - "פרי האדמה"; בארמית סורית השם מתייחס לסלרי או לפטרוזיליה.
+source: https://he.wikipedia.org/wiki/%D7%9B%D7%A8%D7%A4%D7%A1
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

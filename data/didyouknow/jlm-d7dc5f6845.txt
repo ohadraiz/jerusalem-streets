@@ -1,0 +1,9 @@
+street_id: jlm-d7dc5f6845
+street_name: העופרת
+area: אזור תעשיה עטרות
+fact: עופרת (Lead, Plumbum) היא יסוד כימי מסדרת מתכות המעבר, שסמלו Pb ומספרו האטומי 82.
+source: https://he.wikipedia.org/wiki/%D7%A2%D7%95%D7%A4%D7%A8%D7%AA
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

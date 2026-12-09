@@ -1,0 +1,9 @@
+street_id: jlm-0b16e0d399
+street_name: כיכר הרב מרדכי פירון
+area: רמת דניה
+fact: הרב מרדכי פירון (1921–2014) היה הרב הצבאי הראשי השני של צה"ל, ולאחר מכן כיהן כרב בציריך במשך שלוש עשרה שנה. בשנת 2013 הוענק לו התואר "יקיר ירושלים".
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A8%D7%93%D7%9B%D7%99%20%D7%A4%D7%99%D7%A8%D7%95%D7%9F
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

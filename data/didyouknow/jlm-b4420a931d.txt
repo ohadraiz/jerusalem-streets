@@ -1,0 +1,9 @@
+street_id: jlm-b4420a931d
+street_name: קויפמן
+area: רמות
+fact: יחזקאל קויפמן (1889–1963) היה פילוסוף וחוקר מקרא ישראלי באוניברסיטה העברית. תרומתו המרכזית הייתה התזה שהמונותאיזם הישראלי לא התפתח בהדרגה מעבודת אלילים אלא היה תפיסה חדשה לחלוטין.
+source: https://en.wikipedia.org/wiki/Yehezkel_Kaufmann
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: medium
+method: person-article

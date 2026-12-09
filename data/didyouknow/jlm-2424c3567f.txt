@@ -1,0 +1,9 @@
+street_id: jlm-2424c3567f
+street_name: יצחק ארנסט נבנצל
+area: גבעות ארנונה
+fact: יצחק ארנסט נבנצל (1907–1992) היה מבקר המדינה השני, ולפני כן ניהל את החברה הכלכלית לירושלים. לאחר מלחמת ששת הימים התגורר בבתי מחסה שבעיר העתיקה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%90%D7%A8%D7%A0%D7%A1%D7%98%20%D7%A0%D7%91%D7%A0%D7%A6%D7%9C
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

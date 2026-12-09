@@ -1,0 +1,9 @@
+street_id: jlm-7e00aa71ad
+street_name: יצחק שלו
+area: גבעת משואה
+fact: יצחק שלו (1918–1992) היה משורר, סופר ומסאי, שעבר לירושלים בילדותו והוציא את הקובץ "שירי ירושלים". על מצבתו נחקקו המילים "עבד העיר הזאת", ורחוב על שמו נקרא בגבעת משואה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%A9%D7%9C%D7%95
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

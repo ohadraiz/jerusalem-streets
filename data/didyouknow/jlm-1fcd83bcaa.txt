@@ -1,0 +1,9 @@
+street_id: jlm-1fcd83bcaa
+street_name: החבוש
+area: גילה
+fact: חבוש מוארך (Cydonia oblonga), המכונה אספרגל, הוא המין היחיד בסוג חבוש.
+source: https://he.wikipedia.org/wiki/%D7%97%D7%91%D7%95%D7%A9
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

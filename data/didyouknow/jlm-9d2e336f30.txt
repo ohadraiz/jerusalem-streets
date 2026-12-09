@@ -1,0 +1,9 @@
+street_id: jlm-9d2e336f30
+street_name: מישאל
+area: המושבה היוונית
+fact: מישאל חשין (1936–2015) היה שופט בית המשפט העליון בין 1992 ל-2006. הוא נולד בביירות, בנו של שופט העליון שניאור זלמן חשין, ולמד משפטים באוניברסיטה העברית בירושלים.
+source: https://en.wikipedia.org/wiki/Mishael_Cheshin
+date_researched: 2026-12-07
+researcher: החוקר
+confidence: high
+method: person-article

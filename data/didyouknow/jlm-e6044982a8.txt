@@ -1,0 +1,10 @@
+street_id: jlm-e6044982a8
+street_name: הלילך
+area: עיר גנים
+fact: לילך (Syringa) הוא סוג צמח במשפחת הזיתיים הכולל 12–25 מינים נשירים הנפוצים באירופה ובאסיה. הפרחים פורחים באביב בצבירים גדולים בגווני לבן וסגול, וצבע "לילך" קרוי על שם הפרח.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=2006
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

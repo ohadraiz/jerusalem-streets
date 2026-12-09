@@ -1,0 +1,10 @@
+street_id: jlm-69b1642542
+street_name: המורה
+area: בית הכרם
+fact: רחוב המורה בבית הכרם קרוי על שמה של בלהה יפה (1891–1961), מחנכת, סופרת ומשוררת ילדים, שנמנתה עם מייסדי השכונה. היא לימדה בכיתה א' בבית הספר היסודי ובבית המדרש למורים בבית הכרם במשך 25 שנה.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1044
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

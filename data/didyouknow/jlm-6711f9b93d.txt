@@ -1,0 +1,9 @@
+street_id: jlm-6711f9b93d
+street_name: התות
+area: מגרש הרוסים
+fact: תות (Morus) הוא סוג של עצי פרי או שיחים נשירים ממשפחת התותיים. הסיווג של מיני הסוג שנוי במחלוקת, בין היתר בשל קיום בני-כלאים פוריים; הסיווג המקובל מונה כיום 17 מינים.
+source: https://he.wikipedia.org/wiki/%D7%AA%D7%95%D7%AA%20(%D7%A2%D7%A5)
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,10 @@
+street_id: jlm-4ab9c05288
+street_name: המפקד
+area: גבעת חנניה
+fact: הרחוב נקרא בעבר "אחימעץ", וכיום הוא נושא את שמו של סגן-אלוף מיכאל (מיכה) פייקס, מפקד חטיבת ירושלים שנפל במלחמת ששת הימים. הוא נולד ב-1931 ברחובות, דור רביעי בארץ, ונקבר בהר הרצל.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1832
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

@@ -1,0 +1,10 @@
+street_id: jlm-76bd75335a
+street_name: ההדסים
+area: עין כרם
+fact: הדס (Myrtus) הוא סוג של שיח ירוק-עד וריחני ממשפחת ההדסיים הכולל שני מינים בלבד - הדס סהרה והדס מצוי. הדס מצוי הוא המין היחיד במשפחתו שתפוצתו הטבעית בישראל.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1379
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

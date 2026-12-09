@@ -1,0 +1,10 @@
+street_id: jlm-8b1cb0838d
+street_name: זכריה
+area: גאולה
+fact: רחוב זכריה קרוי על שמו של זכריה הנביא, בן ברכיהו בן עדו, שחי בימי שיבת ציון ועודד את שבי הגולה ואת בניין בית המקדש השני. לפי המקרא החל לנבא בשנת 520 לפנה"ס.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=310
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

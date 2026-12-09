@@ -1,0 +1,10 @@
+street_id: jlm-ff56601fda
+street_name: הנרד
+area: עיר גנים
+fact: הנרד, הוא האזוביון (לבנדר) - סוג של בני-שיח ממשפחת השפתניים, המונה 41 מינים. מין מפורסם הוא אזוביון רפואי, המשמש לבישום, לחיטוי ולתיבול; שמו המדעי Lavandula גזור מהמילה הלטינית lavare (רחצה), משום שבעבר שימש לבישום מי האמבט.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=1282
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

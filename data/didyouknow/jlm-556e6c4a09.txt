@@ -1,0 +1,9 @@
+street_id: jlm-556e6c4a09
+street_name: בן עטר
+area: רמות
+fact: רבי חיים בן עטר (1696–1743), ה"אור החיים", היה מגדולי פרשני המקרא בתקופת האחרונים, מקובל ופוסק הלכה. הוא נפטר בירושלים ב-1743, ורחוב ברמות נושא את שמו.
+source: https://he.wikipedia.org/wiki/%D7%97%D7%99%D7%99%D7%9D%20%D7%91%D7%9F%20%D7%A2%D7%98%D7%A8
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: person-article

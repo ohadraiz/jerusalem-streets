@@ -1,0 +1,10 @@
+street_id: jlm-3a3015cb18
+street_name: הניידות
+area: פסגת זאב מרכז
+fact: הרחוב קרוי על שם "הניידות" - יחידת נוטרים שפעלה ערב קום המדינה ובמלחמת העצמאות, ותפקידה היה לקיים קשר עם היישובים המנותקים שהיו במצור ולחלק להם הספקה ונשק.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=4757
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: high
+method: municipal-street-page

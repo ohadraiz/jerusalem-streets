@@ -1,0 +1,9 @@
+street_id: jlm-1a1f8303df
+street_name: המצלתיים
+area: הרובע היהודי
+fact: מצלתיים הן כלי נגינה ממשפחת כלי ההקשה, המורכבות משתי מצילות עגולות עשויות מתכת, שצלילן מופק על ידי הקשתן זו בזו.
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A6%D7%9C%D7%AA%D7%99%D7%99%D7%9D
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

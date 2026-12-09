@@ -1,0 +1,9 @@
+street_id: jlm-0d2859adc6
+street_name: כיכר ויקטור שם טוב
+area: רמת דניה
+fact: ויקטור שם-טוב (1915–2014) היה פוליטיקאי ישראלי, שכיהן כחבר הכנסת ושר בממשלות ישראל. עם עלייתו ארצה סייע בקליטת עולי בולגריה, תחילה בירושלים.
+source: https://he.wikipedia.org/wiki/%D7%95%D7%99%D7%A7%D7%98%D7%95%D7%A8%20%D7%A9%D7%9D-%D7%98%D7%95%D7%91
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: medium
+method: person-article

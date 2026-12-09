@@ -1,0 +1,9 @@
+street_id: jlm-3045ac923e
+street_name: הסביון
+area: קרית מנחם
+fact: סביון (Senecio) הוא סוג קוסמופוליטי הכולל צמחים עשבוניים חד-שנתיים או רב-שנתיים, ובני שיח.
+source: https://he.wikipedia.org/wiki/%D7%A1%D7%91%D7%99%D7%95%D7%9F%20(%D7%A1%D7%95%D7%92)
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

@@ -1,0 +1,9 @@
+street_id: jlm-358858abfe
+street_name: המון
+area: רוממה
+fact: רוממה היא שכונה במערב ירושלים ליד הכניסה לעיר. שמות הרחובות בה נושאים מכנה משותף: שמות עיתונים עבריים, כמו הצבי והאור של אליעזר בן-יהודה. רחוב "המון" קרוי על שם יום טוב המון, יוזם ומקים השכונה.
+source: https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%9E%D7%9E%D7%94
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: place-article

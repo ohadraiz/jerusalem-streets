@@ -1,0 +1,9 @@
+street_id: jlm-622d2ca9bd
+street_name: התמרוקים
+area: אזור תעשיה עטרות
+fact: קוסמטיקה (בעברית: תמרוקים) היא מכלול כלים וטיפולים לטיפוח המראה של הגוף.
+source: https://he.wikipedia.org/wiki/%D7%A7%D7%95%D7%A1%D7%9E%D7%98%D7%99%D7%A7%D7%94
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

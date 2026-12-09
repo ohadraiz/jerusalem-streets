@@ -1,0 +1,9 @@
+street_id: jlm-ea6301a226
+street_name: יצחק מודעי
+area: מלחה
+fact: יצחק מודעי (1926–1998) היה פוליטיקאי ומדינאי ישראלי, חבר הכנסת ושר בממשלות ישראל. על שמו נקראו פארקים, גשר וכיכר וכן רחובות בכמה ערים, ובהן ירושלים - בשכונת מלחה.
+source: https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%9E%D7%95%D7%93%D7%A2%D7%99
+date_researched: 2026-12-06
+researcher: החוקר
+confidence: high
+method: person-article

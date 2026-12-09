@@ -1,0 +1,9 @@
+street_id: jlm-49d0327d14
+street_name: הציפורן
+area: גילה
+fact: ציפורן היא מעטה שטוח וקשיח המגן על קצות האצבעות של האדם ושל פרימטים אחרים. ציפורניים הן אחד ממאפייני הפרימטים, ולבעלי חיים אחרים יש בקצות האצבעות טפרים או פרסות.
+source: https://he.wikipedia.org/wiki/%D7%A6%D7%99%D7%A4%D7%95%D7%A8%D7%9F
+date_researched: 2026-12-09
+researcher: החוקר
+confidence: medium
+method: topic-article

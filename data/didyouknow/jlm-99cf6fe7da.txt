@@ -1,0 +1,9 @@
+street_id: jlm-99cf6fe7da
+street_name: מעשה חושב
+area: תלפיות
+fact: מעשה חושב הוא תיאור למלאכת אמנות משובחת, שמקורו בתנ"ך בהנחיות לבניית המשכן (אוהל מועד): "כְּרֻבִים מַעֲשֵׂה חֹשֵׁב" (שמות כו, א).
+source: https://he.wikipedia.org/wiki/%D7%9E%D7%A2%D7%A9%D7%94%20%D7%97%D7%95%D7%A9%D7%91
+date_researched: 2026-12-08
+researcher: החוקר
+confidence: medium
+method: topic-article
