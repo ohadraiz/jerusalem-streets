@@ -82,7 +82,12 @@ async function scenario(label, viewport, fn, options = {}) {
     } else {
       await page.goto(url, { waitUntil: 'load' });
     }
-    await page.locator('#street-list').waitFor();
+    await page.locator('#street-list').waitFor({ state: 'attached' });
+    if (viewport.width > 900) {
+      assert.equal(await page.locator('#list-toggle').getAttribute('aria-expanded'), 'false', 'desktop list starts closed');
+      await page.locator('#list-toggle').click();
+    }
+    await page.locator('#street-list').waitFor({ state: 'visible' });
     await fn(page);
     assert.deepEqual(errors, [], 'uncaught page errors');
     console.log(`PASS ${label}`);

@@ -92,6 +92,7 @@
       <button type="button" class="btn btn--small" id="toast-undo" aria-keyshortcuts="u">בטל</button>
       <button type="button" class="btn btn--quiet btn--small" id="toast-close">סגירה</button>
     </div>
+    <button type="button" class="btn undo-persistent" id="undo-persistent" hidden>ביטול הפעולה האחרונה</button>
 
     <!-- סרגל עליון קומפקטי מעל המפה: מיתוג, חיפוש, מד התקדמות ופתיחת הפאנלים -->
     <header class="topbar" role="banner">
@@ -117,7 +118,7 @@
                 spellcheck="false"
                 enterkeyhint="search"
                 aria-keyshortcuts="/"
-                aria-controls="street-list"
+                aria-controls="street-list search-suggestions"
                 aria-describedby="search-hint"
               />
               <button type="button" class="btn btn--quiet btn--small searchbar__clear" id="search-clear" hidden>
@@ -131,6 +132,7 @@
           <button type="button" class="result-count" id="result-count" title="מעבר לרשימת הרחובות">מציג את כל הרחובות</button>
           <span class="searchbar__hint" id="search-hint"></span>
         </p>
+        <ul class="search-suggestions" id="search-suggestions" aria-label="תוצאות חיפוש רחובות" hidden></ul>
 
         <p class="visually-hidden" id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
@@ -149,8 +151,8 @@
           <span class="topbar__toggle-icon" aria-hidden="true">☰</span>
           <span class="topbar__toggle-label">רשימה</span>
         </button>
-        <button type="button" class="btn topbar__toggle" id="info-toggle" aria-controls="info-drawer" aria-expanded="false">
-          <span class="settings-label"><span class="settings-gear" aria-hidden="true">⚙︎</span> הגדרות</span>
+        <button type="button" class="btn topbar__toggle" id="info-toggle" aria-label="הגדרות" aria-controls="info-drawer" aria-expanded="false">
+          <span class="settings-label"><span class="settings-gear" aria-hidden="true">⚙︎</span><span class="visually-hidden"> הגדרות</span></span>
           <bdi class="phone-map-credit" dir="ltr">© OpenStreetMap</bdi>
         </button>
       </div>
@@ -334,6 +336,7 @@
           </ul>
 
           <p class="stats__summary" id="stats-summary"></p>
+          <a class="btn progress-glow-link" href="constellation.html">פתיחת המפה המוארת</a>
 
           <details class="achievements" id="achievements-details">
             <summary class="achievements__summary">

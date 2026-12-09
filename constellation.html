@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="night">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#0a0908" />
+  <title>ירושלים מצטיירת — הרחובות שביקרתי בהם</title>
+  <meta name="description" content="תצוגת קונסטלציה אינטראקטיבית לכל רחובות ירושלים, המשקפת את הביקורים ביומן ירושלים ברגל." />
+  <script>if (new URLSearchParams(location.search).get("beta") === "1") window.JLM_BETA = true;</script>
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="assets/css/constellation.css" />
+  <script src="assets/data.js" defer></script>
+  <script src="assets/geo.js" defer></script>
+  <script src="assets/js/store.js" defer></script>
+  <script src="assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="assets/js/constellation.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#constellation-map">דלג למפה</a>
+  <button type="button" id="keyboard-picker-toggle" class="keyboard-picker-toggle" aria-controls="keyboard-picker" aria-expanded="false">בחירת רחוב במקלדת</button>
+  <div id="base-map" role="region" aria-label="מפת ירושלים. ניתן להזיז את המפה ולשנות את הזום." tabindex="0"></div>
+  <canvas id="light-mask" aria-hidden="true"></canvas>
+  <canvas id="sky" aria-hidden="true" tabindex="-1"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div id="street-popup" class="street-popup" role="status" aria-live="polite" hidden></div>
+  <section id="keyboard-picker" class="keyboard-picker" aria-label="בחירת רחוב במקלדת" hidden>
+    <label for="keyboard-street-search">חיפוש רחוב או שכונה</label>
+    <input type="search" id="keyboard-street-search" autocomplete="off" aria-controls="keyboard-street-results" aria-describedby="keyboard-results-status" />
+    <p id="keyboard-results-status" role="status" aria-live="polite"></p>
+    <ul id="keyboard-street-results" aria-label="רחובות מתאימים"></ul>
+    <button type="button" id="keyboard-picker-close">סגירה</button>
+  </section>
+  <p id="tile-status" class="tile-status" role="status" hidden></p>
+  <div class="map-zoom" role="group" aria-label="שליטה בזום">
+    <button id="map-zoom-in" type="button" aria-label="התקרבות">+</button>
+    <button id="map-zoom-out" type="button" aria-label="התרחקות">−</button>
+  </div>
+  <div class="map-options" aria-label="פעולות והתקדמות">
+    <a id="journal-link" class="journal-link" href="app.html">חזרה ליומן</a>
+    <span id="map-progress" class="map-progress"></span>
+    <button id="light-all" type="button" aria-pressed="false">הצגת כל ירושלים</button>
+  </div>
+  <main id="main">
+    <section class="map-view" id="constellation-map" aria-label="מפת רחובות ירושלים הזוהרת">
+      <div class="map-ui" hidden>
+        <div class="search-box" id="street-search">
+          <label for="street-input">חיפוש רחוב או שכונה בעברית</label>
+          <div class="search-row">
+            <input id="street-input" class="search-input" type="search" placeholder="למשל: בן יהודה, רחביה" autocomplete="off" aria-controls="search-results">
+            <button id="street-clear" class="search-clear" type="button" aria-label="נקה חיפוש">נקה</button>
+          </div>
+          <ul id="search-results" class="search-results" aria-label="תוצאות חיפוש רחובות"></ul>
+          <p class="search-count" id="search-count" role="status" aria-live="polite" aria-atomic="true"></p>
+        </div>
+        <div class="map-controls">
+          <label class="visually-hidden" for="area-filter">סינון לפי שכונה</label>
+          <select id="area-filter"><option value="">כל השכונות</option></select>
+          <button type="button" id="random-street">בחר רחוב אקראי</button>
+          <button type="button" id="zoom-reset">איפוס תצוגה</button>
+          <span>ביקורים ביומן: <strong id="visited-count">0</strong> · <span id="sel-status" role="status" aria-live="polite"></span></span>
+        </div>
+        <p class="hint">לחיצה על נקודה אינה מסמנת ביקור. בחרו רחוב בחיפוש כדי לפתוח אותו ביומן.</p>
+        <div class="legend" id="legend" aria-label="שכונות"></div>
+        <p class="search-count">נקודות שצוירו: <span id="drawn-count">0</span> מתוך <span id="street-total">0</span></p>
+      </div>
+    </section>
+  </main>
+  <a class="map-credit" href="https://www.openstreetmap.org/copyright">© OpenStreetMap תורמים · ODbL</a>
+</body>
+</html>
