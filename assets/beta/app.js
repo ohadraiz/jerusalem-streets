@@ -4195,13 +4195,23 @@
     buildDeletedToggle();
     buildDailyGoal();
     renderListSkeleton();
+    /* קישור לרחוב נפתח רק אחרי שהמפה והרשימה מוכנות. בטלפון המפה נטענת מאוחר,
+       ובקשה מוקדמת הולכת לאיבוד. אחרי 5 שניות פותחים בכל מקרה, וההודעה הרגילה מסבירה אם אין מפה. */
+    var scriptsReady = false;
+    document.addEventListener("DOMContentLoaded", function () { scriptsReady = true; });
+    function openLinkedStreet(triesLeft) {
+      var ready = scriptsReady && window.JLMMap && window.JLMMap.isReady();
+      if (ready || triesLeft <= 0) gotoStreet(requestedStreet.id);
+      else window.setTimeout(function () { openLinkedStreet(triesLeft - 1); }, 50);
+    }
+
     var bootRenderDone = false;
     function bootRender() {
       if (bootRenderDone) return;
       bootRenderDone = true;
       render();
       if (el.loading) el.loading.hidden = true;
-      if (constellationStreet && requestedStreet) gotoStreet(requestedStreet.id);
+      if (constellationStreet && requestedStreet) openLinkedStreet(100);
     }
     requestAnimationFrame(function () {
       requestAnimationFrame(bootRender);

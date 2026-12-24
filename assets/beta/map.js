@@ -1442,16 +1442,63 @@
     if (wrapper) wrapper.setAttribute("aria-label", "כרטיס רחוב " + street.name);
   }
 
+  /* מה שהכרטיס צריך להשאיר פנוי: הסרגל והבהרת הגובה למעלה, הזום והכלים משמאל, הרשימה מימין או למטה. */
+  function popupPadding() {
+    var mapRect = el.canvas.getBoundingClientRect();
+    var top = mapTopInset();
+    var note = document.getElementById("map-heights-note");
+    var noteRect = note && !note.hidden ? note.getBoundingClientRect() : null;
+    /* במסך רחב ההבהרה יושבת בתחתית המפה ואינה בדרך */
+    if (noteRect && noteRect.bottom - mapRect.top < mapRect.height / 2) top = Math.max(top, noteRect.bottom - mapRect.top);
+    var zoom = el.canvas.querySelector(".leaflet-control-zoom");
+    var left = zoom ? Math.max(8, zoom.getBoundingClientRect().right - mapRect.left) : 8;
+    /* במסך רחב יושבים משמאל גם ההתקדמות, המקרא והבהרת הגובה. כשיש מקום הכרטיס נפתח לצידם. */
+    var beside = left;
+    document.querySelectorAll(".topbar__progress, .map-legend, #map-heights-note").forEach(function (node) {
+      var rect = node.getBoundingClientRect();
+      if (!rect.width || rect.left - mapRect.left > 40 || rect.bottom - mapRect.top <= mapTopInset()) return;
+      beside = Math.max(beside, rect.right - mapRect.left);
+    });
+    if (mapRect.width - railMapInset() - beside >= 340) left = beside;
+    return {
+      top: Math.ceil(top) + 12,
+      left: Math.ceil(left) + 10,
+      right: Math.ceil(railMapInset()) + 18,
+      bottom: Math.ceil(railMapBottomInset()) + 18
+    };
+  }
+
+  /* הכרטיס מעוגן לרחוב וגדל כלפי מעלה. כשהתוכן שלו גדל, מזיזים את המפה כך
+     שהשם וכפתור הסגירה יישארו גלויים; כרטיס גבוה מהמפה נגלל בתוך עצמו. */
+  var POPUP_FRAME = 46; // שוליים פנימיים וחץ
+  function fitOpenPopup() {
+    var root = openPopupContext && openPopupContext.popup.getElement();
+    var body = root && root.querySelector(".leaflet-popup-content");
+    if (!body || !map) return;
+    var pad = popupPadding();
+    var room = Math.max(160, map.getSize().y - pad.top - pad.bottom - POPUP_FRAME);
+    body.classList.remove("leaflet-popup-scrolled");
+    body.style.height = "";
+    if (body.offsetHeight > room) {
+      body.style.height = room + "px";
+      body.classList.add("leaflet-popup-scrolled");
+    }
+    var top = root.getBoundingClientRect().top - el.canvas.getBoundingClientRect().top;
+    if (top < pad.top) map.panBy([0, Math.floor(top - pad.top)], { animate: !prefersReducedMotion() });
+  }
+
   function openStreetPopup(street, latlng) {
     if (!map || !window.L) return;
     var content = popupContent(street);
-    var toolbar = document.querySelector('.topbar');
-    var toolbarBottom = toolbar ? Math.max(0, toolbar.getBoundingClientRect().bottom - el.canvas.getBoundingClientRect().top) : 0;
+    /* toggle אינו מבעבע, ולכן האזנה בשלב הלכידה; המדידה אחרי שהפרטים מולאו */
+    content.addEventListener("toggle", function () { window.requestAnimationFrame(fitOpenPopup); }, true);
+    var pad = popupPadding();
     var popup = window.L.popup({
       maxWidth: 280,
       minWidth: 0,
-      autoPanPaddingTopLeft: [18, Math.ceil(toolbarBottom) + 12],
-      autoPanPaddingBottomRight: [Math.ceil(railMapInset()) + 18, Math.ceil(railMapBottomInset()) + 18]
+      maxHeight: Math.max(160, map.getSize().y - pad.top - pad.bottom - POPUP_FRAME),
+      autoPanPaddingTopLeft: [pad.left, pad.top],
+      autoPanPaddingBottomRight: [pad.right, pad.bottom]
     })
       .setLatLng(latlng)
       .setContent(content)

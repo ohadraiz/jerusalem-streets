@@ -1,7 +1,7 @@
 /* כלי המפה, שכבת המבנים, החלונית שעל המפה והתוספות ללשונית ההתקדמות. */
 
-/* שכבות Leaflet: רחובות 400, כרטיס 700, זום 1000. הכלים מעל הרחובות ומתחת לכרטיס.
-   החלונית יושבת מחוץ למפה, ליד הרשימה (40). */
+/* כל שכבות המפה, כולל כרטיס הרחוב, נמצאות בתוך שכבה 400 של Leaflet. הכלים (650) מעל כולן,
+   ולכן map.js שומר לכרטיס מקום לידם ובטלפון הם מוסתרים כל עוד כרטיס פתוח. החלונית יושבת מחוץ למפה, ליד הרשימה (40). */
 
 /* ---------- כפתורי המפה: מתחת לכפתורי הזום ---------- */
 .app-shell .leaflet-control-scale { margin: 8px 0 0 10px; }
@@ -157,8 +157,11 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
     left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(50dvh, 32rem); max-height: none;
     padding-bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 23px 23px 0 0;
   }
-  /* המקרא מוסתר מאחורי הרשימה, ולכן הבהרת הגובה עוברת אל מתחת לכלים */
-  .map-heights-note { inset: calc(var(--toolbar-bottom, 112px) + 3rem + 62px) auto auto 62px; }
+  .has-card .map-tools { display: none; }
+  /* המקרא מוסתר מאחורי הרשימה, ולכן הבהרת הגובה עוברת לרווח שבין הסרגל לכלים */
+  .map-heights-note { inset: calc(var(--toolbar-bottom, 112px) + 8px) auto auto 12px; }
+  /* התוכן צר מ-15rem, והכפתורים גלשו מהכרטיס */
+  .app-shell .leaflet-popup .map-popup { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .map-buildings { transition: none; }

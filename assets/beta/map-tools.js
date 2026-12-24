@@ -549,6 +549,8 @@
       window.JLMBus.addEventListener("visited-replace", syncPanelRows);
     }
     map.on("zoomstart dragstart mouseout", function () { if (hoverLabel) hoverLabel.hidden = true; });
+    /* הכלים יושבים מעל המפה כולה, גם מעל הכרטיס. בטלפון אין מקום לשניהם (extras.css). */
+    map.on("popupopen popupclose", function (event) { el.wrap.classList.toggle("has-card", event.type === "popupopen"); });
   }
 
   document.addEventListener("jlm-map-ready", function (event) { start(event.detail && event.detail.map); });

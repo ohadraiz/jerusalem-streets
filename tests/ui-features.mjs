@@ -97,6 +97,50 @@ const reachable = (page, selector) => page.locator(selector).evaluate(node => {
   return Boolean(hit && (hit === node || node.contains(hit)));
 });
 
+/** Centre of a street segment with no other street near it, inside the given part of the map (container pixels). */
+const isolatedStreet = (page, box, gap = 40) => page.evaluate(([box, wanted]) => {
+  const map = window.JLMMap.leaflet(), canvas = document.querySelector('#map-canvas'), rect = canvas.getBoundingClientRect();
+  const all = window.JLM_GEO.streets.flatMap(street => street.paths.flatMap(line => line.slice(1).map((b, i) => ({ name: street.name, a: map.latLngToContainerPoint(line[i]), b: map.latLngToContainerPoint(b) }))));
+  const away = (x, y, s) => { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (y - s.a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - s.a.x - t * dx, y - s.a.y - t * dy); };
+  for (const s of all) {
+    const x = (s.a.x + s.b.x) / 2, y = (s.a.y + s.b.y) / 2;
+    if (x < box.left || x > box.right || y < box.top || y > box.bottom) continue;
+    if (!canvas.contains(document.elementFromPoint(rect.x + x, rect.y + y))) continue;
+    if (all.every(o => o.name === s.name || away(x, y, o) > wanted)) return { x: rect.x + x, y: rect.y + y, name: s.name };
+  }
+  return null;
+}, [box, gap]);
+/** Opens the card of a street by clicking the map, then its extra details; nothing may hide the card or be hidden by it. */
+const checkMapCard = async (page, box, gap) => {
+  const target = await isolatedStreet(page, box, gap);
+  assert.ok(target, 'an isolated street segment is on screen');
+  await page.mouse.click(target.x, target.y);
+  const card = page.locator('.leaflet-popup');
+  await card.locator('.map-popup__title', { hasText: target.name }).waitFor();
+  const clear = async when => {
+    await page.waitForTimeout(500); // the map may still be moving the card into view
+    const state = await page.evaluate(() => {
+      const card = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
+      const hit = node => { const r = node.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(at && (at === node || node.contains(at))); };
+      const covering = [...document.querySelectorAll('.map-tools__button, .leaflet-control-zoom, #map-heights-note, .map-legend, .topbar, .topbar__progress')].filter(node => {
+        const r = node.getBoundingClientRect();
+        return r.width && r.left < card.right - 1 && r.right > card.left + 1 && r.top < card.bottom - 1 && r.bottom > card.top + 1;
+      }).map(node => node.id || node.className);
+      const wide = [...document.querySelectorAll('.leaflet-popup .btn')].filter(node => { const r = node.getBoundingClientRect(); return r.width && (r.left < card.left || r.right > card.right); }).length;
+      return { covering, wide, inside: card.left >= 0 && card.right <= innerWidth, title: hit(document.querySelector('.leaflet-popup .map-popup__title')), close: hit(document.querySelector('.leaflet-popup-close-button')) };
+    });
+    assert.deepEqual(state, { covering: [], wide: 0, inside: true, title: true, close: true }, `the card is fully visible ${when}`);
+  };
+  await clear('when it opens');
+  assert.equal(await page.locator('#map-heights-note').isVisible(), true, 'the estimate note stays while a card is open');
+  await card.locator('.map-popup__extra summary').click();
+  await card.locator('.map-popup__links').waitFor();
+  await clear('with the extra details');
+  await card.locator('.leaflet-popup-close-button').click();
+  await card.waitFor({ state: 'detached' });
+  assert.ok(await reachable(page, '#map-tool-buildings'), 'the map buttons are back after closing the card');
+};
+
 scenario('search in Hebrew, English and with a typo', DESKTOP, async page => {
   await page.click('#list-toggle');
   const search = async (text, expected) => {
@@ -119,7 +163,7 @@ scenario('search in Hebrew, English and with a typo', DESKTOP, async page => {
 });
 
 scenario('open a street from search and from a link', DESKTOP, async page => {
-  assert.equal((await page.locator('#street-card .map-popup__title').innerText()).trim(), 'בן יהודה', 'the shared link opens its street');
+  await page.locator('#street-card .map-popup__title', { hasText: 'בן יהודה' }).waitFor({ state: 'visible' }); // the shared link opens its street
   await page.fill('#search', 'emek refaim');
   await page.locator('#search-suggestions button', { hasText: 'עמק רפאים' }).first().click();
   // A search result only moves the map; the card opens from the list row (or a map click).
@@ -134,6 +178,15 @@ scenario('open a street from search and from a link', DESKTOP, async page => {
   });
   assert.ok(distance < 600, `the map moved to the street: ${Math.round(distance)} m`);
 }, { query: '?street=ben-yehuda' });
+
+for (const [label, viewport, context] of [['desktop', DESKTOP, {}], ['phone', { width: 390, height: 740 }, { hasTouch: true, isMobile: true }]]) {
+  scenario(`street link opens its card when the map and list load late, ${label}`, viewport, async page => {
+    await page.route(/\/(map|ui)\.js/, async route => { await new Promise(resolve => setTimeout(resolve, 500)); await route.continue(); });
+    await page.goto(`${base}/${pageName}?street=ben-yehuda`, { waitUntil: 'load' });
+    await page.locator('#street-card .map-popup__title', { hasText: 'בן יהודה' }).waitFor({ state: 'visible' });
+    assert.doesNotMatch(await page.locator('#toast').textContent(), /אינה זמינה/, 'no false "map unavailable" message');
+  }, { context });
+}
 
 scenario('3D: fly in, estimate note, blue buildings, off and on, remembered', DESKTOP, async page => {
   const button = page.locator('#map-tool-buildings');
@@ -178,20 +231,11 @@ scenario('3D: fly in, estimate note, blue buildings, off and on, remembered', DE
 scenario('3D: a map click still selects the street', DESKTOP, async page => {
   await goTo(page, REHAVIA, 18);
   await waitPainted(page);
-  const target = await page.evaluate(() => {
-    const map = window.JLMMap.leaflet(), rect = document.querySelector('#map-canvas').getBoundingClientRect();
-    const all = window.JLM_GEO.streets.flatMap(street => street.paths.flatMap(line => line.slice(1).map((b, i) => ({ name: street.name, a: map.latLngToContainerPoint(line[i]), b: map.latLngToContainerPoint(b) }))));
-    const gap = (x, y, s) => { const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (y - s.a.y) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - s.a.x - t * dx, y - s.a.y - t * dy); };
-    for (const s of all) {
-      const x = (s.a.x + s.b.x) / 2, y = (s.a.y + s.b.y) / 2;
-      if (x < 200 || x > rect.width - 200 || y < 250 || y > rect.height - 200) continue;
-      if (all.every(o => o.name === s.name || gap(x, y, o) > 40)) return { x: rect.x + x, y: rect.y + y, name: s.name };
-    }
-    return null;
-  });
-  assert.ok(target, 'an isolated street segment is on screen');
-  await page.mouse.click(target.x, target.y);
-  await page.waitForFunction(name => [...document.querySelectorAll('.leaflet-popup .map-popup__title, #street-card .map-popup__title')].some(title => title.textContent.trim() === name), target.name);
+  await checkMapCard(page, { left: 200, right: 1080, top: 250, bottom: 600 });
+  // Next to the zoom and the map buttons, on the left edge.
+  await goTo(page, REHAVIA, 18);
+  await waitPainted(page);
+  await checkMapCard(page, { left: 60, right: 200, top: 200, bottom: 700 }, 20);
 });
 
 for (const width of [390, 320]) {
@@ -208,6 +252,8 @@ for (const width of [390, 320]) {
     const note = await page.locator('#map-heights-note').boundingBox();
     assert.ok(note.x >= 0 && note.x + note.width <= width, 'estimate note is on screen');
     assert.ok(await reachable(page, '#map-heights-note'), 'estimate note is not covered by the list');
+    await checkMapCard(page, { left: 20, right: width - 20, top: 120, bottom: 360 }, 15);
+    await page.click('.sheet-expand'); // a map selection folds the list; open it again
     await page.click('#map-tool-walk');
     const panel = await page.locator('.map-panel').boundingBox();
     assert.ok(panel.y > 740 * 0.4, 'the walk list leaves the map visible');

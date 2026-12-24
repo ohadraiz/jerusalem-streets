@@ -180,7 +180,7 @@
       body += '<text x="' + (width - side / 2 + 3) + '" y="' + (day * (cell + gap) + cell / 2 + 4) + '" text-anchor="middle" class="heat__label">' + letter + "</text>";
     });
 
-    var summary = "ב-" + WEEKS + " השבועות האחרונים: " + streetsText(total) + " ב-" + (days === 1 ? "יום אחד" : number.format(days) + " ימים");
+    var summary = "ב-" + WEEKS + " השבועות האחרונים: " + streetsText(total) + (days === 1 ? " ביום אחד" : " ב-" + number.format(days) + " ימים");
     var chart = node("div", "heatmap");
     chart.innerHTML = '<svg viewBox="0 0 ' + width + " " + (7 * (cell + gap) - gap) + '" role="img" aria-label="' + summary + '">' + body + "</svg>";
     var readout = node("p", "extra__note", summary);
