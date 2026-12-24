@@ -1,8 +1,11 @@
 (function () {
   "use strict";
-  var data = window.JLM_DATA && window.JLM_DATA.streets;
+  var baseStreets = window.JLM_DATA && window.JLM_DATA.streets;
   var canvas = document.getElementById("sky");
-  if (!Array.isArray(data) || !canvas || !window.L) return;
+  var Search = window.JLMStreetSearch; // חסר כשהדפדפן מחזיק עותק ישן של הדף — המפה מוצגת גם בלעדיו
+  if (!Array.isArray(baseStreets) || !canvas || !window.L) return;
+  var data = baseStreets; // הרחובות שמצוירים: רחובות הבסיס בלי אלה שנמחקו ביומן
+  var searchIndex = null;
   var ctx = canvas.getContext("2d");
   var mask = document.getElementById("light-mask");
   var maskCtx = mask.getContext("2d");
@@ -166,14 +169,44 @@
     document.getElementById("drawn-count").textContent = Math.min(revealed, data.length).toLocaleString("he-IL");
   }
   function loadVisited() {
+    var total = data.length;
     try {
       var loaded = window.JLMStore && window.JLMStore.load();
       if (!loaded || loaded.status === "corrupt" || loaded.status === "unavailable") return;
       visitRecords = loaded.state.visited || Object.create(null);
-      Object.keys(visitRecords).forEach(function (id) { visitedIds.add(id); });
+      // אותה רשימה כמו ביומן: בסיס ועוד רחובות שנוספו, פחות רחובות שנמחקו
+      var deleted = new Set(loaded.state.deleted);
+      var isActive = function (street) { return !deleted.has(street.id); };
+      data = baseStreets.filter(isActive);
+      var active = data.concat(loaded.state.custom.filter(isActive));
+      total = active.length;
+      active.forEach(function (street) {
+        if (Object.prototype.hasOwnProperty.call(visitRecords, street.id)) visitedIds.add(street.id);
+      });
     } catch (e) {}
+    searchIndex = null;
     document.getElementById("visited-count").textContent = visitedIds.size.toLocaleString("he-IL");
-    document.getElementById("map-progress").textContent = visitedIds.size.toLocaleString("he-IL") + " מתוך " + data.length.toLocaleString("he-IL") + " רחובות";
+    document.getElementById("map-progress").textContent = visitedIds.size.toLocaleString("he-IL") + " מתוך " + total.toLocaleString("he-IL") + " רחובות";
+  }
+  /** מיקומי הרחובות שמתאימים לחיפוש — אותם כללים ואותו סדר כמו ביומן */
+  function findStreets(text, area) {
+    if (!Search) return findPlainText(text, area);
+    var query = Search.queryText(text);
+    if (!searchIndex) searchIndex = Search.createIndex(data);
+    var positions = new Map();
+    var found = data.filter(function (street, i) {
+      if ((area && street.area !== area) || !Search.matches(searchIndex, street, query)) return false;
+      positions.set(street, i);
+      return true;
+    });
+    return Search.sorted(found, searchIndex, query, "asc").map(function (street) { return positions.get(street); });
+  }
+  function findPlainText(text, area) {
+    var found = [];
+    data.forEach(function (street, i) {
+      if ((!area || street.area === area) && (street.name + "\n" + street.area).indexOf(text) !== -1) found.push(i);
+    });
+    return found;
   }
   function selectStreet(i) {
     if (i < 0 || !data[i]) return;
@@ -188,10 +221,7 @@
     clearTimeout(queryTimer);
     queryTimer = setTimeout(function () {
       var q = input.value.trim(), area = areaSelect.value;
-      matches = [];
-      data.forEach(function (s, i) {
-        if ((!area || s.area === area) && (!q || s.name.indexOf(q) !== -1 || s.area.indexOf(q) !== -1)) matches.push(i);
-      });
+      matches = findStreets(q, area);
       results.textContent = "";
       matches.slice(0, 40).forEach(function (i) {
         var li = document.createElement("li"), button = document.createElement("button");
@@ -207,6 +237,7 @@
   function clamp() {
     return;
   }
+  loadVisited();
   data.forEach(function (s) { areas[s.area] = (areas[s.area] || 0) + 1; });
   Object.keys(areas).sort(function (a, b) { return a.localeCompare(b, "he"); }).forEach(function (area) {
     var option = document.createElement("option");
@@ -286,10 +317,7 @@
   function renderKeyboardResults() {
     var query = pickerInput.value.trim();
     pickerResults.textContent = "";
-    var found = [];
-    if (query) data.forEach(function (street, index) {
-      if (street.name.indexOf(query) !== -1 || street.area.indexOf(query) !== -1) found.push(index);
-    });
+    var found = query ? findStreets(query, "") : [];
     found.slice(0, 40).forEach(function (index) {
       var li = document.createElement("li"), button = document.createElement("button");
       button.type = "button";
@@ -360,6 +388,10 @@
     if (e.key === window.JLMStore.KEY) {
       var before = new Set(visitedIds);
       visitedIds.clear(); loadVisited();
+      // רחוב שנמחק או הוחזר משנה את המיקומים ברשימה — מחשבים ומחפשים מחדש
+      selected = -1; popup.hidden = true;
+      project(); updateSearch();
+      if (!picker.hidden) renderKeyboardResults();
       newVisits = new Set(Array.from(visitedIds).filter(function (id) { return !before.has(id); }));
       rememberVisits();
       lightStarted = performance.now(); render(); animateLight();
@@ -370,7 +402,6 @@
     try { sessionStorage.setItem(seenKey, JSON.stringify(Array.from(visitedIds))); } catch (e) {}
   }
   lightStarted = performance.now();
-  loadVisited();
   try {
     var previouslySeen = JSON.parse(sessionStorage.getItem(seenKey) || "null");
     if (Array.isArray(previouslySeen)) {

@@ -70,6 +70,7 @@
   var LOD_STREET_LIMIT = 1500; // מעל: בזום נמוך (לפני LOD_ZOOM) מוצגים רק מבוקרים
   var LOD_ZOOM = 12;
   var FALLBACK_LOD_SCALE = 32768;
+  var FALLBACK_MIN_SPAN = 0.00002; // כ-700 מטר: מפת הגיבוי לא מתקרבת לרחוב קצר יותר מזה
   var MAIN_STREET_ZOOM = 13; // מתחת לזום הזה בחירת רחוב ללחיצה מעדיפה ציר ראשי
   var MAIN_STREET_MIN_METERS = 1000; // מתחת לזה לא נחשב ציר ראשי גם בזום נמוך
   var MAIN_STREET_FULL_METERS = 4000; // מאורך זה והלאה העדיפות המרבית
@@ -1705,7 +1706,7 @@
       var fallbackArea = F.proj.filter(function (street) { return (street.area || "אחר") === (area || "אחר"); });
       var fallbackBounds = bboxOfAll(fallbackArea);
       if (!fallbackBounds) return false;
-      fitFallbackView(fallbackBounds);
+      fitFallbackView(fallbackBounds, 16);
       F.view.x += railMapInset() / (2 * F.view.scale);
       F.view.y += railMapBottomInset() / (2 * F.view.scale);
       clampView();
@@ -1767,7 +1768,7 @@
     if (mode === "fallback") {
       var fallbackStreet = F.proj.filter(function (street) { return street.id === id; })[0];
       if (!fallbackStreet) return false;
-      fitFallbackView(fallbackStreet.bbox);
+      fitFallbackView(fallbackStreet.bbox, 17);
       F.view.x += railMapInset() / (2 * F.view.scale);
       /* מרכזים את הרחוב בחלק המפה שרואים: מתחת לסרגל העליון ומעל המגירה התחתונה. */
       F.view.y += (railMapBottomInset() - mapTopInset()) / (2 * F.view.scale);
@@ -1969,10 +1970,15 @@
     view: { x: 0.5, y: 0.5, scale: 1024 }, // מרכז במרקטור נורמלי + פיקסלים ליחידת עולם
     proj: [],   // לכל רחוב: { id, name, area, hasPaths, lines:[{pts,bbox}], center:[x,y], bbox }
     minScale: 256,
-    maxScale: 1048576,
+    maxScale: scaleForZoom(18), // כמו הזום המרבי של ספקי האריחים — מספיק כדי להבחין בין סמטאות
     raf: 0,
     drag: null
   };
+
+  /** פיקסלים ליחידת עולם ברמת זום של Leaflet */
+  function scaleForZoom(zoom) {
+    return 256 * Math.pow(2, zoom);
+  }
 
   // הטלת Web Mercator נורמלית לריבוע [0,1]×[0,1]
   function mercX(lng) {
@@ -2013,6 +2019,7 @@
   }
 
   function buildFallbackStreets() {
+    var first = F.proj.length === 0; // רענון של רחובות קיימים לא מזיז את המפה מהמקום שבו המשתמש נמצא
     F.proj = streetsCache.map(function (street) {
       var center = [mercX(street.lng), mercY(street.lat)];
       var lines = street.paths.map(function (polyline) {
@@ -2040,7 +2047,7 @@
       };
     });
 
-    var acc = bboxOfAll(F.proj);
+    var acc = first && bboxOfAll(F.proj);
     if (acc) fitFallbackView(acc);
   }
 
@@ -2067,11 +2074,12 @@
     return { minX: minX, minY: minY, maxX: maxX, maxY: maxY };
   }
 
-  function fitFallbackView(bbox) {
-    var dx = Math.max(bbox.maxX - bbox.minX, 0.0004);
-    var dy = Math.max(bbox.maxY - bbox.minY, 0.0004);
+  function fitFallbackView(bbox, maxZoom) {
+    var dx = Math.max(bbox.maxX - bbox.minX, FALLBACK_MIN_SPAN);
+    var dy = Math.max(bbox.maxY - bbox.minY, FALLBACK_MIN_SPAN);
     var margin = 1.25;
     var scale = Math.min(F.w / (dx * margin), F.h / (dy * margin));
+    if (maxZoom) scale = Math.min(scale, scaleForZoom(maxZoom));
     F.view.x = (bbox.minX + bbox.maxX) / 2;
     F.view.y = (bbox.minY + bbox.maxY) / 2;
     setFallbackScale(scale);
@@ -2105,8 +2113,8 @@
     ];
   }
 
-  function fallbackVisible(bbox, pad) {
-    pad = pad || 0.06;
+  function fallbackVisible(bbox) {
+    var pad = 40 / F.view.scale; // שוליים בפיקסלים — לעובי הקו, לסימן ה-✓ ולמרחק הלחיצה
     var halfW = F.w / 2 / F.view.scale + pad;
     var halfH = F.h / 2 / F.view.scale + pad;
     return (
@@ -2285,21 +2293,25 @@
     var bestTieredRank = 4;
     var bestTieredLength = -1;
     var tolerance = fallbackHitTolerance();
+    // כמו ב-Leaflet: רק בזום עירוני ציר ראשי גובר על סמטה; מקרוב — המרחק בלבד
+    var preferMain = F.view.scale < scaleForZoom(MAIN_STREET_ZOOM);
 
     F.proj.forEach(function (street) {
-      if (!fallbackVisible(street.bbox, 0)) return;
+      if (!fallbackVisible(street.bbox)) return;
       var distance = Math.sqrt(squaredDistanceToStreet(street, px, py));
       if (distance > tolerance) return;
 
       var better = distance < bestDistance - 0.05;
       var tied = Math.abs(distance - bestDistance) <= 0.05;
-      if (better || (tied && street.length > bestLength)) {
+      if (better || (tied && (preferMain ? street.length > bestLength : street.length < bestLength))) {
         best = street;
         bestDistance = distance;
         bestLength = street.length;
       }
 
-      // מסלול הגיבוי מוגבל לזום עירוני: ציר מדורג ב-OSM גובר על סמטה
+      if (!preferMain) return;
+
+      // בזום עירוני ציר מדורג ב-OSM גובר על סמטה
       if (street.tier) {
         var tierScore = distance * (MAIN_TIER_FACTOR[street.tier] || 1);
         var tierBetter = tierScore < bestTieredScore - 0.05;
@@ -2456,8 +2468,9 @@
         return;
       }
       event.preventDefault();
-      F.view.x -= dx / F.view.scale;
-      F.view.y -= dy / F.view.scale;
+      // חץ מזיז את התצוגה לכיוון שלו (בגרירה זה הפוך: המפה זזה עם האצבע)
+      F.view.x += dx / F.view.scale;
+      F.view.y += dy / F.view.scale;
       clampView();
       requestFallbackDraw();
     });
@@ -2616,7 +2629,6 @@
         initLeaflet();
       } catch (error) {
         mode = null;
-        map = null;
         fallbackAfterLeafletFailure(error);
         return;
       }
@@ -2648,14 +2660,17 @@
    */
   function fallbackAfterLeafletFailure(error) {
     if (map && typeof map.remove === "function") {
-      try { map.remove(); } catch (e) { /* אין משמעות אם זה נכשל */ }
+      try { map.remove(); } catch (e) { /* המיכל משוחרר מיד אחר כך */ }
       map = null;
       tiles = null;
       group = null;
     }
+    /* Leaflet מסרב לבנות מפה במיכל שמסומן כתפוס — גם אם המפה הקודמת לא הושלמה */
+    delete el.canvas._leaflet_id;
     if (retries < 2) {
       retries += 1;
       window.setTimeout(function () {
+        if (mode !== null) return; // המפה כבר אותחלה בינתיים (למשל אחרי ייבוא)
         mode = "leaflet";
         try {
           initLeaflet();

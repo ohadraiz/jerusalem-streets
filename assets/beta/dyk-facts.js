@@ -30,6 +30,7 @@
   var dialogTitle = null;
   var lastTrigger = null;
   var keyHandler = null;
+  var openRequest = 0; /* מזהה הפתיחה האחרונה — תשובה של פתיחה קודמת נזרקת */
 
   /* ------------------------------------------------------------------ */
   /* אינדקס                                                             */
@@ -126,6 +127,27 @@
     }
   }
 
+  /** ממקד את המפה ברחוב; אם המפה לא זמינה — מציג אותו לפחות ברשימה */
+  function showOnMap(fact) {
+    var map = window.JLMMap;
+    var shown = false;
+    document.dispatchEvent(new CustomEvent("jlm-map-navigation"));
+    try {
+      shown = Boolean(map && typeof map.zoomToStreet === "function" &&
+        map.zoomToStreet(fact.street_id, 16, { openCard: true }));
+    } catch (e) {
+      shown = false;
+    }
+    if (shown) {
+      var canvas = document.getElementById("map-canvas");
+      if (canvas) canvas.focus({ preventScroll: true });
+      announce("ממקד את המפה ברחוב " + fact.street_name + ".");
+    } else if (window.JLMAPI && typeof window.JLMAPI.focusStreet === "function") {
+      window.JLMAPI.focusStreet(fact.street_id);
+      announce("המפה אינה זמינה כרגע. הרחוב מוצג ברשימה.");
+    }
+  }
+
   function buildFactContent(fact) {
     var frag = document.createDocumentFragment();
 
@@ -146,11 +168,7 @@
     toMap.setAttribute("aria-label", "הצג את הרחוב " + fact.street_name + " במפה");
     toMap.addEventListener("click", function () {
       close();
-      if (window.JLMAPI && typeof window.JLMAPI.focusStreet === "function") {
-        window.JLMAPI.focusStreet(fact.street_id);
-      } else if (window.JLMMap && typeof window.JLMMap.zoomToStreet === "function") {
-        window.JLMMap.zoomToStreet(fact.street_id, 16);
-      }
+      showOnMap(fact);
     });
     actions.appendChild(toMap);
 
@@ -288,6 +306,8 @@
 
   function open(streetId, trigger) {
     buildDialog();
+    openRequest += 1;
+    var request = openRequest;
     lastTrigger = trigger || document.activeElement;
 
     dialogTitle.textContent = "הידעת?";
@@ -299,6 +319,7 @@
     if (closeBtn) closeBtn.focus();
 
     get(streetId).then(function (fact) {
+      if (request !== openRequest) return;
       if (!fact) {
         dialogTitle.textContent = "הידעת?";
         dialogBody.textContent = "לא נמצאה עובדה מאומתת לרחוב הזה.";
@@ -334,6 +355,7 @@
 
   function close() {
     if (!dialog || dialog.hidden) return;
+    openRequest += 1;
     dialog.hidden = true;
     dialogBody.textContent = "";
     document.body.classList.remove("dyk-modal-open");

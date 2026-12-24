@@ -28,6 +28,8 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `welcome.html` is the public landing page. `app.html` is the interactive journal and remains the installed-app URL.
 - `beta.html` is generated from `app.html`; its code copies live under `assets/beta/`, and its storage key is `jlm-street-journal-beta-v1`.
 - The service worker rejects an update if the application shell cannot be cached completely. The previous worker and shell remain available; fact-content caching is optional. Activation removes only old `jlm-shell-*` caches.
+- On the public site, every file listed in `PRECACHE` is served from the installed version, never one by one from the server, so a visit cannot mix two releases. A new release downloads in the background and appears on the next visit. `beta.html`, `constellation.html?beta=1`, and localhost always ask the server first.
+- `CACHE_NAME` in `sw.js` ends with a fingerprint of the `PRECACHE` files. After changing any of them, run `node tools/verify.js` and copy the suffix it prints; without a new name, returning visitors stay on the old version.
 - `versions.html` is a manually maintained history page. `internal/` contains internal dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
@@ -68,7 +70,7 @@ node tools/make-beta.js --check
 
 `serve.js` is the local static development server. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
 
-The browser upgrade test needs Playwright, Chrome, and Git history containing commit `88c492d`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It expects the old shell cache to be `jlm-shell-v5`; update the fixture before using it for a later upgrade. It uses an isolated browser profile and an ephemeral localhost server.
+The browser upgrade test needs Playwright, Chrome, and Git history containing commit `0dcf7e3`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It reads the old cache name from that revision. It uses an isolated browser profile and an ephemeral localhost server.
 
 After an application-source change, beta is generated only with `node tools/make-beta.js`; then require `node tools/make-beta.js --check` and localhost/beta verification. Never edit `beta.html` or `assets/beta/*` by hand. Do not run fact/data generators during concurrent research or without the exact intended inputs and reviewed output scope.
 
@@ -76,7 +78,7 @@ After an application-source change, beta is generated only with `node tools/make
 
 The public site is GitHub Pages at the existing project URL. This repository does not declare a GitHub Actions Pages workflow, so the actual Pages source configuration must be confirmed in the repository settings. No deployment, publishing, or hosting change is implied by this guide.
 
-`tools/prepare-publish.js` is a separate static-copy helper documented for manual Netlify Drop. It is not the current Pages configuration and deletes its chosen target directory before copying. Do not use it on an existing or valuable path. Its explicit file list is a useful starting point for evaluating a reproducible minimal deploy artifact, not an approved replacement publishing pipeline.
+`tools/prepare-publish.js` is a separate static-copy helper documented for manual Netlify Drop. It is not the current Pages configuration and empties its target directory before copying. It refuses any non-empty directory it did not create itself (marker file `.jlm-publish`), except the project's own `publish/`. Its explicit file list is a useful starting point for evaluating a reproducible minimal deploy artifact, not an approved replacement publishing pipeline.
 
 Before a release: run project checks, check generated beta consistency, verify the exact change locally/in beta, inspect the complete diff and public files, preserve a rollback reference, then obtain explicit user approval for the specific publication. No commit, push, publication, or deployment is authorized by these instructions.
 

@@ -66,6 +66,7 @@
   /* ---------- פאנל מידע (דיאלוג) ---------- */
 
   var infoOpener = null;
+  var drawerCloseTimer = 0;
 
   function focusableList(container) {
     var selector =
@@ -102,6 +103,8 @@
   }
 
   function openDrawer(opener) {
+    /* סגירה שעוד באנימציה — מבטלים אותה, אחרת היא תסתיר את הפאנל שנפתח עכשיו */
+    window.clearTimeout(drawerCloseTimer);
     infoOpener = opener || null;
     infoDrawer.removeAttribute("hidden");
     infoDrawer.classList.remove("is-closed");
@@ -132,7 +135,7 @@
       ? parseFloat(window.getComputedStyle(infoDrawer).transitionDuration.split(",")[0]) || 0
       : 0;
     if (duration > 0) {
-      window.setTimeout(finish, duration * 1000 + 40);
+      drawerCloseTimer = window.setTimeout(finish, duration * 1000 + 40);
     } else {
       finish();
     }

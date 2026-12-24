@@ -7,6 +7,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
@@ -29,6 +30,8 @@ const jsFiles = [
   "assets/js/journal-progress.js",
   "assets/js/app.js",
   "assets/js/map.js",
+  "assets/js/constellation.js",
+  "sw.js",
   ...fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".js")).map((f) => "tools/" + f)
 ];
 
@@ -180,13 +183,39 @@ if (data && geo) {
   check("geo.js עד 3MB", geoSize < 3 * 1024 * 1024, Math.round(geoSize / 1024) + "KB");
 }
 
+/* ---------- 4. גרסת המטמון ---------- */
+
+// The worker serves one complete installed version, so changed files need a new cache name.
+{
+  const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
+  const files = worker.match(/const PRECACHE = \[([\s\S]*?)\n\s*\];/)[1].match(/"\.\/[^"]*"/g).map((file) => file.slice(3, -1) || "index.html");
+  const hash = createHash("sha256");
+  for (const file of files) {
+    const body = fs.readFileSync(path.join(root, file));
+    // Git may store CRLF locally and LF on the server; only text files are normalized.
+    hash.update(file + "\0").update(/\.(png|webp)$/.test(file) ? body : body.toString("utf8").replace(/\r\n/g, "\n"));
+  }
+  const expected = hash.digest("hex").slice(0, 8);
+  const name = worker.match(/const CACHE_NAME = "([^"]*)"/)[1];
+  check("גרסת המטמון ב-sw.js מתאימה לקבצים", name.endsWith("-" + expected), "הסיומת של CACHE_NAME צריכה להיות " + expected);
+}
+
 /* ---------- סיכום ---------- */
 
-try {
-  execFileSync(process.execPath, [path.join(root, "tests", "journal-domain.test.js")]);
-  check("Journal domain regression", true);
-} catch (error) {
-  check("Journal domain regression", false, error.message);
+for (const [name, file] of [
+  ["Journal domain regression", "journal-domain.test.js"],
+  ["מיזוג בין לשוניות", "store-sync.test.js"],
+  ["SEO ומספרים בדף הבית", "seo.test.js"],
+  ["ניווט ועבודה בלי רשת", "routing.test.js"],
+  ["עדכון Service Worker", "sw-upgrade.test.js"],
+  ["בטיחות הכנת פרסום", "prepare-publish.test.js"]
+]) {
+  try {
+    execFileSync(process.execPath, [path.join(root, "tests", file)], { stdio: "pipe" });
+    check(name, true);
+  } catch (error) {
+    check(name, false, (String(error.stderr || "").match(/^.*Error.*$/m) || [error.message])[0]);
+  }
 }
 const failed = checks.filter((entry) => !entry.ok);
 for (const entry of checks) {

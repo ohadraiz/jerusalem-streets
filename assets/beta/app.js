@@ -25,6 +25,8 @@
   var loaded = Store.load();
   var state = loaded.state;
   var storageStatus = loaded.status;
+  /* הטקסט שהלשונית הזאת קראה או שמרה לאחרונה — הבסיס למיזוג עם לשוניות אחרות */
+  var savedRaw = loaded.raw;
   var deletedIds = new Set(state.deleted || []);
   var filters = { query: "", area: "all", status: "all" };
   var visibleLimit = PAGE_SIZE;
@@ -33,7 +35,11 @@
 
   /* מחסנית ביטול — בזיכרון בלבד, לא נשמרת באחסון ולא משנה את הסכמה */
   var undoStack = [];
+  var undoSerial = 0;
   var toastTimer = 0;
+  /* מה הכפתור שבהתראה עושה: פעולה מותאמת, או ביטול של הפעולה שההתראה הודיעה עליה */
+  var toastAction = null;
+  var toastEntry = null;
   /* האלמנט שהיה ממוקד לפני שההתראה הופיעה — להחזרת הפוקוס כשההתראה נסגרת */
   var toastReturnFocus = null;
 
@@ -197,7 +203,10 @@
       // הערך נשמר בזמן ההקלדה, כדי לא לאבד אותו אם השורה הוחלפה בינתיים
       var value = pendingNoteValues[id];
       delete pendingNoteValues[id];
-      if (typeof value === "string" && state.visited[id]) state.visited[id].note = value;
+      if (typeof value === "string" && state.visited[id]) {
+        pushEditUndo(id, "note", value);
+        state.visited[id].note = value;
+      }
     });
 
     persist();
@@ -348,6 +357,15 @@
     if (navigator.vibrate) {
       try { navigator.vibrate(pattern || 15); } catch (e) { /* noop */ }
     }
+  }
+
+  /** מיישר את כפתורי הקול והצלילים לפי ההגדרות השמורות */
+  function syncSettingButtons() {
+    [[el.voiceToggle, settings().voice], [el.soundToggle, settings().sound]].forEach(function (pair) {
+      if (!pair[0]) return;
+      pair[0].setAttribute("aria-pressed", pair[1] ? "true" : "false");
+      pair[0].classList.toggle("is-active", pair[1]);
+    });
   }
 
   function setSound(on) {
@@ -758,14 +776,68 @@
     return text + "%";
   }
 
-  function persist() {
+  /**
+   * שומר את המצב. לפני השמירה מצרפים את מה שלשונית אחרת שמרה בינתיים, כדי לא לדרוס אותו.
+   * replace: true — ייבוא גיבוי, שמחליף את הכול בכוונה.
+   */
+  function persist(options) {
+    var pulled = !(options && options.replace) && pullStoredChanges();
     if (!Store.save(state)) {
       /* הבאנר הוא role="alert" ולכן מכריז בעצמו — לא מכפילים אותו כאן */
       showBanner("שמירה נשפלה — ייתכן שהאחסון בדפדפן חסום או מלא. השינויים קיימים בזיכרון בלבד.");
       return false;
     }
+    savedRaw = Store.readRaw();
     hideBanner();
+    /* אחרי שהפעולה הנוכחית תסיים לעדכן את המסך — מציגים גם את מה שהגיע מהלשונית האחרת */
+    if (pulled) window.setTimeout(refreshAfterSync, 0);
     return true;
+  }
+
+  /**
+   * מצרף לזיכרון שינויים מלשונית אחרת. מחזיר true אם היו כאלה.
+   * event — אירוע storage: מצרפים בדיוק את מה שהשתנה בו, גם אם שמרנו כאן בינתיים.
+   */
+  function pullStoredChanges(event) {
+    var before = event ? event.oldValue || "" : savedRaw;
+    var result = event ? Store.sync(state, before, event.newValue || "") : Store.sync(state, before);
+    if (!result.changed) return false;
+    state = result.state;
+    if (before === savedRaw) savedRaw = result.raw;
+    deletedIds = new Set(state.deleted);
+    invalidateStreets();
+    return true;
+  }
+
+  /** מרנדר הכול אחרי צירוף שינויים, בלי להוציא את המשתמש מהשדה שבו הוא נמצא */
+  function refreshAfterSync() {
+    var active = document.activeElement;
+    var row = active && el.list.contains(active) ? active.closest("[data-id]") : null;
+    var id = row ? row.dataset.id : "";
+    var action = row ? active.dataset.action : "";
+    var rating = row ? active.dataset.rating : "";
+    var caret = action === "note" ? active.selectionStart : null;
+
+    render();
+    syncSettingButtons();
+    emitVisitedReplace();
+
+    if (!id || !action || !findRow(id)) return;
+    restoreRowAction(id, action, rating);
+    if (caret !== null && document.activeElement.setSelectionRange) {
+      document.activeElement.setSelectionRange(caret, caret);
+    }
+  }
+
+  /**
+   * הדפדפן מעדכן את האחסון בין לשוניות באיחור קל, ובזמן חלונית אישור הוא לא מעדכן בכלל.
+   * שמירה באותו רגע דורסת את הלשונית האחרת — ולכן אם חסר משהו באחסון, שומרים שוב.
+   */
+  function syncFromOtherTabs(event) {
+    flushPendingNotes();
+    if (!pullStoredChanges(event)) return;
+    if (JSON.stringify(state) !== Store.readRaw()) persist();
+    refreshAfterSync();
   }
 
   /* ---------- סינון ---------- */
@@ -1227,7 +1299,7 @@
 
     if (allStreets().length === 0) {
       el.empty.innerHTML =
-        '<span class="empty__text">כל הרחובות הוסרו ידנית. אפשר לייבא גיבוי מהכפתור "ייבוא" שלמעלה כדי להחזיר אותם.</span>';
+        '<span class="empty__text">כל הרחובות הוסרו ידנית. אפשר להחזיר אותם בכפתור "רחובות שנמחקו" שבתפריט "תצוגה, מיון ויומן".</span>';
       return;
     }
 
@@ -1336,6 +1408,8 @@
     renderAreaOptions();
     /* היעד היומי נספר מאותם ביקורים — מתעדכן עם כל שינוי, לא רק בטעינה */
     renderDailyGoal();
+    /* גם היומן הפתוח מציג את אותם ביקורים */
+    if (journalActive) renderJournal();
   }
 
   /**
@@ -1412,6 +1486,7 @@
     filters.status = "all";
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
+    leaveJournal();
 
     if (el.search) el.search.value = "";
     if (el.area) el.area.value = "all";
@@ -1433,6 +1508,7 @@
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
     openAreas.add(area);
+    leaveJournal();
     renderFilters();
     var count = renderList();
     announce("מסונן לשכונה " + area + " — " + formatNumber(count) + " רחובות.");
@@ -1468,6 +1544,7 @@
     renderStats();
     renderList();
     renderFilters();
+    syncDeletedView();
   }
 
   /* ---------- פעולות על שכונות ---------- */
@@ -1494,10 +1571,18 @@
   }
 
   /**
-   * לחיצה על שם השכונה: פותח את השכונה וממקד את המפה בה — בלי לסנן את הרשימה
-   * ובלי לסנן. גם פתיחה באמצעות החץ ממקדת את המפה; סגירה אינה מזיזה אותה.
+   * לחיצה על שם השכונה: פותח את השכונה ברשימה, ואז ממקד בה את המפה — בלי לסנן.
+   * הרשימה נפתחת גם כשאין מפה או כשלשכונה אין מיקום (למשל רחובות שהוספו ידנית).
+   * גם פתיחה באמצעות החץ ממקדת את המפה; סגירה אינה מזיזה אותה.
    */
   function focusArea(area) {
+    if (!openAreas.has(area)) {
+      openAreas.add(area);
+      ensureAreaLimit(area);
+      renderList();
+    }
+    focusAreaControl(area, "area-focus");
+
     document.dispatchEvent(new CustomEvent("jlm-map-navigation"));
     var map = window.JLMMap;
     var ok = false;
@@ -1509,17 +1594,11 @@
       }
     }
     if (!ok) {
-      showToast("המפה אינה זמינה כרגע.");
-      announce("המפה אינה זמינה כרגע.");
+      var notice = "הרחובות של " + area + " נפתחו ברשימה, אבל אי אפשר להציג את השכונה במפה כרגע.";
+      showToast(notice);
+      announce(notice);
       return;
     }
-
-    if (!openAreas.has(area)) {
-      openAreas.add(area);
-      ensureAreaLimit(area);
-      renderList();
-    }
-    focusAreaControl(area, "area-focus");
 
     /* גלילה למפה כדי שהמשתמש יראה את השכונה שמוקדה */
     scrollToMap();
@@ -1860,10 +1939,14 @@
     setRowMore(id, open);
   }
 
-  /** מחזיר מיקוד לפעולה מסוימת בשורה — למשל אחרי שסימון ביקור מחליף את השורה */
-  function restoreRowAction(id, action) {
+  /**
+   * מחזיר מיקוד לפעולה מסוימת בשורה — למשל אחרי שסימון ביקור מחליף את השורה.
+   * rating — איזה מחמשת כוכבי הדירוג, כי לכולם אותה פעולה.
+   */
+  function restoreRowAction(id, action, rating) {
     var row = findRow(id);
-    var button = row ? row.querySelector('[data-action="' + action + '"]') : null;
+    var selector = '[data-action="' + action + '"]' + (rating ? '[data-rating="' + rating + '"]' : "");
+    var button = row ? row.querySelector(selector) : null;
     if (button) {
       button.focus({ preventScroll: true });
       return;
@@ -1970,10 +2053,42 @@
   }
 
   function pushUndo(entry) {
+    undoSerial += 1;
+    entry.key = undoSerial;
     undoStack.push(entry);
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    syncUndoUi();
+  }
+
+  /** כפתור הביטול הקבוע ולוח ההיסטוריה — מתעדכנים בכל שינוי במחסנית */
+  function syncUndoUi() {
     var persistentUndo = document.getElementById("undo-persistent");
-    if (persistentUndo) persistentUndo.hidden = false;
+    if (persistentUndo) persistentUndo.hidden = undoStack.length === 0;
+    if (undoHistoryActive) renderUndoHistory();
+  }
+
+  /**
+   * עריכה של ביקור קיים (הערה, דירוג, תאריך) היא פעולה בפני עצמה: "בטל" מחזיר אותה
+   * לערך הקודם, ולא מוחק את הביקור כולו. הקלדה רצופה באותו שדה נחשבת פעולה אחת:
+   * גם בשדה התאריך הדפדפן מדווח על שינוי אחרי כל ספרה.
+   */
+  function pushEditUndo(id, field, value) {
+    var record = state.visited[id];
+    if (!record || record[field] === value) return;
+    var last = undoStack[undoStack.length - 1];
+    var open = last && last.edit;
+    if (open && open.typing && open.id === id && open.field === field) return;
+    var street = findStreet(id);
+    pushUndo({
+      edit: { id: id, field: field, prev: record[field], typing: field !== "rating" },
+      name: street ? street.name : id
+    });
+  }
+
+  /** מעבר לשדה אחר סוגר את ההקלדה — עריכה נוספת של אותו שדה תהיה פעולה חדשה */
+  function endTyping() {
+    var last = undoStack[undoStack.length - 1];
+    if (last && last.edit) last.edit.typing = false;
   }
 
   function toggleStreet(id, options) {
@@ -2069,7 +2184,8 @@
     if (!street || isDeleted(id)) return false;
 
     var confirmed = window.confirm(
-      "למחוק את " + street.name + " מהרשימה ומהמפה? הביקור וההערה יישמרו, ואפשר לבטל מיד."
+      "למחוק את " + street.name + " מהרשימה ומהמפה? הביקור וההערה יישמרו, " +
+        "ואפשר להחזיר את הרחוב בכל זמן דרך \"רחובות שנמחקו\"."
     );
     if (!confirmed) return false;
 
@@ -2096,8 +2212,11 @@
 
   /* ---------- ביטול פעולה (בזיכרון בלבד) ---------- */
 
-  function showToast(message, undoLabel, duration) {
+  /** action — מה הכפתור עושה; בלעדיו הוא מבטל את הפעולה שההתראה הודיעה עליה */
+  function showToast(message, undoLabel, duration, action) {
     if (!el.toast) return;
+    toastAction = action || null;
+    toastEntry = undoStack[undoStack.length - 1] || null;
     /* לפני שההתראה מופיעה — שומרים את מקום הפוקוס, כדי להחזיר אליו אם ההתראה
        נסגרת (או מתפוגשת) בזמן שהפוקוס היה בתוך ההתראה */
     if (el.toast.hidden) {
@@ -2134,13 +2253,41 @@
     }
   }
 
-  /** מחזיר את הרחובים למצבם לפני הפעולה האחרונה — כולל תאריך והערה */
+  /**
+   * מחזיר ביקור למצב קודם (prev ריק = בלי ביקור).
+   * אם נדרסה כך רשומה עם הערה או דירוג — מחזיר אותה, כדי שאפשר יהיה לשחזר.
+   */
+  function restoreVisit(id, prev) {
+    var current = isVisited(id) ? state.visited[id] : null;
+    if (prev) {
+      state.visited[id] = { date: prev.date, note: prev.note, rating: prev.rating || 0, mood: prev.mood || "" };
+    } else {
+      delete state.visited[id];
+    }
+    if (!current || !(String(current.note || "").trim() || current.rating || current.mood)) return null;
+    if (prev && prev.note === current.note && (prev.rating || 0) === (current.rating || 0)) return null;
+    return { date: current.date, note: current.note, rating: current.rating, mood: current.mood };
+  }
+
   function undoLastAction() {
-    var entry = undoStack.pop();
-    var persistentUndo = document.getElementById("undo-persistent");
-    if (persistentUndo) persistentUndo.hidden = undoStack.length === 0;
-    if (!entry) {
+    /* הערה שעוד מחכה לשמירה היא הפעולה האחרונה — קודם רושמים אותה */
+    flushPendingNotes();
+    undoEntry(undoStack[undoStack.length - 1]);
+  }
+
+  /** מחזיר את הרחובות למצבם לפני הפעולה — כולל תאריך והערה */
+  function undoEntry(entry) {
+    var position = undoStack.indexOf(entry);
+    if (position === -1) {
       announce("אין פעולה שאפשר לבטל.");
+      return;
+    }
+    undoStack.splice(position, 1);
+    syncUndoUi();
+
+    /* עריכה של ביקור — מחזירה רק את השדה שנערך */
+    if (entry.edit) {
+      undoEdit(entry);
       return;
     }
 
@@ -2171,32 +2318,27 @@
 
     /* מחיקה ידנית — מחזיר את המזהה לרשימת הפעילים, כולל הביקור וההערה שנשמרו */
     if (entry.deleteStreet) {
-      var deletedId = entry.deleteStreet.id;
-      var deletedIndex = state.deleted.indexOf(deletedId);
-      if (deletedIndex !== -1) state.deleted.splice(deletedIndex, 1);
-      deletedIds.delete(deletedId);
-      invalidateStreets();
-      persist();
+      restoreDeletedStreet(entry.deleteStreet.id);
       hideToast();
-      render();
-      emitStreetsChange();
-      restoreRowAction(deletedId, "delete-street");
+      restoreRowAction(entry.deleteStreet.id, "delete-street");
       announce("הפעולה בוטלה. " + entry.deleteStreet.name + " חזר לרשימה ולמפה.");
       return;
     }
 
     /* פעולה מקובצת — פעולה גורפת על שכונה */
     if (entry.batch) {
+      var lostVisits = [];
       entry.batch.forEach(function (item) {
-        if (item.prev) {
-          state.visited[item.id] = { date: item.prev.date, note: item.prev.note, rating: item.prev.rating || 0, mood: item.prev.mood || "" };
-        } else if (Object.prototype.hasOwnProperty.call(state.visited, item.id)) {
-          delete state.visited[item.id];
-        }
+        var lostItem = restoreVisit(item.id, item.prev);
+        if (lostItem) lostVisits.push({ id: item.id, prev: lostItem });
       });
 
       persist();
       hideToast();
+      if (lostVisits.length) {
+        pushUndo({ batch: lostVisits, name: "ביטול ביקורים עם הערה או דירוג — " + streetsLabel(lostVisits.length) });
+        showToast("יחד עם הסימון הוסרו גם הערות או דירוגים.", "החזר אותם");
+      }
       renderList();
       renderStats();
 
@@ -2215,20 +2357,16 @@
       return;
     }
 
-    if (entry.prev) {
-      state.visited[entry.id] = { date: entry.prev.date, note: entry.prev.note, rating: entry.prev.rating || 0, mood: entry.prev.mood || "" };
-    } else if (Object.prototype.hasOwnProperty.call(state.visited, entry.id)) {
-      delete state.visited[entry.id];
-    }
+    var lostVisit = restoreVisit(entry.id, entry.prev);
 
     persist();
     hideToast();
-
-    if (filters.status === "all") {
-      if (findRow(entry.id)) refreshRow(entry.id);
-    } else {
-      renderList();
+    if (lostVisit) {
+      pushUndo({ id: entry.id, name: entry.name, prev: lostVisit });
+      showToast("הביקור הקודם ב" + entry.name + " הוסר יחד עם ההערה והדירוג שלו.", "החזר אותו");
     }
+
+    refreshVisitRow(entry.id);
 
     var street = findStreet(entry.id);
     if (street) updateAreaUI(street.area || "אחר");
@@ -2238,9 +2376,56 @@
     announce("הפעולה בוטלה. " + entry.name + " חזר למצבו הקודם.");
   }
 
+  function refreshVisitRow(id) {
+    if (filters.status === "all") {
+      if (findRow(id)) refreshRow(id);
+    } else {
+      renderList();
+    }
+  }
+
+  function undoEdit(entry) {
+    var edit = entry.edit;
+    var record = isVisited(edit.id) ? state.visited[edit.id] : null;
+    hideToast();
+    if (!record) {
+      announce("הביקור ב" + entry.name + " כבר לא מסומן, ולכן אין בו עריכה לבטל.");
+      return;
+    }
+
+    var replaced = record[edit.field];
+    record[edit.field] = edit.prev;
+    persist();
+    refreshVisitRow(edit.id);
+    renderStats();
+    restoreFocus(edit.id);
+    emitVisitedChange(edit.id);
+
+    var text = {
+      note: "ההערה על " + entry.name + " חזרה לנוסח הקודם",
+      rating: "הדירוג של " + entry.name + " חזר לערך הקודם",
+      date: "תאריך הביקור ב" + entry.name + " חזר לערך הקודם"
+    }[edit.field];
+    announce("הפעולה בוטלה. " + text + ".");
+
+    /* הערה שנמחקה בביטול היא טקסט שנכתב ביד — מציעים להחזיר אותה */
+    if (edit.field !== "note" || !String(replaced || "").trim()) return;
+    showToast(text, "החזר את ההערה", TOAST_TIMEOUT, function () {
+      hideToast();
+      if (!isVisited(edit.id)) return;
+      updateRecord(edit.id, "note", replaced);
+      endTyping();
+      refreshVisitRow(edit.id);
+      restoreFocus(edit.id);
+      emitVisitedChange(edit.id);
+      announce("ההערה על " + entry.name + " הוחזרה.");
+    });
+  }
+
   function updateRecord(id, field, value) {
     var record = state.visited[id];
     if (!record) return;
+    pushEditUndo(id, field, value);
     record[field] = value;
     var saved = persist();
     renderStats();
@@ -2286,21 +2471,13 @@
       state = result.state;
       deletedIds = new Set(state.deleted || []);
       undoStack.length = 0;
-      var persistentUndo = document.getElementById("undo-persistent");
-      if (persistentUndo) persistentUndo.hidden = true;
+      syncUndoUi();
       hideToast();
       invalidateStreets();
       visibleLimit = PAGE_SIZE;
       celebratedAreas.clear();
       milestoneReached = Object.create(null);
-      if (el.voiceToggle) {
-        el.voiceToggle.setAttribute("aria-pressed", settings().voice ? "true" : "false");
-        el.voiceToggle.classList.toggle("is-active", settings().voice);
-      }
-      if (el.soundToggle) {
-        el.soundToggle.setAttribute("aria-pressed", settings().sound ? "true" : "false");
-        el.soundToggle.classList.toggle("is-active", settings().sound);
-      }
+      syncSettingButtons();
 
       // מונע התנגשות בין מזהה מיובא למזהה של רחוב בסיס (שתי שורות עם אותו data-id)
       var baseIds = Object.create(null);
@@ -2311,7 +2488,7 @@
         return !baseIds[street.id];
       });
 
-      persist();
+      persist({ replace: true });
       render();
       emitVisitedReplace();
       announce("הייבוא הושלם");
@@ -2374,6 +2551,8 @@
     hideSuggestions();
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
+    /* התוצאות מוצגות ברשימה — ולכן יוצאים מתצוגת היומן שמסתירה אותה */
+    leaveJournal();
     renderFilters();
     window.clearTimeout(searchRenderTimer);
     searchRenderTimer = window.setTimeout(function () {
@@ -2425,6 +2604,7 @@
       filters.query = "";
       visibleLimit = PAGE_SIZE;
       flatListPage = 1;
+      leaveJournal();
       renderFilters();
       renderList();
       if (el.searchStatus) el.searchStatus.textContent = "";
@@ -2468,6 +2648,7 @@
       openAreas.add(filters.area);
       ensureAreaLimit(filters.area);
     }
+    leaveJournal();
     renderFilters();
     renderList();
     announce(
@@ -2490,6 +2671,7 @@
     el.streetSort.addEventListener("change", function () {
       streetSortMode = el.streetSort.value;
       flatListPage = 1;
+      leaveJournal();
       renderList();
       announce("הרחובות ממוינים לפי שם: " + el.streetSort.options[el.streetSort.selectedIndex].text + ".");
     });
@@ -2507,6 +2689,7 @@
       visibleLimit = PAGE_SIZE;
       flatListPage = 1;
       syncStatusButtons();
+      leaveJournal();
       renderFilters();
       renderList();
     });
@@ -2596,8 +2779,7 @@
         var rid = rateRow.dataset.id;
         var rating = Number(rate.dataset.rating) || 0;
         if (state.visited[rid]) {
-          state.visited[rid].rating = rating;
-          persist();
+          updateRecord(rid, "rating", rating);
           var stars = rateRow.querySelectorAll('.street__star');
           stars.forEach(function (star) {
             var n = Number(star.dataset.rating) || 0;
@@ -2688,6 +2870,8 @@
     if (!row) return;
 
     var field = action === "date" ? "date" : "note";
+    /* הערך נשמר כאן — טיימר ההקלדה כבר לא צריך לכתוב אותו שוב */
+    if (field === "note") forgetPendingNote(row.dataset.id);
     updateRecord(row.dataset.id, field, input.value);
   });
 
@@ -2749,7 +2933,7 @@
     invalidateStreets();
 
     if (!persist()) {
-      state.custom.pop();
+      state.custom = state.custom.filter(function (street) { return street.id !== id; });
       invalidateStreets();
       announce("ההוספה נשפלה — לא ניתן לשמור");
       return;
@@ -2767,8 +2951,17 @@
   });
 
   if (el.toastUndo) {
-    el.toastUndo.addEventListener("click", undoLastAction);
+    el.toastUndo.addEventListener("click", function () {
+      if (toastAction) {
+        toastAction();
+        return;
+      }
+      flushPendingNotes();
+      undoEntry(toastEntry);
+    });
   }
+  document.addEventListener("focusin", endTyping);
+  document.addEventListener("focusout", endTyping);
   var persistentUndoButton = document.getElementById("undo-persistent");
   if (persistentUndoButton) persistentUndoButton.addEventListener("click", undoLastAction);
   if (el.listClear) {
@@ -3247,6 +3440,13 @@
       : "חזרה לרשימת הרחובות.");
   }
 
+  /** חיפוש וסינון מציגים תוצאות ברשימה — היומן נסגר כדי שיראו אותן */
+  function leaveJournal() {
+    if (!journalActive) return;
+    journalActive = false;
+    syncJournalView();
+  }
+
   function syncJournalView() {
     var toggle = document.getElementById("journal-toggle");
     if (!toggle) {
@@ -3274,15 +3474,17 @@
     if (el.list) el.list.hidden = true;
     renderJournal();
     host = document.getElementById("journal-view");
-    if (host) {
-      var back = document.createElement("button");
-      back.type = "button";
-      back.className = "btn btn--quiet";
-      back.textContent = "חזרה לרחובות";
-      back.addEventListener("click", toggleJournal);
-      host.insertBefore(back, host.firstChild);
-      host.hidden = false;
-    }
+    if (host) host.hidden = false;
+  }
+
+  function addJournalBackButton(host, focus) {
+    var back = document.createElement("button");
+    back.type = "button";
+    back.className = "btn btn--quiet";
+    back.textContent = "חזרה לרחובות";
+    back.addEventListener("click", toggleJournal);
+    host.insertBefore(back, host.firstChild);
+    if (focus) back.focus({ preventScroll: true });
   }
 
   function repeatText(text, count) {
@@ -3324,6 +3526,7 @@
         return;
       }
     }
+    var hadFocus = host.contains(document.activeElement);
 
     var byId = Object.create(null);
     allStreets().forEach(function (street) { byId[street.id] = street; });
@@ -3351,6 +3554,7 @@
       host.innerHTML =
         '<p class="journal__empty">עדיין לא ביקרתם באף רחוב. כשתסמנו ביקור ראשון, ' +
         "הוא יופיע כאן לפי תאריך, עם הדירוג וההערה שתכתבו.</p>";
+      addJournalBackButton(host, hadFocus);
       return;
     }
 
@@ -3391,6 +3595,7 @@
         "</section>"
       );
     }).join("");
+    addJournalBackButton(host, hadFocus);
   }
 
   /* ---------- שלד טעינה (skeleton) ---------- */
@@ -3437,7 +3642,7 @@
   }
 
   
-  /* ---------- לוח היסטוריית ביטול (בטא) ---------- */
+  /* ---------- לוח היסטוריית ביטול ---------- */
 
   var undoHistoryActive = false;
 
@@ -3478,7 +3683,9 @@
       host = document.createElement("div");
       host.id = "undo-history-view";
       host.className = "undo-history";
+      host.setAttribute("role", "region");
       host.setAttribute("aria-label", "היסטוריית פעולות אחרונות");
+      host.addEventListener("click", onUndoHistoryClick);
       if (el.list && el.list.parentNode) {
         el.list.parentNode.insertBefore(host, el.list);
       } else return;
@@ -3487,22 +3694,17 @@
     host.hidden = false;
   }
 
-  function formatUndoEntry(entry, index) {
-    if (!entry) return "";
-    if (entry.batch) {
-      return '<li class="undo-history__entry"><span class="undo-history__index">' + (index + 1) + '.</span> <span class="undo-history__text">' + escapeHtml(entry.name) + "</span></li>";
+  function undoEntryText(entry) {
+    if (entry.batch) return entry.name;
+    if (entry.deleteStreet) return "מחיקה: " + entry.deleteStreet.name;
+    if (entry.edit) {
+      return { note: "עריכת הערה: ", rating: "שינוי דירוג: ", date: "שינוי תאריך: " }[entry.edit.field] + entry.name;
     }
-    if (entry.deleteStreet) {
-      return '<li class="undo-history__entry"><span class="undo-history__index">' + (index + 1) + '.</span> <span class="undo-history__text">מחיקה: ' + escapeHtml(entry.deleteStreet.name) + "</span></li>";
+    if (entry.type === "manual-complete") {
+      return (entry.prev ? "ביטול סיום ידני: " : "סיום ידני: ") + entry.area;
     }
-    if (entry.area && entry.prev !== undefined) {
-      return '<li class="undo-history__entry"><span class="undo-history__index">' + (index + 1) + '.</span> <span class="undo-history__text">סיום ידני: ' + escapeHtml(entry.area) + (entry.prev ? " (יש קודם)" : "") + "</span></li>";
-    }
-    if (entry.id) {
-      var action = entry.prev ? "ביטול ביקור" : "סימון ביקור";
-      return '<li class="undo-history__entry"><span class="undo-history__index">' + (index + 1) + '.</span> <span class="undo-history__text">' + action + ': ' + escapeHtml(entry.name) + (entry.prev ? ' — היה: ' + escapeHtml(entry.prev.date) + (entry.prev.note ? ', ' + escapeHtml(entry.prev.note) : '') : '') + "</span></li>";
-    }
-    return '<li class="undo-history__entry"><span class="undo-history__index">' + (index + 1) + '.</span> <span class="undo-history__text">פעולה לא מזוהה</span></li>';
+    if (!entry.prev) return "סימון ביקור: " + entry.name;
+    return "ביטול ביקור: " + entry.name + " — היה: " + entry.prev.date + (entry.prev.note ? ", " + entry.prev.note : "");
   }
 
   function renderUndoHistory() {
@@ -3512,11 +3714,114 @@
       host.innerHTML = '<p class="undo-history__empty">אין פעולות לביטול.</p>';
       return;
     }
-    var items = [];
-    for (var i = undoStack.length - 1; i >= 0; i -= 1) {
-      items.push(formatUndoEntry(undoStack[i], undoStack.length - 1 - i));
+    host.innerHTML = '<ul class="undo-history__list">' + undoStack.slice().reverse().map(function (entry, index) {
+      var text = escapeHtml(undoEntryText(entry));
+      return (
+        '<li class="undo-history__entry">' +
+          '<span class="undo-history__text">' + (index + 1) + ". " + text + "</span>" +
+          '<button type="button" class="btn btn--quiet btn--small" data-undo-key="' + entry.key + '"' +
+            ' aria-label="בטל את הפעולה: ' + text + '">בטל</button>' +
+        "</li>"
+      );
+    }).join("") + "</ul>";
+  }
+
+  function onUndoHistoryClick(event) {
+    var button = event.target.closest("[data-undo-key]");
+    if (!button) return;
+    var key = Number(button.dataset.undoKey);
+    flushPendingNotes();
+    undoEntry(undoStack.find(function (entry) { return entry.key === key; }));
+    /* הפעולה מעבירה את הפוקוס לשורת הרחוב — מחזירים אותו ללוח, להמשך עבודה ברצף */
+    var next = document.querySelector("#undo-history-view [data-undo-key]") || document.getElementById("undo-history-toggle");
+    if (next) next.focus({ preventScroll: true });
+  }
+
+  /* ---------- רחובות שנמחקו ---------- */
+
+  var deletedViewActive = false;
+
+  function deletedStreets() {
+    return allKnownStreets().filter(function (street) { return isDeleted(street.id); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, "he"); });
+  }
+
+  function restoreDeletedStreet(id) {
+    state.deleted = state.deleted.filter(function (item) { return item !== id; });
+    deletedIds.delete(id);
+    /* הרחוב כבר חזר — אין יותר מחיקה לבטל */
+    undoStack = undoStack.filter(function (entry) { return !(entry.deleteStreet && entry.deleteStreet.id === id); });
+    persist();
+    syncUndoUi();
+    render();
+    emitStreetsChange();
+  }
+
+  function buildDeletedToggle() {
+    var controlsHost = document.querySelector(".list-controls");
+    if (!el.list || !controlsHost || document.getElementById("deleted-toggle")) return;
+    var toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.id = "deleted-toggle";
+    toggle.className = "btn btn--quiet btn--small";
+    toggle.title = "הרחובות שהסרתם מהרשימה, עם אפשרות להחזיר כל אחד";
+    toggle.addEventListener("click", function () {
+      deletedViewActive = !deletedViewActive;
+      syncDeletedView();
+      announce(deletedViewActive ? "מוצגים הרחובות שנמחקו." : "רשימת הרחובות שנמחקו נסגרה.");
+    });
+    controlsHost.appendChild(toggle);
+    syncDeletedView();
+  }
+
+  /** הכפתור מופיע רק כשיש מה להחזיר; הרשימה נבנית רק כשהיא פתוחה */
+  function syncDeletedView() {
+    var toggle = document.getElementById("deleted-toggle");
+    if (!toggle) return;
+    var streets = deletedStreets();
+    if (!streets.length) deletedViewActive = false;
+    toggle.hidden = streets.length === 0;
+    toggle.textContent = "רחובות שנמחקו (" + formatNumber(streets.length) + ")";
+    toggle.setAttribute("aria-pressed", deletedViewActive ? "true" : "false");
+
+    var host = document.getElementById("deleted-view");
+    if (!deletedViewActive) {
+      if (host) { host.hidden = true; host.innerHTML = ""; }
+      return;
     }
-    host.innerHTML = '<ul class="undo-history__list">' + items.join("") + '</ul>';
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "deleted-view";
+      host.className = "undo-history";
+      host.setAttribute("role", "region");
+      host.setAttribute("aria-label", "רחובות שנמחקו");
+      host.addEventListener("click", onDeletedViewClick);
+      el.list.parentNode.insertBefore(host, el.list);
+    }
+    host.innerHTML = '<ul class="undo-history__list">' + streets.map(function (street) {
+      var name = escapeHtml(street.name);
+      return (
+        '<li class="undo-history__entry">' +
+          '<span class="undo-history__text">' + name + " · " + escapeHtml(street.area || "אחר") + "</span>" +
+          '<button type="button" class="btn btn--quiet btn--small" data-restore-street="' + escapeHtml(street.id) + '"' +
+            ' aria-label="החזר לרשימה את ' + name + '">החזר</button>' +
+        "</li>"
+      );
+    }).join("") + "</ul>";
+    host.hidden = false;
+  }
+
+  function onDeletedViewClick(event) {
+    var button = event.target.closest("[data-restore-street]");
+    if (!button) return;
+    var id = button.dataset.restoreStreet;
+    restoreDeletedStreet(id);
+    hideToast();
+    var street = findStreet(id);
+    announce((street ? street.name : "הרחוב") + " חזר לרשימה ולמפה, עם הביקור וההערה אם היו.");
+    var next = document.querySelector("#deleted-view [data-restore-street]");
+    if (next) next.focus({ preventScroll: true });
+    else restoreFocus(id);
   }
 
   /* ---------- אתגר יומי / יעד סטריק (בטא) ---------- */
@@ -3567,6 +3872,10 @@
   el.bannerClose.addEventListener("click", hideBanner);
 
   window.addEventListener("pagehide", flushPendingNotes);
+  /* לשונית אחרת שמרה — מצרפים את השינויים שלה כדי שלא נדרוס אותם */
+  window.addEventListener("storage", function (event) {
+    if (event.key === Store.KEY) syncFromOtherTabs(event);
+  });
   if (el.backToTop) {
     var topFrame = 0;
     function syncBackToTop() {
@@ -3583,6 +3892,8 @@
   }
   document.addEventListener("visibilitychange", function () {
     if (document.visibilityState === "hidden") flushPendingNotes();
+    /* לשונית שהוקפאה ברקע (בעיקר בטלפון) עלולה לפספס את אירוע storage */
+    else syncFromOtherTabs();
   });
 
   // Clear street highlight when clicking anywhere on screen
@@ -3623,6 +3934,7 @@
     buildAchievementsGallery();
     buildJournalToggle();
     buildUndoHistoryToggle();
+    buildDeletedToggle();
     buildDailyGoal();
     renderListSkeleton();
     var bootRenderDone = false;
@@ -3654,7 +3966,8 @@
     );
   } else if (storageStatus === "unavailable") {
     showBanner("אין גישה לאחסון המקומי בדפדפן הזה. הביקורים לא יישמרו בין רענונים.");
-  } else if (storageStatus === "empty" && !Store.save(state)) {
-    showBanner("שמירה נשפלה — ייתכן שהאחסון בדפדפן חסום או מלא. הביקורים לא יישמרו.");
+  } else if (storageStatus === "empty") {
+    if (Store.save(state)) savedRaw = Store.readRaw();
+    else showBanner("שמירה נשפלה — ייתכן שהאחסון בדפדפן חסום או מלא. הביקורים לא יישמרו.");
   }
 })();

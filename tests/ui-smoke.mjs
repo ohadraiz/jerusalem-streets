@@ -154,7 +154,7 @@ async function mapPoint(page, fallbackZooms) {
       const all = streets.flatMap(street => [merc(street.center), ...street.paths.flatMap(line => line.map(merc))]);
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
       for (const [x, y] of all) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-      const scale = Math.min(1048576, Math.max(256, Math.min(rect.width / (Math.max(maxX - minX, 0.0004) * 1.25), rect.height / (Math.max(maxY - minY, 0.0004) * 1.25))) * 1.4 ** fallbackZooms);
+      const scale = Math.min(256 * 2 ** 18, Math.max(256, Math.min(rect.width / (Math.max(maxX - minX, 0.0004) * 1.25), rect.height / (Math.max(maxY - minY, 0.0004) * 1.25))) * 1.4 ** fallbackZooms);
       project = point => { const p = merc(point); return [(p[0] - (minX + maxX) / 2) * scale + rect.width / 2, (p[1] - (minY + maxY) / 2) * scale + rect.height / 2]; };
     }
     const projected = streets.map(street => ({ ...street, lines: street.paths.map(line => line.map(project)), point: project(street.center) }));

@@ -121,7 +121,19 @@
     } catch (error) {
       return { state: emptyState(), status: "unavailable", raw: "" };
     }
+    return parse(raw);
+  }
 
+  /** הטקסט השמור כרגע, בלי לפענח אותו — "" אם אין או שאין גישה */
+  function readRaw() {
+    try {
+      return global.localStorage.getItem(KEY) || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function parse(raw) {
     if (raw === null || raw === "") {
       return { state: emptyState(), status: "empty", raw: "" };
     }
@@ -159,6 +171,84 @@
     } catch (error) {
       return false;
     }
+  }
+
+  /* ---------- מיזוג בין לשוניות ----------
+     שלוש גרסאות: base = מה שהלשונית הזאת קראה או שמרה לאחרונה, mine = המצב שבזיכרון,
+     theirs = מה ששמור עכשיו. רק מה שהשתנה כאן גובר על מה ששמרה לשונית אחרת. */
+
+  function own(map, key) {
+    return Object.prototype.hasOwnProperty.call(map, key) ? map[key] : undefined;
+  }
+
+  function sameRecord(a, b) {
+    if (!a || !b) return !a && !b;
+    var keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(function (key) { return a[key] === b[key]; });
+  }
+
+  function mergeRecord(base, mine, theirs) {
+    if (sameRecord(base, mine)) return theirs;
+    if (sameRecord(base, theirs)) return mine;
+    /* שינוי כאן מול מחיקה שם (או להפך): הרשומה נשארת, כדי שלא תאבד הערה */
+    if (!mine || !theirs) return mine || theirs;
+    var out = {};
+    Object.keys(theirs).forEach(function (field) {
+      /* רשומה חדשה בשתי הלשוניות: מה שכבר נשמר קובע, וכאן רק משלימים שדות ריקים */
+      if (!base) out[field] = theirs[field] || mine[field];
+      else out[field] = base[field] === mine[field] ? theirs[field] : mine[field];
+    });
+    return out;
+  }
+
+  function mergeMap(base, mine, theirs, out) {
+    Object.keys(theirs).concat(Object.keys(mine)).forEach(function (key) {
+      if (own(out, key)) return;
+      var record = mergeRecord(own(base, key), own(mine, key), own(theirs, key));
+      if (record) out[key] = record;
+    });
+    return out;
+  }
+
+  function byId(list) {
+    var map = Object.create(null);
+    list.forEach(function (item) { map[item.id] = item; });
+    return map;
+  }
+
+  function merge(base, mine, theirs) {
+    var out = emptyState();
+    mergeMap(base.visited, mine.visited, theirs.visited, out.visited);
+    mergeMap(base.manualCompletions, mine.manualCompletions, theirs.manualCompletions, out.manualCompletions);
+
+    var custom = mergeMap(byId(base.custom), byId(mine.custom), byId(theirs.custom), Object.create(null));
+    out.custom = Object.keys(custom).map(function (id) { return custom[id]; });
+
+    out.deleted = theirs.deleted
+      .concat(mine.deleted.filter(function (id) { return theirs.deleted.indexOf(id) === -1; }))
+      .filter(function (id) {
+        var here = mine.deleted.indexOf(id) !== -1;
+        var changedHere = here !== (base.deleted.indexOf(id) !== -1);
+        return changedHere ? here : theirs.deleted.indexOf(id) !== -1;
+      });
+
+    ["voice", "sound"].forEach(function (name) {
+      out.settings[name] = mine.settings[name] !== base.settings[name] ? mine.settings[name] : theirs.settings[name];
+    });
+    return out;
+  }
+
+  /**
+   * מצרף למצב שבזיכרון את מה שלשונית אחרת שמרה מאז baseRaw.
+   * newRaw — מה שהיא שמרה, לפי אירוע storage; בלעדיו קוראים את האחסון.
+   * אחסון ריק או פגום אינו "שינוי": הנתונים שבזיכרון נשארים.
+   */
+  function sync(state, baseRaw, newRaw) {
+    var raw = newRaw === undefined ? readRaw() : newRaw;
+    if (!raw || raw === baseRaw) return { state: state, changed: false, raw: baseRaw };
+    var theirs = parse(raw);
+    if (theirs.status !== "ok") return { state: state, changed: false, raw: baseRaw };
+    return { state: merge(parse(baseRaw).state, sanitize(state), theirs.state), changed: true, raw: raw };
   }
 
   function clear() {
@@ -230,6 +320,8 @@
     emptyState: emptyState,
     load: load,
     save: save,
+    readRaw: readRaw,
+    sync: sync,
     clear: clear,
     backup: backup,
     toJSON: toJSON,

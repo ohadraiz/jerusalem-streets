@@ -10,6 +10,9 @@
  *
  * הרצה:  node tools/prepare-publish.js [תיקיית-יעד]
  * דוגמה: node tools/prepare-publish.js C:\Users\me\Desktop\publish
+ *
+ * תיקיית היעד מתרוקנת לפני ההעתקה, ולכן הסקריפט מוכן לרוקן רק תיקייה שהוא עצמו
+ * יצר (יש בה קובץ סימון) או את publish/ שבפרויקט. תיקייה אחרת שיש בה קבצים — נעצר.
  */
 "use strict";
 
@@ -17,10 +20,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const target = path.resolve(process.argv[2] || path.join(ROOT, "publish"));
+const DEFAULT_TARGET = path.join(ROOT, "publish");
+const MARKER = ".jlm-publish";
+const target = path.resolve(process.argv[2] || DEFAULT_TARGET);
 
 /* מה נכנס לפריסה: רק מה שהדפדפן צריך כדי להריץ את האפליקציה */
-const FILES = ["index.html", "app.html", "welcome.html", "manifest.webmanifest", "sw.js"];
+const FILES = ["index.html", "app.html", "welcome.html", "constellation.html", "manifest.webmanifest", "sw.js"];
 const DIRS = ["assets", "data/didyouknow"];
 
 function copyFile(from, to) {
@@ -40,8 +45,31 @@ function copyDir(from, to) {
   }
 }
 
-if (fs.existsSync(target)) fs.rmSync(target, { recursive: true, force: true });
+function contains(parent, child) {
+  const relative = path.relative(parent, child);
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+}
+
+/** סיבה לא לגעת בתיקיית היעד, או "" אם מותר לרוקן אותה */
+function refusal() {
+  if (contains(target, ROOT)) return "היעד הוא תיקיית הפרויקט או תיקייה שמכילה אותה";
+  if (contains(ROOT, target) && target !== DEFAULT_TARGET) return "בתוך הפרויקט מותר רק publish/";
+  if (!fs.existsSync(target)) return "";
+  if (!fs.statSync(target).isDirectory()) return "היעד הוא קובץ ולא תיקייה";
+  if (target === DEFAULT_TARGET || fs.readdirSync(target).length === 0) return "";
+  if (fs.existsSync(path.join(target, MARKER))) return "";
+  return "כבר יש בתיקייה קבצים שהסקריפט לא יצר";
+}
+
+const reason = refusal();
+if (reason) {
+  console.error(`לא נגעתי ב-${target}: ${reason}. בחרו תיקייה חדשה או ריקה.`);
+  process.exit(1);
+}
+
+fs.rmSync(target, { recursive: true, force: true });
 fs.mkdirSync(target, { recursive: true });
+fs.writeFileSync(path.join(target, MARKER), "נוצר על ידי tools/prepare-publish.js — הרצה חוזרת מרוקנת את התיקייה הזאת.\n");
 
 console.log(`מכינים תיקיית פריסה ב: ${target}`);
 for (const file of FILES) {

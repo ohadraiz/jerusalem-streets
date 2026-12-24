@@ -3125,6 +3125,14 @@ body.dyk-modal-open {
 .badge-card__state { font-size: 0.72rem; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .badge-card.is-unlocked .badge-card__state { color: var(--good); font-weight: 700; }
 
+/* היסטוריית ביטול ורחובות שנמחקו — שורה לכל פעולה, עם כפתור */
+.undo-history { margin-block: 0.4rem 0.8rem; }
+.undo-history__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.undo-history__entry { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.35rem 0.75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--stone-50); }
+.undo-history__text { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.88rem; color: var(--ink); }
+.undo-history__entry .btn { flex: none; }
+.undo-history__empty { margin: 0; padding: 0.85rem 1rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-soft); }
+
 /* יומן ביקורים — תצוגת קריאה בבטא */
 .journal { margin-block-start: 0.4rem; display: grid; gap: 1rem; }
 .journal__empty { padding: 0.85rem 1rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-soft); background: var(--stone-100); margin: 0; }

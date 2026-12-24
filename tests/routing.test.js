@@ -75,8 +75,8 @@ async function main() {
       ["https://test/jerusalem-streets/app.html", "JOURNAL"]
     ]);
     vm.runInNewContext(read("sw.js"), {
-      self: { location: { origin: "https://test" }, addEventListener: (name, fn) => { listeners[name] = fn; } },
-      URL, Response,
+      self: { location: new URL("https://test/jerusalem-streets/sw.js"), addEventListener: (name, fn) => { listeners[name] = fn; } },
+      URL, Response, setTimeout, clearTimeout,
       fetch: async () => { if (serverError) return { status: 503 }; throw new Error("offline"); },
       caches: { match: async (request, options = {}) => {
         const url = new URL(typeof request === "string" ? request : request.url, "https://test/jerusalem-streets/");
@@ -86,11 +86,67 @@ async function main() {
     });
     for (const [route, expected] of [["", "ROOT"], ["index.html", "ROOT"], ["welcome.html", "LANDING"], ["app.html", "JOURNAL"], ["unknown", "JOURNAL"]]) {
       let response;
-      listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://test/jerusalem-streets/" + route + "?pwa=1" }, respondWith: (value) => { response = value; } });
+      listeners.fetch({ request: { method: "GET", mode: "navigate", url: "https://test/jerusalem-streets/" + route + "?pwa=1" }, respondWith: (value) => { response = value; }, waitUntil() {} });
       assert.strictEqual(await response, expected, route);
     }
   }
-  console.log("PASS routing: redirects, PWA identity, existing visits, beta isolation, offline/503 routes");
+
+  // A network that accepts the request but never answers must not leave a blank screen.
+  {
+    const listeners = {};
+    const waits = [];
+    vm.runInNewContext(read("sw.js"), {
+      self: { location: new URL("https://test/jerusalem-streets/sw.js"), addEventListener: (name, fn) => { listeners[name] = fn; } },
+      URL, Response, clearTimeout,
+      setTimeout: (fn, ms) => { waits.push(ms); return setTimeout(fn, 0); },
+      fetch: () => new Promise(() => {}),
+      caches: { match: async (request) => (request.url.includes("app.html") ? "JOURNAL" : request.url.includes("versions.html") ? "HISTORY" : undefined) }
+    });
+    const visit = (url) => {
+      let response;
+      listeners.fetch({ request: { method: "GET", mode: "navigate", url }, respondWith: (value) => { response = value; }, waitUntil() {} });
+      return response;
+    };
+    assert.strictEqual(await visit("https://test/jerusalem-streets/app.html"), "JOURNAL");
+    assert.strictEqual(waits.length, 0, "the installed app does not wait for the network");
+    assert.strictEqual(await visit("https://test/jerusalem-streets/versions.html"), "HISTORY");
+    assert.strictEqual(await visit("https://test/jerusalem-streets/versions.html"), "HISTORY");
+    assert.ok(waits[0] >= 1000 && waits[0] <= 5000, "first request gives the network a few seconds");
+    assert.strictEqual(waits[1], 0, "later requests do not wait again");
+    const uncached = await Promise.race([visit("https://test/jerusalem-streets/new.html"), new Promise((done) => setTimeout(() => done("WAITING"), 30))]);
+    assert.strictEqual(uncached, "WAITING", "an uncached page keeps waiting for the network");
+  }
+  // After a release the server already has new files. A visitor must get all files from the
+  // installed version, while beta and localhost must see the server's files.
+  for (const [origin, page, expected] of [
+    ["https://test", "app.html", "installed"],
+    ["https://test", "constellation.html", "installed"],
+    ["https://test", "beta.html", "server"],
+    ["https://test", "constellation.html?beta=1", "server"],
+    ["http://localhost:8787", "app.html", "server"]
+  ]) {
+    const listeners = {};
+    const stored = [];
+    const base = origin + "/jerusalem-streets/";
+    vm.runInNewContext(read("sw.js"), {
+      self: { location: new URL(base + "sw.js"), addEventListener: (name, fn) => { listeners[name] = fn; } },
+      URL, Response, setTimeout, clearTimeout,
+      fetch: async () => ({ ok: true, status: 200, type: "basic", from: "server", clone() { return this; } }),
+      caches: { match: async () => ({ from: "installed" }), open: async () => ({ put: async (request) => stored.push(request.url) }) }
+    });
+    const load = async (file, mode) => {
+      let response;
+      listeners.fetch({ request: { method: "GET", mode, url: base + file, referrer: mode === "navigate" ? base + "beta.html" : base + page }, respondWith: (value) => { response = value; }, waitUntil() {} });
+      return (await response).from;
+    };
+    assert.strictEqual(await load(page, "navigate"), expected, origin + " " + page);
+    for (const file of ["assets/js/store.js", "assets/js/app.js", "assets/data.js"]) {
+      assert.strictEqual(await load(file, "no-cors"), expected, page + " " + file);
+    }
+    await new Promise((done) => setTimeout(done, 0));
+    assert.deepStrictEqual(stored.filter((url) => !url.endsWith("beta.html")), [], "single files never replace part of the installed version");
+  }
+  console.log("PASS routing: redirects, PWA identity, existing visits, beta isolation, offline/503/hanging routes, one version per visit");
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; });
