@@ -205,6 +205,18 @@ if (data && geo) {
   check("גרסת המטמון ב-sw.js מתאימה לקבצים", name.endsWith("-" + expected), "הסיומת של CACHE_NAME צריכה להיות " + expected);
 }
 
+// The worker saves the facts in the background; changed facts need a new edition to be saved again.
+{
+  const folder = path.join(root, "data", "didyouknow");
+  const hash = createHash("sha256");
+  for (const id of JSON.parse(fs.readFileSync(path.join(folder, "index.json"), "utf8")).ids) {
+    hash.update(id + "\0").update(fs.readFileSync(path.join(folder, id + ".txt"), "utf8").replace(/\r\n/g, "\n"));
+  }
+  const expected = hash.digest("hex").slice(0, 8);
+  const edition = fs.readFileSync(path.join(root, "sw.js"), "utf8").match(/const FACTS_EDITION = "([^"]*)"/)[1];
+  check("מהדורת העובדות ב-sw.js מתאימה לקבצים", edition === expected, "FACTS_EDITION צריך להיות " + expected);
+}
+
 /* ---------- סיכום ---------- */
 
 for (const [name, file] of [

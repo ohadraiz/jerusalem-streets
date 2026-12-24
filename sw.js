@@ -8,6 +8,8 @@
  * - קבצי האפליקציה (PRECACHE): תמיד מהמטמון של הגרסה המותקנת, וכולם מאותה גרסה.
  *   גרסה חדשה יורדת ברקע ומחליפה את הקודמת רק אחרי שכל קבציה הגיעו, ולכן עדכון נראה
  *   בכניסה הבאה. בלי זה, ברשת איטית קוד חדש רץ עם קובץ ישן והשמירה נשברה.
+ * - עובדות "הידעת?": כ-1,500 קבצים קטנים שיורדים ברקע אחרי ההתקנה, במנות קצרות שהדף
+ *   מבקש (sw-register.js). ההתקנה לא מחכה להן: הדפדפן מבטל התקנה שנמשכת יותר מ-5 דקות.
  * - שאר הקבצים של האתר ועובדות הרחוב: קודם מהשרת, ומהמטמון אם אין רשת או שהיא איטית.
  * - בטא ו-localhost: תמיד קודם מהשרת, כדי לראות כל שינוי מיד.
  * - מגני אריחים (tile.openstreetmap.org וכו'): לא נגעים בהם בכלל — דפדפן מטמן לפי
@@ -17,7 +19,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-dad78c64";
+const CACHE_NAME = "jlm-shell-v9-fa08fc44";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -56,16 +58,23 @@ const PRECACHE = [
   "./assets/vendor/leaflet/leaflet.css",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
-  /* מאגר "הידעת?" — אינדקס + קבצי העובדות, כדי שהתגליות יעבדו גם במצב לא מקוון */
+  /* מאגר "הידעת?" — האינדקס בלבד; קובצי העובדות יורדים ברקע (saveFacts) */
   "./data/didyouknow/index.json"
 ];
 
-/* קבצי העובדות עצמם (data/didyouknow/<id>.txt) — נטענים לפי ביקוש ונשמרים במטמון */
+/* קבצי העובדות עצמם (data/didyouknow/<id>.txt) — נשמרים ברקע, וגם כשפותחים אותם */
 const FACT_CACHE = "jlm-facts-v1";
+/* טביעת אצבע של כל קובצי העובדות: שינוי בהם מוריד אותם מחדש. tools/verify.js בודק וכותב את הערך הנכון. */
+const FACTS_EDITION = "7b1bce63";
+const FACT_INDEX = "./data/didyouknow/index.json";
+/* מה עוד לא ירד במהדורה הזאת, כדי שביקור הבא ימשיך מאותו מקום */
+const FACT_PROGRESS = "./data/didyouknow/progress.json";
 /* מבנים בתלת־ממד: כל אזור שנצפה נשמר, ולכן הוא מוצג אחר כך גם בלי רשת */
 const BUILDING_CACHE = "jlm-buildings-v1";
 const FACT_BATCH = 20;
 const FACT_RETRY_MS = [1000, 3000];
+const FACT_RUN_MS = 45000;
+const FACT_TIMEOUT_MS = 20000;
 
 /* כמה מחכים לרשת לפני שמגישים מהמטמון. אחרי בקשה אחת שנתקעה, הבקשות הבאות
    עוברות מיד למטמון לזמן קצר — אחרת כל קובץ בדף היה מחכה מחדש. */
@@ -84,53 +93,59 @@ self.addEventListener("install", (event) => {
       // and its offline cache remain active until a complete update is ready.
       // "reload" skips the browser's HTTP cache, which may still hold the previous release.
       .then((cache) => cache.addAll(PRECACHE.map((file) => new Request(file, { cache: "reload" }))))
-      .then(() => precacheFacts())
       .then(() => self.skipWaiting())
   );
 });
 
-/**
- * מטמון קובצי העובדות של "הידעת?" בעת ההתקנה, לפי אינדקס.
- * נקרא באופן דינמי כדי שהרשימה תישאר מעודכנת גם כשמוסיפים רחובות חדשים
- * למאגר — בלי לערוך ידנית את sw.js.
- */
-function precacheFacts() {
-  return fetch("./data/didyouknow/index.json")
-    .then((response) => (response && response.ok ? response.json() : null))
-    .then((index) => {
-      if (!index || !Array.isArray(index.ids) || !index.ids.length) return null;
-      const files = index.ids.map((id) => "./data/didyouknow/" + id + ".txt");
-      return caches.open(FACT_CACHE)
-        .then((cache) => cacheFacts(cache, files).then((failed) => cacheFacts(cache, failed)));
-    })
-    .catch(() => null);
-}
+/* הדף מבקש מנה, ומבקש שוב כל עוד נשאר מה להוריד. שתי לשוניות מקבלות את אותה מנה. */
+let factRun = null;
+self.addEventListener("message", (event) => {
+  if (!event.data || event.data.type !== "save-facts") return;
+  const reply = event.ports && event.ports[0];
+  factRun = factRun || saveFacts().catch(() => null).then((left) => { factRun = null; return left; });
+  event.waitUntil(factRun.then((left) => { if (reply) reply.postMessage({ left }); }));
+});
 
 /**
- * שומר כל קובץ בנפרד, בקבוצות קטנות: כשל באחד לא מבטל את האחרים.
- * מחזיר את הקבצים שנכשלו. קבוצה שלמה שנכשלה היא כנראה ניתוק: מחכים ומנסים אותה שוב,
- * ורק אם הרשת לא חזרה עוצרים, כדי לא לעכב את ההתקנה.
+ * שומר מנה של קובצי "הידעת?" ומחזיר כמה עוד נשארו.
+ * כשל בקובץ אחד לא מבטל את האחרים: הוא חוזר לסוף התור. קבוצה שלמה שנכשלה היא כנראה
+ * ניתוק: מחכים ומנסים שוב, ואם הרשת לא חזרה ממשיכים בביקור הבא.
  */
-async function cacheFacts(cache, files) {
-  const failed = [];
-  for (let start = 0; start < files.length; start += FACT_BATCH) {
-    const batch = files.slice(start, start + FACT_BATCH);
+async function saveFacts() {
+  const listed = await caches.match(FACT_INDEX, { cacheName: CACHE_NAME });
+  const index = listed ? await listed.json() : null;
+  if (!index || !Array.isArray(index.ids)) return 0;
+
+  const cache = await caches.open(FACT_CACHE);
+  const noted = await cache.match(FACT_PROGRESS);
+  const progress = noted ? await noted.json() : {};
+  let left = progress.edition === FACTS_EDITION ? progress.left : index.ids;
+
+  const until = Date.now() + FACT_RUN_MS;
+  // גרסה חדשה שמחכה להתחיל קודמת לעובדות: היא תמשיך את ההורדה בעצמה
+  while (left.length && Date.now() < until && !(self.registration && self.registration.waiting)) {
+    const batch = left.slice(0, FACT_BATCH);
     let missed = await addEach(cache, batch);
     for (const delay of FACT_RETRY_MS) {
       if (missed.length < batch.length) break;
       await new Promise((resolve) => setTimeout(resolve, delay));
       missed = await addEach(cache, batch);
     }
-    failed.push(...missed);
-    if (missed.length === batch.length && batch.length === FACT_BATCH) break;
+    if (missed.length === batch.length) break;
+    left = left.slice(batch.length).concat(missed);
+    await cache.put(FACT_PROGRESS, new Response(JSON.stringify({ edition: FACTS_EDITION, left })));
   }
-  return failed;
+  return left.length;
 }
 
-/** מוסיף כל קובץ בנפרד ומחזיר את אלה שנכשלו */
-async function addEach(cache, files) {
+/** מוריד כל עובדה בנפרד ומחזיר את המזהים שנכשלו. קובץ שנתקע נחשב לכשל. */
+async function addEach(cache, ids) {
   const missed = [];
-  await Promise.all(files.map((file) => cache.add(file).catch(() => missed.push(file))));
+  await Promise.all(ids.map((id) => {
+    const options = { cache: "no-cache" };
+    if (typeof AbortSignal !== "undefined" && AbortSignal.timeout) options.signal = AbortSignal.timeout(FACT_TIMEOUT_MS);
+    return cache.add(new Request("./data/didyouknow/" + id + ".txt", options)).catch(() => missed.push(id));
+  }));
   return missed;
 }
 

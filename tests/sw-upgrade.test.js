@@ -10,7 +10,7 @@ const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 const shell = worker.match(/const CACHE_NAME = "(jlm-shell-v9-[^"]+)"/)[1];
 class Request { constructor(url, options) { this.url = url; this.cache = options.cache; } }
 
-async function runScenario(failShell, failFacts) {
+async function runScenario(failShell) {
   const listeners = {};
   const stored = new Map([
     ["jlm-shell-v7", new Map([["./app.html", "old offline app"]])],
@@ -30,10 +30,8 @@ async function runScenario(failShell, failFacts) {
             stored.get(name).set(request.url, "cached");
           }
         },
-        async add(url) {
-          if (failFacts && url.includes("broken")) throw new Error("fact request failed");
-          stored.get(name).set(url, "cached");
-        }
+        // The browser cancels an installation that takes over 5 minutes, so it must not wait for the facts.
+        async add() { throw new Error("the installation must not download facts"); }
       };
     },
     async keys() { return [...stored.keys()]; },
@@ -47,7 +45,7 @@ async function runScenario(failShell, failFacts) {
   };
   vm.runInNewContext(worker, {
     self, caches, URL, Response, Request,
-    fetch: async () => ({ ok: true, async json() { return { ids: ["example", "broken", "another"] }; } })
+    fetch: () => { throw new Error("the installation needs only the shell files"); }
   });
   let install;
   listeners.install({ waitUntil(promise) { install = promise; } });
@@ -63,11 +61,6 @@ async function runScenario(failShell, failFacts) {
   for (const resource of ["./app.html", "./assets/css/styles.css", "./assets/js/app.js", "./assets/js/street-search.js", "./assets/js/journal-progress.js", "./assets/data.js", "./constellation.html", "./assets/js/constellation.js", "./assets/css/constellation.css"]) {
     assert(stored.get(shell).has(resource), `missing ${resource}`);
   }
-  // One failed fact must not discard the others.
-  const facts = stored.get("jlm-facts-v1");
-  assert.equal(facts.has("./data/didyouknow/example.txt"), true);
-  assert.equal(facts.has("./data/didyouknow/another.txt"), true);
-  assert.equal(facts.has("./data/didyouknow/broken.txt"), !failFacts);
   let activation;
   listeners.activate({ waitUntil(promise) { activation = promise; } });
   await activation;
@@ -78,42 +71,88 @@ async function runScenario(failShell, failFacts) {
   assert.equal(stored.has("unrelated-cache"), true);
 }
 
-// A short outage drops a whole batch: wait, retry, and still save every fact.
-// A lasting outage must end the installation instead of trying all the files.
-async function runOutage(failures) {
-  let install;
-  let attempts = 0;
-  const saved = new Set();
-  const waits = [];
-  const ids = Array.from({ length: 60 }, (_, i) => "f" + i);
-  vm.runInNewContext(worker, {
-    self: { location: new URL("https://test/sw.js"), addEventListener(name, handler) { if (name === "install") handler({ waitUntil(promise) { install = promise; } }); }, async skipWaiting() {} },
+// The facts are saved in the background, one run per message from the page.
+function factWorker(source, ids, facts = new Map()) {
+  const listeners = {};
+  const state = { facts, attempts: 0, waits: [], fails: () => false, clock: 0, step: 0, waiting: null };
+  const key = (request) => request.url || request;
+  vm.runInNewContext(source, {
+    self: { location: new URL("https://test/sw.js"), addEventListener(name, handler) { listeners[name] = handler; }, registration: { get waiting() { return state.waiting; } } },
     URL, Response, Request,
-    setTimeout: (fn, ms) => { waits.push(ms); setImmediate(fn); },
-    fetch: async () => ({ ok: true, async json() { return { ids }; } }),
-    caches: { async open() { return {
-      async addAll() {},
-      async add(url) {
-        attempts += 1;
-        if (attempts > 20 && attempts <= 20 + failures) throw new Error("offline");
-        saved.add(url);
+    Date: { now: () => state.clock },
+    setTimeout: (fn, ms) => { state.waits.push(ms); setImmediate(fn); },
+    caches: {
+      async match(url, options) {
+        assert.equal(options.cacheName, shell, "the list comes from the installed release");
+        return new Response(JSON.stringify({ ids }));
+      },
+      async open(name) {
+        assert.equal(name, "jlm-facts-v1");
+        return {
+          async match(request) { return facts.get(key(request))?.clone(); },
+          async put(request, response) { facts.set(key(request), response); },
+          async add(request) {
+            state.attempts += 1;
+            state.clock += state.step;
+            if (state.fails(request.url, state.attempts)) throw new Error("fact request failed");
+            facts.set(request.url, new Response("fact"));
+          }
+        };
       }
-    }; } }
+    }
   });
-  await install;
-  return { saved: saved.size, attempts, waits };
+  state.ask = () => new Promise((resolve, reject) => {
+    listeners.message({ data: { type: "save-facts" }, ports: [{ postMessage: (data) => resolve(data.left) }], waitUntil: (promise) => promise.catch(reject) });
+  });
+  state.saved = () => [...facts.keys()].filter((name) => name.endsWith(".txt")).length;
+  return state;
+}
+
+async function runFacts() {
+  const ids = Array.from({ length: 60 }, (_, i) => "f" + i);
+
+  const good = factWorker(worker, ids);
+  assert.deepEqual(await Promise.all([good.ask(), good.ask()]), [0, 0]);
+  assert.equal(good.attempts, 60, "two tabs share one run");
+  assert.equal(good.saved(), 60);
+  assert.equal(await good.ask(), 0);
+  assert.equal(good.attempts, 60, "saved facts are not downloaded again");
+
+  const changed = factWorker(worker.replace(/(const FACTS_EDITION = ")[^"]*/, "$1next"), ids, good.facts);
+  assert.equal(await changed.ask(), 0);
+  assert.equal(changed.attempts, 60, "changed facts are downloaded again");
+
+  const broken = factWorker(worker, ids);
+  broken.fails = (url) => url.endsWith("/f5.txt");
+  assert.equal(await broken.ask(), 1);
+  assert.equal(broken.saved(), 59, "one failed fact must not discard the others");
+
+  const brief = factWorker(worker, ids);
+  brief.fails = (url, attempt) => attempt > 20 && attempt <= 40;
+  assert.equal(await brief.ask(), 0, "a short outage must not lose the remaining facts");
+  assert.equal(brief.waits.length, 1);
+
+  const lasting = factWorker(worker, ids);
+  lasting.fails = (url, attempt) => attempt > 20;
+  assert.equal(await lasting.ask(), 40);
+  assert.equal(lasting.attempts, 20 + 3 * 20, "a lasting outage stops early");
+  const later = factWorker(worker, ids, lasting.facts);
+  assert.equal(await later.ask(), 0);
+  assert.equal(later.attempts, 40, "the next visit continues where the last one stopped");
+
+  const slow = factWorker(worker, ids);
+  slow.step = 3000;
+  assert.equal(await slow.ask(), 40, "a slow run ends in time and leaves the rest to the next one");
+  assert.equal(await slow.ask(), 20);
+
+  const replaced = factWorker(worker, ids);
+  replaced.waiting = {};
+  assert.equal(await replaced.ask(), 60, "a waiting release goes first");
 }
 
 (async () => {
-  const brief = await runOutage(20);
-  assert.equal(brief.saved, 60, "a short outage must not lose the remaining facts");
-  assert.equal(brief.waits.length, 1);
-  const lasting = await runOutage(Infinity);
-  assert.equal(lasting.saved, 20);
-  assert.ok(lasting.attempts <= 20 + 6 * 20, "a lasting outage stops early");
-  assert.ok(lasting.waits.reduce((a, b) => a + b, 0) <= 10000, "installation is not delayed for long");
-  await runScenario(true, false);
-  await runScenario(false, false);
-  await runScenario(false, true);
-  console.log("PASS service worker upgrade: failed shell, successful update, optional facts failure");
+  await runScenario(true);
+  await runScenario(false);
+  await runFacts();
+  console.log("PASS service worker upgrade: failed shell, successful update, facts saved in the background");
 })().catch((error) => { console.error(error); process.exitCode = 1; });

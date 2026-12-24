@@ -21,6 +21,30 @@
     navigator.serviceWorker.register("sw.js").catch(function () {
       /* שקט: אין SW = אין עבודה במצב לא מקוון, והכול עובד */
     });
+    saveFacts();
+    /* גרסה חדשה נכנסה לפעולה: מעכשיו מבקשים ממנה */
+    navigator.serviceWorker.addEventListener("controllerchange", saveFacts);
+  }
+
+  /* קובצי "הידעת?" יורדים ברקע אחרי שהאתר מותקן, מנה אחר מנה, כל עוד יש התקדמות.
+     מה שלא הספיק לרדת ימשיך בביקור הבא. */
+  var latest = 0;
+  function saveFacts() {
+    var turn = latest += 1;
+    var before = Infinity;
+    function ask() {
+      navigator.serviceWorker.ready.then(function (registration) {
+        var channel = new MessageChannel();
+        channel.port1.onmessage = function (event) {
+          var left = event.data.left;
+          if (turn !== latest || !left || left >= before) return;
+          before = left;
+          ask();
+        };
+        registration.active.postMessage({ type: "save-facts" }, [channel.port2]);
+      }).catch(function () { /* העובדות עדיין נפתחות מהרשת */ });
+    }
+    ask();
   }
 
   if (document.readyState === "complete") {
