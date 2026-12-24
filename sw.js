@@ -17,7 +17,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-40fa708d";
+const CACHE_NAME = "jlm-shell-v9-2921001c";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -32,6 +32,7 @@ const PRECACHE = [
   "./assets/css/styles.css",
   "./assets/css/landing.css",
   "./assets/css/pwa.css",
+  "./assets/css/extras.css",
   "./assets/css/constellation.css",
   "./assets/js/pwa.js",
   "./assets/data.js",
@@ -41,7 +42,12 @@ const PRECACHE = [
   "./assets/js/street-search.js",
   "./assets/js/journal-progress.js",
   "./assets/js/store.js",
+  "./assets/js/street-geo.js",
+  "./assets/js/prefs.js",
+  "./assets/js/buildings.js",
   "./assets/js/map.js",
+  "./assets/js/map-tools.js",
+  "./assets/js/journal-extras.js",
   "./assets/js/ui.js",
   "./assets/js/dyk-facts.js",
   "./assets/js/constellation.js",
@@ -56,6 +62,8 @@ const PRECACHE = [
 
 /* קבצי העובדות עצמם (data/didyouknow/<id>.txt) — נטענים לפי ביקוש ונשמרים במטמון */
 const FACT_CACHE = "jlm-facts-v1";
+/* מבנים בתלת־ממד: כל אזור שנצפה נשמר, ולכן הוא מוצג אחר כך גם בלי רשת */
+const BUILDING_CACHE = "jlm-buildings-v1";
 const FACT_BATCH = 20;
 const FACT_RETRY_MS = [1000, 3000];
 
@@ -167,7 +175,7 @@ self.addEventListener("fetch", (event) => {
           // קובצי הגרסה נשמרים רק בהתקנה, כולם יחד — קובץ בודד מהשרת היה מערבב גרסאות
           if (isShell) return response;
           const copy = response.clone();
-          const target = isFactRequest(url) ? FACT_CACHE : CACHE_NAME;
+          const target = isFactRequest(url) ? FACT_CACHE : isBuildingRequest(url) ? BUILDING_CACHE : CACHE_NAME;
           caches.open(target).then((cache) => cache.put(request, copy)).catch(() => {});
           return response;
         }
@@ -218,6 +226,10 @@ function isBeta(request) {
 /** קובצי העובדות של "הידעת?" — נשמרים במטמון נפרד מהמעטפת */
 function isFactRequest(url) {
   return url.pathname.indexOf("/data/didyouknow/") !== -1;
+}
+
+function isBuildingRequest(url) {
+  return url.pathname.indexOf("/data/buildings/") !== -1;
 }
 
 /** מהמטמון — לניווט מחזירים את דף האפליקציה השמור */

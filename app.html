@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="assets/css/styles.css" />
     <link rel="stylesheet" href="assets/css/pwa.css" />
+    <link rel="stylesheet" href="assets/css/extras.css" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
@@ -183,9 +184,10 @@
         </div>
 
         <ul class="map-legend">
-          <li><span class="map-legend__swatch map-legend__swatch--visited" aria-hidden="true"></span> ביקרתם</li>
-          <li><span class="map-legend__swatch map-legend__swatch--pending" aria-hidden="true"></span> עוד לא</li>
+          <li><button type="button" class="map-legend__toggle" data-legend="visited" aria-pressed="true" title="הצגה או הסתרה של רחובות שביקרתם בהם"><span class="map-legend__swatch map-legend__swatch--visited" aria-hidden="true"></span> ביקרתם</button></li>
+          <li><button type="button" class="map-legend__toggle" data-legend="pending" aria-pressed="true" title="הצגה או הסתרה של רחובות שעוד לא ביקרתם בהם"><span class="map-legend__swatch map-legend__swatch--pending" aria-hidden="true"></span> עוד לא</button></li>
         </ul>
+        <p class="map-heights-note" id="map-heights-note" hidden>הגובה של רוב המבנים משוער</p>
 
         <p class="map-banner" id="map-banner" role="status" hidden></p>
 
@@ -228,6 +230,8 @@
               <button type="button" class="segmented__btn" data-status="pending" aria-pressed="false">טרם ביקרתי</button>
             </div>
 
+            <button type="button" class="btn facts-filter" id="facts-filter" aria-pressed="false">רק עם הידעת?</button>
+
             <button type="button" class="btn btn--quiet" id="clear-filters" aria-keyshortcuts="n" hidden>ניקוי סינון</button>
           </div>
           <button type="button" class="phone-filter-results" aria-controls="panel-streets">הצגת הרחובות</button>
@@ -261,10 +265,13 @@
             </div>
 
             <div class="field field--street-sort" hidden>
-              <label class="field__label" for="street-sort">מיון לפי אותיות</label>
+              <label class="field__label" for="street-sort">מיון רחובות</label>
               <select id="street-sort" class="field__input">
                 <option value="asc">א – ת</option>
                 <option value="desc">ת – א</option>
+                <option value="recent">ביקור אחרון</option>
+                <option value="rating">דירוג</option>
+                <option value="length">מהארוך לקצר</option>
               </select>
             </div>
             <p class="list-hint" id="list-hint">סימון ביקור או מחיקה — ישירות בכל שורה. מחיקה מסירה את הרחוב גם מהמפה, ואפשר לבטל מיד.</p>
@@ -364,6 +371,7 @@
             <button type="button" class="btn btn--quiet" id="theme-toggle" aria-pressed="false" title="מעבר בין מצב בהיר למצב כהה" aria-keyshortcuts="t">🌗 מצב כהה</button>
             <button type="button" class="btn btn--quiet" id="map-network-toggle" aria-pressed="false">מצב ללא רשת</button>
             <button type="button" class="btn" id="export-btn">ייצוא</button>
+            <button type="button" class="btn" id="export-csv-btn" title="טבלת הביקורים לקריאה ב-Excel. לגיבוי משתמשים בייצוא הרגיל">טבלה ל-Excel</button>
             <button type="button" class="btn" id="import-btn">ייבוא</button>
             <input type="file" id="import-input" accept="application/json,.json" aria-label="קובץ גיבוי לייבוא" hidden />
           </div>
@@ -403,6 +411,18 @@
             </div>
           </details>
           <details class="faq__item">
+            <summary class="faq__question"><h3 class="faq__q">מאיפה מגיעים המבנים בתלת־ממד, והאם הגובה מדויק?</h3></summary>
+            <div class="faq__answer">
+              <p>צורות המבנים לקוחות מ־<strong>OpenStreetMap</strong>. רק לכ־2% מהם רשום שם גובה או מספר קומות, ולכן <strong>הגובה של רוב המבנים משוער</strong> לפי סוג המבנה ושטחו. השכבה מיועדת להתמצאות ולא למדידה. מבנה כחול נמצא ליד רחוב שביקרתם בו.</p>
+            </div>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__question"><h3 class="faq__q">האם המיקום שלי נשמר?</h3></summary>
+            <div class="faq__answer">
+              <p>לא. המיקום מוצג רק אחרי לחיצה על כפתור המיקום ואישור בדפדפן, נשאר בזיכרון הדף בלבד, ונעלם כשסוגרים אותו. גם מבט במפה שמרכזו קרוב אליכם לא נשמר כמקום האחרון שלכם במפה.</p>
+            </div>
+          </details>
+          <details class="faq__item">
             <summary class="faq__question"><h3 class="faq__q">האם אפשר להשתמש באפליקציה בלי אינטרנט?</h3></summary>
             <div class="faq__answer">
               <p>כן, לאחר שקובצי האפליקציה והנתונים נשמרו בהצלחה במטמון הדפדפן. הרשימה, החיפוש, הסימון והסטטיסטיקות עובדים אופליין; התקנה למסך הבית היא אפשרות נפרדת ואינה מתבצעת אוטומטית. רקע המפה דורש חיבור להורדת אריחים. עובדות רחוב זמינות ללא רשת רק אם קובציהן נשמרו במטמון. כדאי לבדוק פתיחה ללא רשת לפני היציאה.</p>
@@ -434,7 +454,11 @@
               <li><kbd>Home</kbd> <kbd>End</kbd> — קפיצה לרשומה הראשונה / האחרונה ברשימה</li>
               <li><kbd>←</kbd> <kbd>→</kbd> — תנועה בין כפתורי הסינון</li>
               <li><kbd>v</kbd> — סימון או ביטול ביקור ברחוב שבמיקוד</li>
-              <li><kbd>r</kbd> — רחוב אקראי</li>
+              <li><kbd>r</kbd> — רחוב אקראי (מתוך השכונה שנבחרה בסינון)</li>
+              <li><kbd>b</kbd> — מבנים בתלת־ממד</li>
+              <li><kbd>g</kbd> — המיקום שלי</li>
+              <li><kbd>w</kbd> — הצעה לסיבוב הליכה</li>
+              <li><kbd>c</kbd> — הצגת כל העיר</li>
               <li><kbd>n</kbd> — ניקוי הסינון</li>
               <li><kbd>m</kbd> / <kbd>s</kbd> — חיווי קולי / צלילים</li>
               <li><kbd>t</kbd> — מעבר בין מצב בהיר למצב כהה</li>
@@ -462,11 +486,16 @@
     <script src="assets/main-streets.js" defer></script>
     <script src="assets/js/street-search.js" defer></script>
     <script src="assets/js/journal-progress.js" defer></script>
+    <script src="assets/js/street-geo.js" defer></script>
+    <script src="assets/js/prefs.js" defer></script>
     <script src="assets/js/app.js" defer></script>
     <script src="assets/vendor/leaflet/leaflet.js" defer></script>
+    <script src="assets/js/buildings.js" defer></script>
     <script src="assets/js/map.js" defer></script>
+    <script src="assets/js/map-tools.js" defer></script>
     <script src="assets/js/ui.js" defer></script>
     <script src="assets/js/dyk-facts.js" defer></script>
+    <script src="assets/js/journal-extras.js" defer></script>
     <script src="assets/js/sw-register.js" defer></script>
     <script src="assets/js/pwa.js" defer></script>
   </body>

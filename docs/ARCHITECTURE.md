@@ -11,6 +11,7 @@ assets/js/               Application JavaScript and beta helper
 assets/                  Generated data and the icons, screenshots, and vendor folders
 assets/beta/             Generated isolated beta copies; do not edit by hand
 data/didyouknow/         Runtime fact index and per-street fact/citation files
+data/buildings/          Generated 3D building tiles (tools/build-buildings.js)
 data/research/           Fact research inputs, candidates, reviews, and progress
 tools/                   Validation, data/fact builders, beta and dashboard tools
 tests/                   Read-only automated tests
@@ -30,6 +31,9 @@ The application is deliberately static and dependency-light. `package.json` has 
 - The service worker rejects an update if the application shell cannot be cached completely. The previous worker and shell remain available; fact-content caching is optional. Activation removes only old `jlm-shell-*` caches.
 - On the public site, every file listed in `PRECACHE` is served from the installed version, never one by one from the server, so a visit cannot mix two releases. A new release downloads in the background and appears on the next visit. `beta.html`, `constellation.html?beta=1`, and localhost always ask the server first.
 - `CACHE_NAME` in `sw.js` ends with a fingerprint of the `PRECACHE` files. After changing any of them, run `node tools/verify.js` and copy the suffix it prints; without a new name, returning visitors stay on the old version.
+- `assets/js/buildings.js` draws the 3D building layer on its own canvas between the map tiles and the street lines, from zoom 16. It reads `data/buildings/<x>_<y>.json` (zoom-15 tiles built from OpenStreetMap by `tools/build-buildings.js`). Only about 2% of the buildings have a height in OpenStreetMap; the rest are estimated, and the map says so whenever buildings are shown. Viewed tiles are kept in the `jlm-buildings-v1` cache.
+- `assets/js/map-tools.js` holds the map buttons, location, walk suggestion and street-card extras; `assets/js/journal-extras.js` holds the progress-tab additions. Both reach the journal only through `JLMAPI` and `JLMBus`. The user's location stays in page memory and is never stored, not even as the last map position.
+- `assets/js/prefs.js` keeps small display preferences under `jlm-street-journal-prefs-v1` (`jlm-street-journal-beta-prefs-v1` in beta), apart from the journal and its backup file.
 - `versions.html` is a manually maintained history page. `internal/` contains internal dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
@@ -62,13 +66,16 @@ Research flow: source and manual inputs â†’ per-street candidates and reviews â†
 npm start
 npm test
 npm run verify
+node tests/street-geo.test.js
 node tests/routing.test.js
+node tests/ui-smoke.mjs
+node tests/ui-features.mjs
 node tests/sw-upgrade.test.js
 node tests/sw-upgrade-browser.test.cjs
 node tools/make-beta.js --check
 ```
 
-`serve.js` is the local static development server. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
+`ui-smoke.mjs` and `ui-features.mjs` need Playwright and Chrome; set `JLM_PAGE=beta.html` to run them on the beta. `serve.js` is the local static development server. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
 
 The browser upgrade test needs Playwright, Chrome, and Git history containing commit `0dcf7e3`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It reads the old cache name from that revision. It uses an isolated browser profile and an ephemeral localhost server.
 

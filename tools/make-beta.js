@@ -35,13 +35,19 @@ const BETA_SCRIPT = '    <script src="assets/js/beta-tools.js" defer></script>\n
 const COPIES = [
   "css/styles.css",
   "css/pwa.css",
+  "css/extras.css",
   "js/store.js",
   "js/street-search.js",
   "js/journal-progress.js",
+  "js/street-geo.js",
+  "js/prefs.js",
   "js/app.js",
+  "js/buildings.js",
   "js/map.js",
+  "js/map-tools.js",
   "js/ui.js",
   "js/dyk-facts.js",
+  "js/journal-extras.js",
   "js/sw-register.js"
 ];
 

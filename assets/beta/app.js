@@ -12,6 +12,8 @@
   var Store = window.JLMStore;
   var Search = window.JLMStreetSearch;
   var Progress = window.JLMJournalProgress;
+  var Geo = window.JLMStreetGeo;
+  var Prefs = window.JLMPrefs;
   var BASE_STREETS = (window.JLM_DATA && window.JLM_DATA.streets) || [];
   var NOTE_SAVE_DELAY = 400;
   var MAX_NOTE = 500;
@@ -28,7 +30,7 @@
   /* הטקסט שהלשונית הזאת קראה או שמרה לאחרונה — הבסיס למיזוג עם לשוניות אחרות */
   var savedRaw = loaded.raw;
   var deletedIds = new Set(state.deleted || []);
-  var filters = { query: "", area: "all", status: "all" };
+  var filters = { query: "", area: "all", status: "all", facts: false };
   var visibleLimit = PAGE_SIZE;
   var pendingNoteTimers = Object.create(null);
   var pendingNoteValues = Object.create(null);
@@ -86,6 +88,7 @@
     listHint: document.getElementById("list-hint"),
     viewButtons: Array.prototype.slice.call(document.querySelectorAll("[data-view]")),
     statusButtons: Array.prototype.slice.call(document.querySelectorAll("[data-status]")),
+    factsFilter: document.getElementById("facts-filter"),
     progressBar: document.getElementById("progress-bar"),
     progressText: document.getElementById("progress-text"),
     statTotal: document.getElementById("stat-total"),
@@ -646,9 +649,11 @@
 
   /** "רחוב אקראי" — מציע רחוב שטרם ביקרתם בו, עובר אליו ומדגיש אותו */
   function suggestRandomStreet() {
+    /* כשנבחרה שכונה בסינון, ההצעה היא מתוכה; אם אין בה מה להציע — מכל העיר */
     var pool = allStreets().filter(function (street) {
-      return !isVisited(street.id);
+      return !isVisited(street.id) && (filters.area === "all" || (street.area || "אחר") === filters.area);
     });
+    if (!pool.length) pool = allStreets().filter(function (street) { return !isVisited(street.id); });
     if (!pool.length) pool = allStreets();
     if (!pool.length) return;
 
@@ -784,7 +789,7 @@
     var pulled = !(options && options.replace) && pullStoredChanges();
     if (!Store.save(state)) {
       /* הבאנר הוא role="alert" ולכן מכריז בעצמו — לא מכפילים אותו כאן */
-      showBanner("שמירה נשפלה — ייתכן שהאחסון בדפדפן חסום או מלא. השינויים קיימים בזיכרון בלבד.");
+      showBanner("השמירה נכשלה — ייתכן שהאחסון בדפדפן חסום או מלא. השינויים קיימים בזיכרון בלבד.");
       return false;
     }
     savedRaw = Store.readRaw();
@@ -861,6 +866,7 @@
     return allStreets().filter(function (street) {
       if (filters.area !== "all" && (street.area || "אחר") !== filters.area) return false;
       if (!passesStatus(street)) return false;
+      if (filters.facts && !(window.JLMFacts && window.JLMFacts.has(street.id))) return false;
       return Search.matches(searchIndex, street, query);
     });
   }
@@ -880,7 +886,33 @@
    * בחיפוש ההתאמה הקרובה ביותר קודמת ("יפו" לפני "בן יפונה"), ובתוך כל דרגה — לפי האותיות.
    */
   function flatStreets() {
-    return Search.sorted(visibleStreets(), searchIndex, Search.queryText(filters.query), streetSortMode);
+    var query = Search.queryText(filters.query);
+    var streets = Search.sorted(visibleStreets(), searchIndex, query, streetSortMode);
+    var value = query ? null : STREET_SORTS[streetSortMode];
+    if (!value) return streets;
+    /* המיון יציב, ולכן בתוך ערך שווה נשמר סדר האותיות */
+    return streets.map(function (street) { return { street: street, value: value(street) }; })
+      .sort(function (a, b) { return a.value < b.value ? 1 : a.value > b.value ? -1 : 0; })
+      .map(function (row) { return row.street; });
+  }
+
+  /** מיונים לפי ערך, מהגבוה לנמוך. א–ת ו-ת–א מטופלים ב-Search.sorted */
+  var STREET_SORTS = {
+    recent: function (street) { return isVisited(street.id) ? state.visited[street.id].date || "0" : ""; },
+    rating: function (street) { return isVisited(street.id) ? Number(state.visited[street.id].rating) || 0 : -1; },
+    length: function (street) { return streetMeters(street.id); }
+  };
+
+  var metersById = null;
+  /** אורך הרחוב במטרים; מחושב פעם אחת לכל הרחובות, כי הגיאומטריה לא משתנה */
+  function streetMeters(id) {
+    if (!metersById) {
+      metersById = Object.create(null);
+      ((window.JLM_GEO && window.JLM_GEO.streets) || []).forEach(function (street) {
+        metersById[street.id] = Geo ? Geo.length(street) : 0;
+      });
+    }
+    return metersById[id] || 0;
   }
 
   /* ---------- נתוני השכונות ---------- */
@@ -1225,6 +1257,10 @@
     });
   }
 
+  var STREET_SORT_TEXT = {
+    asc: "א׳–ת", desc: "ת–א׳", recent: "לפי הביקור האחרון", rating: "לפי הדירוג שלכם", length: "מהארוך לקצר"
+  };
+
   /** מסתיר את מיון השכונות בתצוגה שטוחה ומעדכן את הרמז שמעל הרשימה */
   function syncListControls() {
     if (el.areaSortWrap) el.areaSortWrap.hidden = isFlatMode();
@@ -1235,7 +1271,7 @@
     if (isSearchMode()) {
       text = "תוצאות חיפוש מכל השכונות. אפשר לסמן ביקור בכפתור שליד כל רחוב.";
     } else if (listView === "all") {
-      text = "כל הרחובות מסודרים א׳–ת. אפשר לסמן ביקור בכפתור שליד כל רחוב.";
+      text = "כל הרחובות מסודרים " + STREET_SORT_TEXT[streetSortMode] + ". אפשר לסמן ביקור בכפתור שליד כל רחוב.";
     } else {
       text = "לחיצה על רחוב במפה פותחת את הכרטיס שלו. אפשר לסמן ביקור בכרטיס או בכפתור שליד שם הרחוב.";
     }
@@ -1261,7 +1297,7 @@
     el.list.focus({ preventScroll: true });
     announce(
       view === "all"
-        ? "מוצגים כל הרחובות ברשימה אחת, מסודרים א׳–ת."
+        ? "מוצגים כל הרחובות ברשימה אחת, מסודרים " + STREET_SORT_TEXT[streetSortMode] + "."
         : "מוצגות השכונות. פתחו שכונה כדי לראות את הרחובות שלה."
     );
   }
@@ -1309,6 +1345,7 @@
     if (filters.area !== "all") reasons.push("השכונה ״" + filters.area + "״");
     if (filters.status === "visited") reasons.push("סטטוס: ביקרתי");
     if (filters.status === "pending") reasons.push("סטטוס: טרם ביקרתי");
+    if (filters.facts) reasons.push("רק עם הידעת?");
 
     var text = reasons.length
       ? "לא נמצאו רחובות עבור " + reasons.join(", ") + "."
@@ -1316,7 +1353,23 @@
 
     el.empty.innerHTML =
       '<span class="empty__text">' + escapeHtml(text) + "</span> " +
+      searchHelpMarkup(query) +
       '<button type="button" class="btn btn--small" data-action="clear-filters">ניקוי סינון</button>';
+  }
+
+  /** חיפוש שלא מצא כלום: שמות דומים, ואפשרות להוסיף את הרחוב לרשימה */
+  function searchHelpMarkup(query) {
+    if (!query) return "";
+    var close = Search.suggest(allStreets(), searchIndex, Search.queryText(query), 3);
+    var guesses = close.length
+      ? '<span class="empty__guess">התכוונתם ל: ' + close.map(function (street) {
+          return '<button type="button" class="btn btn--small" data-action="search-guess" data-name="' + escapeHtml(street.name) + '">' + escapeHtml(street.name) + "</button>";
+        }).join(" ") + "</span>"
+      : "";
+    /* שם שכבר קיים אבל מסונן החוצה — לא מציעים להוסיף אותו שוב */
+    var exists = allStreets().some(function (street) { return Search.queryText(street.name) === Search.queryText(query); });
+    return guesses + (exists ? "" :
+      '<button type="button" class="btn btn--small" data-action="add-from-search">הוספת ״' + escapeHtml(query) + "״ לרשימה</button> ");
   }
 
   /** המונה ליד שדה החיפוש — חזותי; ההכרזה לקורא מסך נעשית בנפרד (#search-status) */
@@ -1470,13 +1523,14 @@
     if (filters.area !== "all") parts.push("שכונה: " + filters.area);
     if (filters.status === "visited") parts.push("סטטוס: ביקרתי");
     if (filters.status === "pending") parts.push("סטטוס: טרם ביקרתי");
+    if (filters.facts) parts.push("רק עם הידעת?");
 
     el.filterSummary.textContent = parts.length ? "מסונן — " + parts.join(" · ") : "";
     el.filterSummary.hidden = parts.length === 0;
   }
 
   function hasActiveFilters() {
-    return Boolean(filters.query.trim()) || filters.area !== "all" || filters.status !== "all";
+    return Boolean(filters.query.trim()) || filters.area !== "all" || filters.status !== "all" || filters.facts;
   }
 
   /** מאפס את הסינון בלבד — לא נוגע בנתוני הביקור */
@@ -1484,6 +1538,7 @@
     filters.query = "";
     filters.area = "all";
     filters.status = "all";
+    filters.facts = false;
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
     leaveJournal();
@@ -1985,6 +2040,7 @@
       filters.query = "";
       filters.area = "all";
       filters.status = "all";
+      filters.facts = false;
       if (el.search) el.search.value = "";
       if (el.area) el.area.value = "all";
       syncStatusButtons();
@@ -2438,21 +2494,57 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    if (el.factsFilter) {
+      el.factsFilter.classList.toggle("is-active", filters.facts);
+      el.factsFilter.setAttribute("aria-pressed", filters.facts ? "true" : "false");
+    }
   }
 
   function downloadExport() {
-    var blob = new Blob([Store.toJSON(state)], { type: "application/json" });
+    saveFile(Store.toJSON(state), "application/json", "jlm-streets-" + today() + ".json");
+    Prefs.set("backup", { count: countVisited(), date: today() });
+    document.dispatchEvent(new CustomEvent("jlm-backup-saved"));
+    announce("הקובץ יוצא בהצלחה");
+  }
+
+  /** טבלה ל-Excel ול-Google Sheets: שורה לכל ביקור, מהחדש לישן */
+  function downloadCsv() {
+    var rows = allStreets().filter(function (street) { return isVisited(street.id); }).map(function (street) {
+      var record = state.visited[street.id];
+      return [street.name, street.area || "אחר", record.date || "", Number(record.rating) || "", record.note || "", Math.round(streetMeters(street.id)) || ""];
+    }).sort(function (a, b) { return a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0; });
+    if (!rows.length) {
+      showToast("אין עדיין ביקורים לייצא.", null);
+      announce("אין עדיין ביקורים לייצא.");
+      return;
+    }
+    var lines = [["רחוב", "שכונה", "תאריך", "דירוג", "הערה", "אורך במטרים"]].concat(rows).map(function (row) {
+      return row.map(csvCell).join(",");
+    });
+    /* ה-BOM בהתחלה גורם ל-Excel לקרוא עברית נכון */
+    saveFile("\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8", "jlm-streets-" + today() + ".csv");
+    announce("הטבלה יוצאה: " + streetsLabel(rows.length) + ".");
+  }
+
+  function csvCell(value) {
+    var text = String(value).replace(/\s+/g, " ");
+    /* הערה שמתחילה בסימן כמו = הייתה רצה בגיליון כנוסחה */
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return /[",]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function saveFile(content, type, name) {
+    var blob = new Blob([content], { type: type });
     var url = URL.createObjectURL(blob);
     var link = document.createElement("a");
     link.href = url;
-    link.download = "jlm-streets-" + today() + ".json";
+    link.download = name;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     window.setTimeout(function () {
       URL.revokeObjectURL(url);
     }, 1000);
-    announce("הקובץ יוצא בהצלחה");
   }
 
   function importFile(file) {
@@ -2464,11 +2556,35 @@
         announce("הייבוא נכשל");
         return;
       }
-      var confirmed = window.confirm("הייבוא יחליף את הנתונים הנוכחיים. להמשיך?");
+      var incoming = Object.keys(result.state.visited).length;
+      var confirmed = window.confirm(
+        "הייבוא יחליף את הנתונים הנוכחיים.\n\nבקובץ: " + formatNumber(incoming) + " ביקורים.\nביומן עכשיו: " +
+        formatNumber(countVisited()) + " ביקורים.\n\nלהמשיך?"
+      );
       if (!confirmed) return;
 
+      flushPendingNotes();
+      var before = Store.toJSON(state);
+      replaceJournal(result.state);
+      announce("הייבוא הושלם");
+      showToast("היומן הוחלף: " + formatNumber(incoming) + " ביקורים מהקובץ.", "החזרת היומן הקודם", 30000, function () {
+        var previous = Store.fromJSON(before);
+        if (!previous.ok) return;
+        replaceJournal(previous.state);
+        hideToast();
+        announce("היומן הקודם הוחזר.");
+      });
+    };
+    reader.onerror = function () {
+      announce("לא ניתן לקרוא את הקובץ");
+    };
+    reader.readAsText(file);
+  }
+
+  /** מחליף את כל היומן (ייבוא, או חזרה ליומן שלפני הייבוא) */
+  function replaceJournal(next) {
       clearNoteTimers();
-      state = result.state;
+      state = next;
       deletedIds = new Set(state.deleted || []);
       undoStack.length = 0;
       syncUndoUi();
@@ -2491,12 +2607,6 @@
       persist({ replace: true });
       render();
       emitVisitedReplace();
-      announce("הייבוא הושלם");
-    };
-    reader.onerror = function () {
-      announce("לא ניתן לקרוא את הקובץ");
-    };
-    reader.readAsText(file);
   }
 
   /* ---------- אירועים ---------- */
@@ -2507,6 +2617,26 @@
     suggestions.hidden = true;
     suggestions.textContent = "";
   }
+  /** עד שתי שכונות ששמן מתחיל בטקסט שהוקלד (או שמילה בשמן מתחילה בו) */
+  function matchingAreas(text) {
+    var query = Search.queryText(text);
+    if (query.length < 2) return [];
+    return sortedAreaList().filter(function (row) {
+      return (" " + Search.queryText(row.area)).includes(" " + query);
+    }).slice(0, 2);
+  }
+
+  /** בחירת שכונה בחיפוש: מנקה את הטקסט, מציגה את הרחובות שלה וממקדת בה את המפה */
+  function openAreaFromSearch(area) {
+    hideSuggestions();
+    el.search.value = "";
+    filters.query = "";
+    filterByArea(area);
+    document.dispatchEvent(new CustomEvent("jlm-map-navigation"));
+    if (window.JLMMap && window.JLMMap.zoomToArea(area)) scrollToMap();
+    el.search.focus();
+  }
+
   function zoomSearchResult(street) {
     if (!street) return;
     hideSuggestions();
@@ -2529,6 +2659,21 @@
     if (!suggestions) return;
     suggestions.textContent = "";
     if (!filters.query.trim()) { suggestions.hidden = true; return; }
+    matchingAreas(filters.query).forEach(function (row) {
+      var item = document.createElement("li");
+      var open = document.createElement("button");
+      var label = document.createElement("span");
+      var left = document.createElement("span");
+      open.type = "button";
+      open.className = "search-suggestion--area";
+      label.textContent = "שכונת " + row.area;
+      left.textContent = row.visited + " מתוך " + row.total;
+      left.className = "search-suggestion__status";
+      open.append(label, left);
+      open.addEventListener("click", function () { openAreaFromSearch(row.area); });
+      item.appendChild(open);
+      suggestions.appendChild(item);
+    });
     flatStreets().slice(0, 8).forEach(function (street) {
       var li = document.createElement("li");
       var button = document.createElement("button");
@@ -2536,6 +2681,12 @@
       var status = document.createElement("span");
       button.type = "button";
       name.textContent = street.name;
+      if (street.area) {
+        var place = document.createElement("small");
+        place.className = "search-suggestion__area";
+        place.textContent = street.area;
+        name.append(" ", place);
+      }
       status.textContent = Object.prototype.hasOwnProperty.call(state.visited, street.id) ? "ביקרתם" : "טרם ביקרתם";
       status.className = "search-suggestion__status";
       button.appendChild(name);
@@ -2624,6 +2775,21 @@
   }
 
   el.empty.addEventListener("click", function (event) {
+    var guess = event.target.closest('[data-action="search-guess"]');
+    if (guess) {
+      el.search.value = guess.dataset.name;
+      el.search.dispatchEvent(new Event("input"));
+      el.search.focus();
+      return;
+    }
+    if (event.target.closest('[data-action="add-from-search"]')) {
+      var wrap = el.addForm.closest("details");
+      if (wrap) wrap.open = true;
+      el.addName.value = filters.query.trim().slice(0, el.addName.maxLength > 0 ? el.addName.maxLength : 80);
+      el.addArea.focus(); // השם כבר מלא; נשאר לבחור שכונה
+      el.addForm.scrollIntoView({ block: "nearest" });
+      return;
+    }
     var button = event.target.closest('[data-action="clear-filters"]');
     if (!button) return;
     clearAllFilters({ focus: true });
@@ -2673,7 +2839,7 @@
       flatListPage = 1;
       leaveJournal();
       renderList();
-      announce("הרחובות ממוינים לפי שם: " + el.streetSort.options[el.streetSort.selectedIndex].text + ".");
+      announce("הרחובות מסודרים " + STREET_SORT_TEXT[streetSortMode] + ".");
     });
   }
 
@@ -2694,6 +2860,18 @@
       renderList();
     });
   });
+
+  if (el.factsFilter) {
+    el.factsFilter.addEventListener("click", function () {
+      filters.facts = !filters.facts;
+      visibleLimit = PAGE_SIZE;
+      flatListPage = 1;
+      syncStatusButtons();
+      leaveJournal();
+      renderFilters();
+      announce(streetsLabel(renderList()) + (filters.facts ? " עם הידעת?" : ""));
+    });
+  }
 
   el.list.addEventListener("click", function (event) {
     var target = event.target;
@@ -2895,6 +3073,7 @@
   });
 
   el.exportBtn.addEventListener("click", downloadExport);
+  document.getElementById("export-csv-btn").addEventListener("click", downloadCsv);
 
   el.importBtn.addEventListener("click", function () {
     el.importInput.click();
@@ -3239,6 +3418,7 @@
         el.search.value = "";
         filters.query = "";
         visibleLimit = PAGE_SIZE;
+        flatListPage = 1;
         renderFilters();
         renderList();
         if (el.searchStatus) el.searchStatus.textContent = "";
@@ -3513,13 +3693,32 @@
     }
   }
 
+  function journalMonthLabel(key) {
+    var first = parseIso(key + "-01");
+    if (!first) return "בלי תאריך";
+    try {
+      return new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" }).format(first);
+    } catch (error) {
+      return key;
+    }
+  }
+
   function renderJournal() {
     var host = document.getElementById("journal-view");
     if (!host) {
       host = document.createElement("div");
       host.id = "journal-view";
       host.className = "journal";
+      host.setAttribute("role", "region");
       host.setAttribute("aria-label", "יומן הביקורים — תצוגת קריאה");
+      host.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-journal-street]");
+        if (!button) return;
+        document.dispatchEvent(new CustomEvent("jlm-map-navigation"));
+        var street = findStreet(button.dataset.journalStreet);
+        var shown = street && window.JLMMap && window.JLMMap.zoomToStreet(street.id, 16);
+        announce(shown ? "ממקד את המפה ברחוב " + street.name + "." : "המפה אינה זמינה כרגע.");
+      });
       if (el.list && el.list.parentNode) {
         el.list.parentNode.insertBefore(host, el.list);
       } else {
@@ -3537,6 +3736,7 @@
       var street = byId[id];
       if (!record || !street) return;
       entries.push({
+        id: id,
         date: String(record.date || ""),
         note: String(record.note || "").trim(),
         rating: Number(record.rating || 0),
@@ -3570,7 +3770,23 @@
       currentGroup.items.push(entry);
     });
 
+    var months = Object.create(null);
+    entries.forEach(function (entry) {
+      var key = entry.date.slice(0, 7);
+      var month = months[key] || (months[key] = { count: 0, meters: 0 });
+      month.count += 1;
+      month.meters += streetMeters(entry.id);
+    });
+    var shownMonth = null;
+
     host.innerHTML = groups.map(function (group) {
+      var monthKey = group.date.slice(0, 7);
+      var heading = "";
+      if (monthKey !== shownMonth) {
+        shownMonth = monthKey;
+        heading = '<h2 class="journal__month">' + escapeHtml(journalMonthLabel(monthKey)) + " <span>" +
+          streetsLabel(months[monthKey].count) + (Geo && months[monthKey].meters ? " · " + Geo.metersText(months[monthKey].meters) : "") + "</span></h2>";
+      }
       var items = group.items.map(function (entry) {
         var ratingOn = Math.min(5, Math.max(0, entry.rating));
         var stars = ratingOn > 0
@@ -3578,7 +3794,7 @@
           : "בלי דירוג";
         return (
           '<li class="journal__entry">' +
-            '<h3 class="journal__street">' + escapeHtml(entry.name) + "</h3>" +
+            '<h4 class="journal__street"><button type="button" class="journal__goto" data-journal-street="' + escapeHtml(entry.id) + '" aria-label="הצג במפה את ' + escapeHtml(entry.name) + '">' + escapeHtml(entry.name) + "</button></h4>" +
             '<p class="journal__meta">' +
               escapeHtml(entry.area) +
               "<span class=\"journal__meta-sep\" aria-hidden=\"true\"> · </span>" +
@@ -3589,7 +3805,7 @@
         );
       }).join("");
       return (
-        '<section class="journal__group" aria-label="' + escapeHtml(journalDateLabel(group.date)) + '">' +
+        heading + '<section class="journal__group" aria-label="' + escapeHtml(journalDateLabel(group.date)) + '">' +
           '<h3 class="journal__date">' + escapeHtml(journalDateLabel(group.date)) + "</h3>" +
           '<ul class="journal__list">' + items + "</ul>" +
         "</section>"
@@ -3642,6 +3858,28 @@
   }
 
   
+  /* ---------- תזכורת גיבוי ---------- */
+
+  var BACKUP_AFTER = 20; // ביקורים חדשים מאז הגיבוי האחרון
+  var BACKUP_REMIND_DAYS = 7;
+
+  /** כל הביקורים נמצאים רק בדפדפן הזה, ולכן מזכירים לגבות — לכל היותר פעם בשבוע */
+  function bootBackupReminder() {
+    var saved = Prefs.get("backup", null);
+    var fresh = countVisited() - (saved && Number(saved.count) || 0);
+    if (fresh < BACKUP_AFTER) return;
+    var last = parseIso(Prefs.get("backupReminder", ""));
+    if (last && (parseIso(today()) - last) / 86400000 < BACKUP_REMIND_DAYS) return;
+    window.setTimeout(function () {
+      if (el.toast && !el.toast.hidden) return; // התראה אחרת מוצגת — ננסה בכניסה הבאה
+      Prefs.set("backupReminder", today());
+      showToast(formatNumber(fresh) + " ביקורים עוד לא גובו. הם שמורים רק בדפדפן הזה.", "גיבוי עכשיו", 20000, function () {
+        hideToast();
+        downloadExport();
+      });
+    }, 2500);
+  }
+
   /* ---------- לוח היסטוריית ביטול ---------- */
 
   var undoHistoryActive = false;
@@ -3826,7 +4064,13 @@
 
   /* ---------- אתגר יומי / יעד סטריק (בטא) ---------- */
 
-  var DAILY_GOAL = 3; /* כמה רחובות לשאוף בכל יום */
+  var DAILY_GOALS = [1, 2, 3, 5, 10];
+
+  /** כמה רחובות לשאוף בכל יום — ברירת מחדל 3, והבחירה נזכרת במכשיר */
+  function dailyGoal() {
+    var saved = Number(Prefs.get("dailyGoal", 3));
+    return DAILY_GOALS.indexOf(saved) === -1 ? 3 : saved;
+  }
 
   function buildDailyGoal() {
     if (document.getElementById("daily-goal")) return;
@@ -3839,6 +4083,19 @@
     badge.setAttribute("aria-live", "polite");
     badge.setAttribute("aria-atomic", "true");
     anchor.parentNode.insertBefore(badge, anchor);
+
+    var picker = document.createElement("label");
+    picker.className = "daily-goal__picker";
+    picker.append("כמה רחובות ביום? ");
+    var select = document.createElement("select");
+    select.id = "daily-goal-size";
+    DAILY_GOALS.forEach(function (goal) { select.add(new Option(String(goal), String(goal), false, goal === dailyGoal())); });
+    select.addEventListener("change", function () {
+      Prefs.set("dailyGoal", Number(select.value));
+      renderDailyGoal();
+    });
+    picker.append(select);
+    anchor.parentNode.insertBefore(picker, anchor);
     renderDailyGoal();
   }
 
@@ -3852,15 +4109,16 @@
       if (rec && rec.date === todayKey) countToday += 1;
     });
     var streak = streakDays();
-    var progress = Math.min(100, Math.round((countToday / DAILY_GOAL) * 100));
+    var goal = dailyGoal();
+    var progress = Math.min(100, Math.round((countToday / goal) * 100));
     var streakText = streak > 0 ? ' · <span class="daily-goal__streak">🔥 ' + streak + '</span>' : '';
-    var status = countToday >= DAILY_GOAL ? 'daily-goal--done' : '';
+    var status = countToday >= goal ? 'daily-goal--done' : '';
     badge.innerHTML =
       '<span class="daily-goal__label">יעד יומי</span>' +
       '<span class="daily-goal__progress ' + status + '" style="--pct:' + progress + '%" aria-hidden="true">' +
         '<span class="daily-goal__bar"></span>' +
       '</span>' +
-      '<span class="daily-goal__count">' + countToday + '/' + DAILY_GOAL + '</span>' +
+      '<span class="daily-goal__count">' + countToday + '/' + goal + '</span>' +
       streakText;
     badge.hidden = false;
   }
@@ -3925,7 +4183,7 @@
     if (requestedStreet) {
       filters.query = requestedStreet.name;
       if (el.search) el.search.value = requestedStreet.name;
-      filters.area = requestedStreet.area || "all";
+      /* בלי לסנן לשכונה: הסינון היה נשאר, והחיפוש הבא בשכונה אחרת לא היה מוצא כלום */
     }
   }
 
@@ -3951,6 +4209,7 @@
     /* גיבוי: בלשונית שאינה נראית requestAnimationFrame מושהה — הרנדר יחול גם בטיימאוט */
     window.setTimeout(bootRender, 120);
     bootDailyReminder();
+    bootBackupReminder();
   } else {
     render();
 
@@ -3968,6 +4227,6 @@
     showBanner("אין גישה לאחסון המקומי בדפדפן הזה. הביקורים לא יישמרו בין רענונים.");
   } else if (storageStatus === "empty") {
     if (Store.save(state)) savedRaw = Store.readRaw();
-    else showBanner("שמירה נשפלה — ייתכן שהאחסון בדפדפן חסום או מלא. הביקורים לא יישמרו.");
+    else showBanner("השמירה נכשלה — ייתכן שהאחסון בדפדפן חסום או מלא. הביקורים לא יישמרו.");
   }
 })();

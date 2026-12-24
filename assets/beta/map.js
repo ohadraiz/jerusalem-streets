@@ -739,6 +739,24 @@
     return cityScale ? { weight: 1.05, opacity: 0.4 } : { weight: 1.7, opacity: 0.62 };
   }
 
+  /* המקרא הוא גם מתג: אפשר להסתיר במפה את הרחובות שביקרתם בהם או את אלה שעוד לא */
+  var hiddenKinds = { visited: false, pending: false };
+  function kindHidden(visited) {
+    return visited ? hiddenKinds.visited : hiddenKinds.pending;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-legend]"), function (button) {
+    button.addEventListener("click", function () {
+      var kind = button.dataset.legend;
+      hiddenKinds[kind] = !hiddenKinds[kind];
+      button.setAttribute("aria-pressed", hiddenKinds[kind] ? "false" : "true");
+      scheduleStreetStyles();
+      if (el.status) {
+        el.status.textContent = (kind === "visited" ? "רחובות שביקרתם בהם " : "רחובות שעוד לא ביקרתם בהם ") +
+          (hiddenKinds[kind] ? "מוסתרים במפה." : "מוצגים במפה.");
+      }
+    });
+  });
+
   function styleFor(visited, hasPaths, area) {
     var colors = paletteColors();
     var style = streetStroke(visited, area, mainPriorityMode);
@@ -752,6 +770,7 @@
       if (!phoneScreen || !phoneScreen.matches) style.fillOpacity = visited ? 0.95 : 0.5;
       style.opacity = Math.max(style.opacity, visited ? 1 : 0.7);
     }
+    if (kindHidden(visited)) style.opacity = style.fillOpacity = 0;
     return style;
   }
 
@@ -1107,6 +1126,9 @@
       wrap.appendChild(dyk);
     }
 
+    var extras = window.JLMMapTools ? window.JLMMapTools.cardExtras(street) : null;
+    if (extras) wrap.appendChild(extras);
+
     return wrap;
   }
 
@@ -1348,7 +1370,7 @@
     for (var i = 0; i < streetsCache.length; i += 1) {
       var street = streetsCache[i];
       // רק רחוב שמוצג בפועל: בזום נמוך LOD מציג מבוקרים בלבד
-      if (!layerById[street.id]) continue;
+      if (!layerById[street.id] || kindHidden(isVisited(street.id))) continue;
 
       var box = streetBounds(street);
       if (box.maxLat < south || box.minLat > north ||
@@ -1525,6 +1547,7 @@
     if (!map || !el.canvas || usesCoarsePointer()) return;
     if (isMapChrome(event) || (map.dragging && typeof map.dragging.moving === "function" && map.dragging.moving())) {
       el.canvas.style.cursor = "";
+      if (window.JLMMapTools) window.JLMMapTools.hover(null);
       return;
     }
     var now = nowMs();
@@ -1534,6 +1557,7 @@
     var started = nowMs();
     var street = streetAtContainerPoint(map.latLngToContainerPoint(event.latlng));
     el.canvas.style.cursor = street ? "pointer" : "";
+    if (window.JLMMapTools) window.JLMMapTools.hover(street, event.containerPoint);
     // מסך איטי או מפה צפופה: מפחיתים את קצב הבדיקה כדי לא לפגוע בגרירה
     if (nowMs() - started > 12) hoverInterval = 400;
   }
@@ -1953,6 +1977,7 @@
       resizeObserver.observe(el.canvas);
     }
     placeMapCredits();
+    document.dispatchEvent(new CustomEvent("jlm-map-ready", { detail: { map: map } }));
 
     // ה-probe הראשון כבר הופעל ב-switchProvider (לפני setView — הוא קבוע על z12)
   }
@@ -2158,7 +2183,7 @@
     streets.forEach(function (street) {
       var visited = isVisited(street.id);
       if (!showAll && !visited) return;
-      if (!fallbackVisible(street.bbox)) return;
+      if (kindHidden(visited) || !fallbackVisible(street.bbox)) return;
       any = true;
       var stroke = streetStroke(visited, street.area, cityScale);
 
@@ -2297,7 +2322,7 @@
     var preferMain = F.view.scale < scaleForZoom(MAIN_STREET_ZOOM);
 
     F.proj.forEach(function (street) {
-      if (!fallbackVisible(street.bbox)) return;
+      if (kindHidden(isVisited(street.id)) || !fallbackVisible(street.bbox)) return;
       var distance = Math.sqrt(squaredDistanceToStreet(street, px, py));
       if (distance > tolerance) return;
 
@@ -2716,6 +2741,10 @@
     zoomToArea: zoomToArea,
     isReady: function () {
       return mode !== null;
+    },
+    /** מופע Leaflet לשכבות נוספות (map-tools.js, buildings.js); null במפת הגיבוי */
+    leaflet: function () {
+      return mode === "leaflet" ? map : null;
     },
     // חשיפה לקורא בלבד (בדיקות/אבחון) — לא משנה התנהגות
     tileProviderState: function () {
