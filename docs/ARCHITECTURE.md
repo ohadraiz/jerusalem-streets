@@ -74,6 +74,8 @@ node tests/ui-features.mjs
 node tests/store-changes.test.js
 node tests/sw-upgrade.test.js
 node tests/sw-upgrade-browser.test.cjs
+node tests/move-address.test.js
+node tests/move-browser.test.cjs
 node tools/make-beta.js --check
 ```
 
@@ -92,6 +94,29 @@ The public site is GitHub Pages at the existing project URL. This repository doe
 Before a release: run project checks, check generated beta consistency, verify the exact change locally/in beta, inspect the complete diff and public files, preserve a rollback reference, then obtain explicit user approval for the specific publication. No commit, push, publication, or deployment is authorized by these instructions.
 
 `backups/` contains local recovery snapshots and is intentionally ignored. Keep the current working version and every retained backup, including the user-designated v1.2.1 stable recovery reference. Repository metadata does not identify a snapshot named v1.2.1, so confirm which local snapshot represents it before restoring. Restore by copying the selected snapshot to a separate working location and validating it; never rewrite published Git history. `versions.html` is the sole product release-history source; `package.json` is a private tooling manifest and carries no product version. Do not infer or declare a release version during maintenance.
+
+## Moving to another address
+
+Prepared, not carried out. The site shares its browser storage with every other site under `ohadraiz.github.io`, so accounts need an address of its own. The chosen target is a free GitHub organization: a repository named `<organization>.github.io` is served at `https://<organization>.github.io/`.
+
+Browsers keep the journal per address, so only a page at the old address can read an existing journal. Two pages hand it over directly between two tabs, without a server and without putting it in a URL:
+
+- `tools/moved/` replaces the site at the old address. Visitors without a journal go straight to the same page at the new address. Visitors with one can move it or download it. Its `sw.js` replaces the installed app, so returning visitors see the page too. It never deletes or edits the journal.
+- `receive.html` at the new address accepts a journal only from `https://ohadraiz.github.io` and joins it with `JLMStore.adopt`: what is already written there wins, what is missing is added.
+
+`node tools/move-address.js https://<organization>.github.io/` replaces the address in every file that names it, updates the beta and the cache name, and writes the pages for the old address to `publish/old-address/` (ignored by Git). It publishes nothing.
+
+Order of the move. Each publication needs its own explicit approval:
+
+1. Ohad creates the organization and an empty public repository named `<organization>.github.io`.
+2. Run the tool with that address, then `tools/verify.js`. Commit, push to the new repository, and turn on Pages there.
+3. Check the new address live, including `receive.html`, before touching the old one.
+4. Replace the content of the old repository with `publish/old-address/` in a regular commit. Keep that repository: deleting, renaming, transferring it, or giving it a custom domain makes the journals stored there unreachable.
+5. Move a journal from the old address on a real phone and a computer.
+
+To go back, restore the site in the old repository with a regular commit. Journals at the old address were never changed, but visits added at the new one stay there.
+
+On iPhone, an app on the home screen may keep its data apart from the browser, so the download and import path matters there. Not tested on a real device.
 
 ## Documentation and agent workflow
 

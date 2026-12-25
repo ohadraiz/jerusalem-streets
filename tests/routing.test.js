@@ -25,7 +25,7 @@ async function main() {
     assert.strictEqual(actual, expected + "?pwa=1#faq");
   }
   assert.doesNotMatch(index, /name="robots" content="[^"]*noindex/);
-  assert.match(index, /rel="canonical" href="https:\/\/ohadraiz.github.io\/jerusalem-streets\/welcome.html"/);
+  assert.match(index, /rel="canonical" href="https:\/\/[^"]+\/welcome\.html"/);
   // Older browsers may lack matchMedia; iOS standalone detection still works.
   for (const [ios, expected] of [[false, "welcome.html"], [true, "app.html"]]) {
     let actual;

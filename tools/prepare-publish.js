@@ -25,7 +25,7 @@ const MARKER = ".jlm-publish";
 const target = path.resolve(process.argv[2] || DEFAULT_TARGET);
 
 /* מה נכנס לפריסה: רק מה שהדפדפן צריך כדי להריץ את האפליקציה */
-const FILES = ["index.html", "app.html", "welcome.html", "constellation.html", "manifest.webmanifest", "sw.js"];
+const FILES = ["index.html", "app.html", "welcome.html", "constellation.html", "receive.html", "manifest.webmanifest", "sw.js"];
 const DIRS = ["assets", "data/didyouknow", "data/buildings"];
 
 function copyFile(from, to) {

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <base href="{{BASE}}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ירושלים ברגל עבר לכתובת חדשה</title>
+    <link rel="canonical" href="{{CANONICAL}}" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="move.css" />
+    <!-- מי שאין לו כאן יומן עובר מיד לכתובת החדשה; מי שיש לו מקבל דרך להעביר אותו. -->
+    <script src="move.js" defer></script>
+  </head>
+  <body data-site="{{SITE}}">
+    <main>
+      <h1>ירושלים ברגל עבר לכתובת חדשה</h1>
+      <p>הכתובת החדשה: <a class="address" href="{{SITE}}" dir="ltr">{{NAME}}</a></p>
+      <div id="journal" hidden>
+        <p id="journal-text"></p>
+        <div class="actions">
+          <button type="button" class="action action--main" id="move">העברת היומן לכתובת החדשה</button>
+          <button type="button" class="action" id="download">הורדת היומן כקובץ</button>
+        </div>
+        <p id="move-status" role="status"></p>
+        <p class="note">היומן נשאר גם כאן, ושום דבר לא נמחק. ההעברה נעשית בדפדפן שלך, בלי לעבור דרך שרת.</p>
+      </div>
+      <noscript><p>כדי להעביר יומן ששמור כאן צריך להפעיל JavaScript בדפדפן.</p></noscript>
+    </main>
+  </body>
+</html>

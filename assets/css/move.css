@@ -1,0 +1,96 @@
+/* שני דפי המעבר בין הכתובות: receive.html בכתובת החדשה, ודף המעבר בכתובת הישנה (tools/moved). */
+:root {
+  color-scheme: light dark;
+  --page: #fbf8f3;
+  --ink: #241d15;
+  --ink-soft: #5b4c3a;
+  --accent: #8a4512;
+  --on-accent: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14120f;
+    --ink: #f3ece1;
+    --ink-soft: #b9ab96;
+    --accent: #e08b3f;
+    --on-accent: #1b140c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: clamp(2rem, 10vh, 6rem) 1.25rem 2rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  line-height: 1.25;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+.note {
+  color: var(--ink-soft);
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.75rem;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action--main {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+a:focus-visible,
+.action:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}

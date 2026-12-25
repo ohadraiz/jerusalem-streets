@@ -169,13 +169,32 @@
   }
 
   function save(state) {
+    return commit(state, Date.now());
+  }
+
+  /** changedAt — הזמן שנרשם לכל פריט שהשתנה בשמירה הזאת */
+  function commit(state, changedAt) {
     var before = readRaw();
     if (!write(KEY, JSON.stringify(state))) {
       // אולי נגמר המקום: היומן חשוב מהרישום ומהעותק הישן, אז מפנים אותם ומנסים שוב
       if (!dropChanges() || !write(KEY, JSON.stringify(state))) return false;
     }
-    recordChanges(before, state);
+    recordChanges(before, state, changedAt);
     return true;
+  }
+
+  /**
+   * מצרף יומן שהגיע מהכתובת הקודמת של האתר (receive.html): מה שרשום כאן קובע, ומה שחסר מתווסף.
+   * לא ידוע מתי הפריטים השתנו שם, ולכן הם נרשמים בזמן 0 — שינוי אמיתי תמיד ייחשב חדש מהם.
+   * מחזיר את היומן המאוחד, או null אם אין מה לצרף או שהשמירה נכשלה.
+   */
+  function adopt(raw) {
+    var incoming = parse(raw || "");
+    var here = load();
+    if (incoming.status !== "ok" || here.status === "unavailable") return null;
+    if (here.status === "corrupt" && !backup(here.raw)) return null;
+    var state = here.status === "ok" ? merge(emptyState(), incoming.state, here.state) : incoming.state;
+    return commit(state, 0) ? state : null;
   }
 
   function write(key, text) {
@@ -258,7 +277,7 @@
   }
 
   /** before — מה שהיה שמור לפני השמירה הזאת. כשל כאן לא פוגע ביומן, שכבר נשמר. */
-  function recordChanges(before, state) {
+  function recordChanges(before, state, changedAt) {
     try {
       var stored = parse(before);
       var log = readChanges();
@@ -270,7 +289,7 @@
           markChanges(log, stored.state, 0);
         }
       }
-      markChanges(log, state, Date.now());
+      markChanges(log, state, changedAt);
       write(CHANGES_KEY, JSON.stringify(log));
     } catch (error) {
       /* השמירה הבאה תשלים את הרישום */
@@ -438,6 +457,7 @@
     emptyState: emptyState,
     load: load,
     save: save,
+    adopt: adopt,
     readRaw: readRaw,
     sync: sync,
     clear: clear,

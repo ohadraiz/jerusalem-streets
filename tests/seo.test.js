@@ -7,7 +7,8 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
-const base = "https://ohadraiz.github.io/jerusalem-streets/";
+// The address may change (tools/move-address.js); what matters is that every file names the same one.
+const base = read("app.html").match(/rel="canonical" href="(https:\/\/[^"]+\/)app\.html"/)[1];
 const pages = ["index.html", "welcome.html", "app.html"];
 
 for (const file of pages) {
@@ -61,10 +62,12 @@ const landing = read("welcome.html");
 for (const count of [streets.length, new Set(streets.map((s) => s.area)).size, facts.ids.length]) {
   assert.ok(landing.includes(count.toLocaleString("en-US")), "Landing count " + count);
 }
-for (const file of ["beta.html", "versions.html"]) {
+for (const file of ["beta.html", "versions.html", "receive.html"]) {
   assert.match(read(file), /name="robots" content="noindex/, file);
 }
 const sitemap = read("sitemap.xml");
+assert.ok(read("robots.txt").includes("Sitemap: " + base + "sitemap.xml"), "robots.txt names the sitemap at the same address");
+for (const file of ["README.md", "README.en.md", "AGENTS.md"]) assert.ok(read(file).includes(base), file + ": site address");
 const entries = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 assert.deepEqual(entries, [base + "welcome.html", base + "app.html"]);
 for (const m of sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) {

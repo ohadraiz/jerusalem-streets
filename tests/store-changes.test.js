@@ -164,4 +164,28 @@ for (const damaged of ["{broken", "null", "[]", '{"visited":{}}', '{"visited":nu
   assert.deepEqual([...mem.keys()], [JOURNAL]);
 }
 
-console.log("PASS store changes: untouched journal, edits, deletions, two tabs, older version, damaged or full storage");
+// A journal arriving from the site's previous address: what is written here wins, what is missing is added,
+// and nothing that arrives may look newer than a real edit made here.
+{
+  now = 5000;
+  const { mem, Store, log } = open();
+  const first = Store.adopt(journal());
+  assert.deepEqual(Object.keys(first.visited).sort(), ["agron", "custom-1", "yafo"]);
+  assert.deepEqual(JSON.parse(mem.get(JOURNAL)), JSON.parse(journal()), "an empty browser receives the journal as it was");
+  assert.deepEqual(times(log().visited), { yafo: 0, agron: 0, "custom-1": 0 });
+
+  const state = Store.load().state;
+  state.visited.yafo.note = "נכתב כאן";
+  state.visited.jaffa2 = visit("רק כאן");
+  Store.save(state);
+  const again = Store.adopt(JSON.stringify({ visited: { yafo: visit("הערה", 4), late: visit() }, custom: [], deleted: [] }));
+  assert.equal(again.visited.yafo.note, "נכתב כאן");
+  assert.deepEqual(Object.keys(again.visited).sort(), ["agron", "custom-1", "jaffa2", "late", "yafo"]);
+  assert.deepEqual(again.settings, { voice: false, sound: true });
+  assert.deepEqual(times(log().visited), { yafo: 5000, agron: 0, "custom-1": 0, jaffa2: 5000, late: 0 });
+
+  for (const bad of ["", "{", "[]", undefined]) assert.equal(Store.adopt(bad), null);
+  assert.equal(open({}, { room: 50 }).Store.adopt(journal()), null, "no room: nothing is reported as saved");
+}
+
+console.log("PASS store changes: untouched journal, edits, deletions, two tabs, older version, damaged or full storage, arriving journal");

@@ -9,6 +9,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
+const shellHash = require("./shell-hash.js");
 
 const root = path.resolve(__dirname, "..");
 const failures = [];
@@ -36,6 +37,9 @@ const jsFiles = [
   "assets/js/map-tools.js",
   "assets/js/journal-extras.js",
   "assets/js/constellation.js",
+  "assets/js/receive.js",
+  "tools/moved/move.js",
+  "tools/moved/sw.js",
   "sw.js",
   ...fs.readdirSync(path.join(root, "tools")).filter((f) => f.endsWith(".js")).map((f) => "tools/" + f)
 ];
@@ -193,14 +197,7 @@ if (data && geo) {
 // The worker serves one complete installed version, so changed files need a new cache name.
 {
   const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
-  const files = worker.match(/const PRECACHE = \[([\s\S]*?)\n\s*\];/)[1].match(/"\.\/[^"]*"/g).map((file) => file.slice(3, -1) || "index.html");
-  const hash = createHash("sha256");
-  for (const file of files) {
-    const body = fs.readFileSync(path.join(root, file));
-    // Git may store CRLF locally and LF on the server; only text files are normalized.
-    hash.update(file + "\0").update(/\.(png|webp)$/.test(file) ? body : body.toString("utf8").replace(/\r\n/g, "\n"));
-  }
-  const expected = hash.digest("hex").slice(0, 8);
+  const expected = shellHash(root);
   const name = worker.match(/const CACHE_NAME = "([^"]*)"/)[1];
   check("גרסת המטמון ב-sw.js מתאימה לקבצים", name.endsWith("-" + expected), "הסיומת של CACHE_NAME צריכה להיות " + expected);
 }
@@ -226,7 +223,8 @@ for (const [name, file] of [
   ["SEO ומספרים בדף הבית", "seo.test.js"],
   ["ניווט ועבודה בלי רשת", "routing.test.js"],
   ["עדכון Service Worker", "sw-upgrade.test.js"],
-  ["בטיחות הכנת פרסום", "prepare-publish.test.js"]
+  ["בטיחות הכנת פרסום", "prepare-publish.test.js"],
+  ["מעבר לכתובת אחרת", "move-address.test.js"]
 ]) {
   try {
     execFileSync(process.execPath, [path.join(root, "tests", file)], { stdio: "pipe" });
