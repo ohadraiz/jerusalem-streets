@@ -19,7 +19,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-8080ee16";
+const CACHE_NAME = "jlm-shell-v9-67c67205";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -31,6 +31,7 @@ const PRECACHE = [
   "./constellation.html",
   "./assets/screenshots/rehavia-walk.webp",
   "./manifest.webmanifest",
+  "./assets/css/base.css",
   "./assets/css/styles.css",
   "./assets/css/landing.css",
   "./assets/css/pwa.css",

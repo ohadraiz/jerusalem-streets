@@ -15,9 +15,14 @@
 
   var WEEKS = 18;
   var DAY_MS = 86400000;
-  var number = new Intl.NumberFormat("he-IL");
-  var dayFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" });
-  var monthFormat = new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" });
+  /* יצירה של Intl איטית, והלשונית סגורה בפתיחת האתר — יוצרים רק כשצריך לכתוב מספר או תאריך */
+  function lazyFormat(create) {
+    var format = null;
+    return { format: function (value) { return (format || (format = create())).format(value); } };
+  }
+  var number = lazyFormat(function () { return new Intl.NumberFormat("he-IL"); });
+  var dayFormat = lazyFormat(function () { return new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric" }); });
+  var monthFormat = lazyFormat(function () { return new Intl.DateTimeFormat("he-IL", { month: "long", year: "numeric" }); });
 
   function node(tag, className, text) {
     var element = document.createElement(tag);

@@ -175,10 +175,8 @@ function main() {
     process.exit(1);
   }
 
-  const sandbox = {};
-  new Function("window", fs.readFileSync(path.join(ROOT, "assets", "geo.js"), "utf8"))(sandbox);
   const project = Geo.projector(31.78, 35.21);
-  const nearest = streetGrid(sandbox.JLM_GEO.streets, project);
+  const nearest = streetGrid(require("./pack-geo.js").loadStreets().JLM_GEO.streets, project);
 
   const seen = new Set();
   const tiles = new Map();

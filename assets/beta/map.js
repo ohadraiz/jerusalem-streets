@@ -1208,6 +1208,142 @@
     return map.getZoom() >= LOD_ZOOM;
   }
 
+  /* ---------- קו רחוב קל ---------- */
+
+  /* L.polyline יוצר אובייקט לכל נקודה ומחשב הכול מחדש בכל זום, ועם אלפי רחובות זה עיכב את
+     פתיחת המפה. כאן הנקודות מומרות פעם אחת לריבוע העולם [0,1], ובציור רק מכפילים ומזיזים. */
+  var geometryById = Object.create(null);
+
+  /**
+   * כל מה שצריך מהקווים של רחוב, במעבר אחד על הנקודות. מחושב פעם אחת — הגיאומטריה לא משתנה.
+   * lines — הנקודות בריבוע העולם, minX..maxY — התחום שלהן שם;
+   * box — המארז ב-lat/lng (סינון לפני חישוב מרחק), length — האורך במטרים (קירוב equirectangular).
+   */
+  function streetGeometry(street) {
+    var saved = geometryById[street.id];
+    if (saved) return saved;
+
+    var lines = [];
+    var length = 0;
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    var minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    (street.paths || []).forEach(function (line) {
+      var points = new Float64Array(line.length * 2);
+      for (var i = 0; i < line.length; i += 1) {
+        var lat = line[i][0];
+        var lng = line[i][1];
+        var sin = Math.sin(lat * Math.PI / 180);
+        var x = points[i * 2] = lng / 360 + 0.5;
+        var y = points[i * 2 + 1] = 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (lat < minLat) minLat = lat;
+        if (lat > maxLat) maxLat = lat;
+        if (lng < minLng) minLng = lng;
+        if (lng > maxLng) maxLng = lng;
+        if (i) {
+          var dLat = (lat - line[i - 1][0]) * 111320;
+          var dLng = (lng - line[i - 1][1]) * 111320 * Math.sqrt(1 - sin * sin);
+          length += Math.sqrt(dLat * dLat + dLng * dLng);
+        }
+      }
+      lines.push(points);
+    });
+    if (!lines.length) {
+      minLat = maxLat = street.lat;
+      minLng = maxLng = street.lng;
+    }
+
+    return (geometryById[street.id] = {
+      lines: lines, minX: minX, minY: minY, maxX: maxX, maxY: maxY, length: length,
+      box: { minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng }
+    });
+  }
+
+  /** אורך הרחוב במטרים — מדד לעדיפות "רחוב ראשי" */
+  function streetLength(street) { return streetGeometry(street).length; }
+
+  /** מארז תוחם לקליק (lat/lng) */
+  function streetBounds(street) { return streetGeometry(street).box; }
+
+  /**
+   * קו של רחוב אחד על ה-canvas של Leaflet, יחד עם שאר השכבות של המפה.
+   * המתודות שמתחילות בקו תחתון הן אלה ש-L.Canvas (הגרסה המקומית, 1.9) קורא לכל שכבה שלו.
+   */
+  function StreetLine(street, style) {
+    this.options = { stroke: true, lineCap: "round", lineJoin: "round" };
+    this._world = streetGeometry(street);
+    this._renderer = map.getRenderer({ options: {} });
+    this._assign(style);
+    this._renderer._initPath(this);
+    this._project();
+    this._renderer._addPath(this);
+  }
+
+  StreetLine.prototype = {
+    remove: function () { this._renderer._removePath(this); },
+    setStyle: function (style) {
+      this._renderer._requestRedraw(this); // האזור לפי העובי הקודם, כדי שקו שנהיה דק לא ישאיר שוליים
+      this._assign(style);
+      this._renderer._requestRedraw(this);
+    },
+    _assign: function (style) {
+      for (var key in style) this.options[key] = style[key];
+    },
+    _reset: function () { this._project(); },
+    _update: function () { /* הנקודות לא תלויות במיקום המפה */ },
+    _project: function () {
+      var L = window.L;
+      var origin = map.getPixelOrigin();
+      var scale = scaleForZoom(map.getZoom());
+      var world = this._world;
+      var pad = 6; // חצי מהקו העבה ביותר, ועוד קצת
+      this._scale = scale;
+      this._left = origin.x;
+      this._top = origin.y;
+      this._pxBounds = new L.Bounds(
+        new L.Point(world.minX * scale - origin.x - pad, world.minY * scale - origin.y - pad),
+        new L.Point(world.maxX * scale - origin.x + pad, world.maxY * scale - origin.y + pad)
+      );
+    },
+    _updatePath: function () {
+      var renderer = this._renderer;
+      if (!renderer._drawing || !this.options.opacity || !this._pxBounds.intersects(renderer._bounds)) return;
+      var ctx = renderer._ctx;
+      var lines = this._world.lines;
+      ctx.beginPath();
+      for (var i = 0; i < lines.length; i += 1) {
+        var points = lines[i];
+        var last = points.length - 2;
+        var x = points[0] * this._scale - this._left;
+        var y = points[1] * this._scale - this._top;
+        ctx.moveTo(x, y);
+        for (var j = 2; j <= last; j += 2) {
+          var nextX = points[j] * this._scale - this._left;
+          var nextY = points[j + 1] * this._scale - this._top;
+          // נקודה במרחק של פחות מפיקסל לא נראית; הסוף של הקו נשאר תמיד
+          if (j < last && Math.abs(nextX - x) < 1 && Math.abs(nextY - y) < 1) continue;
+          ctx.lineTo(nextX, nextY);
+          x = nextX;
+          y = nextY;
+        }
+      }
+      renderer._fillStroke(ctx, this);
+    }
+  };
+
+  /** מוריד מהמפה את כל הרחובות */
+  function clearStreetLayers() {
+    group.clearLayers();
+    Object.keys(layerById).forEach(function (id) {
+      layerById[id].forEach(function (layer) { if (layer instanceof StreetLine) layer.remove(); });
+    });
+    layerById = Object.create(null);
+    metaById = Object.create(null);
+  }
+
   /**
    * בניית שכבות לרחוב אחד והוספתן לקבוצה (מוגן מפני שכפול).
    * לכל קו נוצרות שתי שכבות: קו נראה + "שכבת פגיעה" שקופה ורחבה.
@@ -1216,46 +1352,19 @@
   function mountLeafletStreet(street, visited) {
     if (layerById[street.id]) return; // כבר על המפה
 
-    var layers = [];
-
-    if (street.paths.length) {
-      street.paths.forEach(function (polyline) {
-        layers.push(window.L.polyline(polyline, styleFor(visited, true, street.area)));
-      });
-    } else {
-      layers.push(window.L.circleMarker([street.lat, street.lng], styleFor(visited, false, street.area)));
-    }
-
     /* הקווים עצמם לא מקבלים אירועים: בחירת הרחוב נעשית ברמת המפה,
        לפי מרחק אמיתי מהקליק ולא לפי סדר שכבות חופפות. */
-    layers.forEach(function (layer) {
+    var layer;
+    if (street.paths.length) {
+      layer = new StreetLine(street, styleFor(visited, true, street.area));
+    } else {
+      layer = window.L.circleMarker([street.lat, street.lng], styleFor(visited, false, street.area));
       layer.options.interactive = false;
       layer.addTo(group);
-    });
+    }
 
-    layerById[street.id] = layers;
+    layerById[street.id] = [layer];
     metaById[street.id] = { hasPaths: Boolean(street.paths.length), area: street.area };
-  }
-
-  /* אורך הפוליליינים במטרים (קירוב equirectangular) — מדד לעדיפות "רחוב ראשי".
-     מחושב פעם אחת לכל רחוב; הגיאומטריה אינה משתנה בזמן ריצה. */
-  var lengthById = Object.create(null);
-
-  function streetLength(street) {
-    var id = street.id;
-    if (lengthById[id] !== undefined) return lengthById[id];
-
-    var total = 0;
-    (street.paths || []).forEach(function (line) {
-      for (var i = 1; i < line.length; i += 1) {
-        var dLat = (line[i][0] - line[i - 1][0]) * 111320;
-        var dLng = (line[i][1] - line[i - 1][1]) * 111320 *
-          Math.cos((line[i][0] + line[i - 1][0]) / 2 * Math.PI / 180);
-        total += Math.sqrt(dLat * dLat + dLng * dLng);
-      }
-    });
-    lengthById[id] = total;
-    return total;
   }
 
   /** בזום נמוך רחובות נדחסים לאותו אזור, ולכן בחירת רחוב מעדיפה ציר ראשי */
@@ -1269,32 +1378,6 @@
   function streetTier(street) {
     var tiers = window.JLM_MAIN_STREETS && window.JLM_MAIN_STREETS.tiers;
     return tiers && tiers[street.id] ? tiers[street.id] : 0;
-  }
-
-  /* מארז תוחם לקליק (lat/lng) — מסנן רחובות רחוקים לפני חישוב מרחק מדויק */
-  var boundsById = Object.create(null);
-
-  function streetBounds(street) {
-    var cached = boundsById[street.id];
-    if (cached) return cached;
-
-    var minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-    (street.paths || []).forEach(function (line) {
-      line.forEach(function (point) {
-        if (point[0] < minLat) minLat = point[0];
-        if (point[0] > maxLat) maxLat = point[0];
-        if (point[1] < minLng) minLng = point[1];
-        if (point[1] > maxLng) maxLng = point[1];
-      });
-    });
-    if (!isFinite(minLat)) {
-      minLat = maxLat = street.lat;
-      minLng = maxLng = street.lng;
-    }
-
-    var box = { minLat: minLat, maxLat: maxLat, minLng: minLng, maxLng: maxLng };
-    boundsById[street.id] = box;
-    return box;
   }
 
   /* 1 = ללא העדפה; בין צירים ראשיים בלבד, הארוך מקבל ניקוד מרחק טוב יותר */
@@ -1624,20 +1707,25 @@
     if (map.closePopup) {
       try { map.closePopup(); } catch (e) { /* לא קריטי */ }
     }
-    group.clearLayers();
-    layerById = Object.create(null);
-    metaById = Object.create(null);
+    clearStreetLayers();
     lodAllMode = shouldShowAll();
     mainPriorityMode = usesMainStreetPriority();
+    // הציור המלא כבר לוקח את הצבעים העדכניים, ולכן עדכון צבעים שממתין מיותר
+    if (styleFrame && !areaHighlightTimer) {
+      window.cancelAnimationFrame(styleFrame);
+      styleFrame = 0;
+    }
 
     // סדר הציור הוא חזותי בלבד: בזום נמוך הצירים הראשיים נשארים למעלה
     // מעל הרשת הצפופה, ובזום רגיל סמטה מקומית נשארת גלויה מעל ציר ארוך.
-    var drawOrder = streetsCache.slice().sort(function (a, b) {
-      var diff = streetLength(a) - streetLength(b);
-      return mainPriorityMode ? diff : -diff;
+    var drawOrder = streetsCache.map(function (street) {
+      return { street: street, length: streetLength(street) };
+    }).sort(function (a, b) {
+      return mainPriorityMode ? a.length - b.length : b.length - a.length;
     });
 
-    drawOrder.forEach(function (street) {
+    drawOrder.forEach(function (item) {
+      var street = item.street;
       // LOD: בזום נמוך — לדלג על רחובות שלא ביקרנו בהם (חוץ מהכרטיס הפתוח)
       if (!lodAllMode && !isVisited(street.id) && (!popupToRestore || street.id !== popupToRestore.id) && (!selectedCard || street.id !== selectedCard.id)) return;
 
@@ -1938,6 +2026,14 @@
     map.once("unload", function () { phoneScreen.removeListener(place); });
   }
 
+  /** מתאים את המפה למידות המכל. אם הן לא השתנו אין מה לעשות: ציור מלא נוסף רק מעכב את הפתיחה. */
+  function fitMapSize() {
+    if (!map) return;
+    var before = map.getSize();
+    map.invalidateSize({ animate: false });
+    if (!map.getSize().equals(before)) map.panBy([0, 0], { animate: false });
+  }
+
   function initLeaflet() {
     ensureTileChain();
     resetTileChainState();
@@ -1973,17 +2069,16 @@
     group = window.L.layerGroup().addTo(map);
 
     // תחום התצוגה: נקודות המרכז + כל נקודות הקווים — כולל הגיאומטריה האמתית
-    var points = [];
+    var south = Infinity, west = Infinity, north = -Infinity, east = -Infinity;
     streetsCache.forEach(function (street) {
-      points.push([street.lat, street.lng]);
-      street.paths.forEach(function (polyline) {
-        polyline.forEach(function (point) {
-          points.push([point[0], point[1]]);
-        });
-      });
+      var box = streetBounds(street);
+      south = Math.min(south, box.minLat, street.lat);
+      north = Math.max(north, box.maxLat, street.lat);
+      west = Math.min(west, box.minLng, street.lng);
+      east = Math.max(east, box.maxLng, street.lng);
     });
 
-    var bounds = window.L.latLngBounds(points);
+    var bounds = window.L.latLngBounds([south, west], [north, east]);
 
     if (bounds && bounds.isValid()) {
       // תצוגת פתיחה עירונית: כל ירושלים בזום 12
@@ -2001,11 +2096,7 @@
 
     // ה-canvas נוצר לפני שהמכל קיבל מידות סופיות. invalidateSize לבדו לא מרענן
     // את שכבת ה-canvas; panBy(0,0) מאלץ רינדור מלא אחרי שהמידות התייצבו.
-    window.setTimeout(function () {
-      if (!map) return;
-      map.invalidateSize({ animate: false });
-      map.panBy([0, 0], { animate: false });
-    }, 0);
+    window.setTimeout(fitMapSize, 0);
 
     // שינוי גודל מאוחר (פריסה/מובייל): ליישר את הקנבס בלי לאבד את המיקום
     if (window.ResizeObserver && el.canvas) {
@@ -2016,9 +2107,7 @@
         // מאחדים את הרענונים לפריים אחד כדי לא להרעיד את המפה בזמן גלילה.
         resizeFrame = window.requestAnimationFrame(function () {
           resizeFrame = 0;
-          if (!map) return;
-          map.invalidateSize({ animate: false });
-          map.panBy([0, 0], { animate: false });
+          fitMapSize();
         });
       });
       resizeObserver.observe(el.canvas);
@@ -2627,9 +2716,7 @@
         if (map && map.closePopup) {
           try { map.closePopup(); } catch (error) { /* לא קריטי */ }
         }
-        group.clearLayers();
-        layerById = Object.create(null);
-        metaById = Object.create(null);
+        clearStreetLayers();
       } else if (mode === "fallback") {
         F.proj = [];
         requestFallbackDraw();
@@ -2810,6 +2897,12 @@
   function scheduleInit() {
     var mobile = window.matchMedia && window.matchMedia("(max-width: 620px)").matches;
     if (!mobile || !window.IntersectionObserver || !el.section) {
+      init();
+      return;
+    }
+    // המפה כבר על המסך (כמעט תמיד) — לא מחכים שהדפדפן יודיע על זה
+    var place = el.section.getBoundingClientRect();
+    if (place.height && place.top < window.innerHeight + 180 && place.bottom > -180) {
       init();
       return;
     }

@@ -445,13 +445,18 @@
     }
   }, true);
   var topbar = document.querySelector('.topbar');
+  var toolbarBottom = '';
   function measureToolbar() {
-    if (topbar) document.documentElement.style.setProperty('--toolbar-bottom', Math.ceil(topbar.getBoundingClientRect().bottom) + 'px');
+    if (!topbar) return;
+    var bottom = Math.ceil(topbar.getBoundingClientRect().bottom) + 'px';
+    /* משתנה על שורש הדף מחשב מחדש את העיצוב של כולו — רק כשהערך באמת השתנה */
+    if (bottom !== toolbarBottom) document.documentElement.style.setProperty('--toolbar-bottom', toolbarBottom = bottom);
   }
   if (topbar && typeof window.ResizeObserver === 'function') new window.ResizeObserver(measureToolbar).observe(topbar);
   var toast = document.getElementById('toast');
   if (toast && typeof window.ResizeObserver === 'function') {
     new window.ResizeObserver(function () {
+      if (toast.hidden) return; /* הגובה נחוץ רק כשההודעה מוצגת */
       document.documentElement.style.setProperty('--phone-toast-height', toast.offsetHeight + 'px');
     }).observe(toast);
   }
@@ -608,4 +613,7 @@
 
   syncToggle(listToggle, railIsOpen());
   syncToggle(infoToggle, drawerIsOpen());
+
+  /* app.js מחכה להודעה הזאת כדי לבנות את הרשימה פעם אחת, במקום הסופי שלה */
+  document.dispatchEvent(new CustomEvent("jlm-ui-ready"));
 })();

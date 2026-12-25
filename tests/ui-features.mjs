@@ -72,10 +72,11 @@ function scenario(label, viewport, fn, options = {}) {
   });
 }
 
-const names = page => page.locator('#street-list .street__name').allInnerTexts();
+// textContent: rows below the screen are not laid out (content-visibility), and innerText is empty for them.
+const names = page => page.locator('#street-list .street__name').allTextContents();
 const journal = page => page.evaluate(key => localStorage.getItem(key), KEY);
 const goTo = async (page, center, zoom) => {
-  await page.evaluate(([c, z]) => window.JLMMap.leaflet().setView(c, z, { animate: false }), [center, zoom]);
+  await page.evaluate(([c, z]) => { window.JLMMap.leaflet().setView(c, z, { animate: false }); }, [center, zoom]);
 };
 /** How much of the building canvas is painted, and how much of it is blue (visited streets). */
 const painted = page => page.evaluate(() => {

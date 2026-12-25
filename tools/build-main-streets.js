@@ -101,9 +101,7 @@ function parallelTierAt(lat, lng, directionX, directionY) {
 }
 
 /* ---------- דגימת רחובות מתוך JLM_GEO ---------- */
-global.window = {};
-require(path.join(root, "assets", "geo.js"));
-const streets = global.window.JLM_GEO.streets;
+const streets = require("./pack-geo.js").loadStreets().JLM_GEO.streets;
 
 function samplesOf(street) {
   const points = [];

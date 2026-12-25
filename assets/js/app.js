@@ -562,7 +562,8 @@
     var visited = countVisited();
     var percent = percentValue(visited, total);
     var streak = streakDays();
-    var rows = sortedAreaList();
+    var areas = computeAreaIndex();
+    var rows = Object.keys(areas).map(function (key) { return areas[key]; });
     var anyAreaDone = rows.some(function (r) { return r.total > 0 && r.visited >= r.total; });
     var manualCount = Object.keys(state.manualCompletions || {}).length;
 
@@ -745,6 +746,9 @@
 
   /** מספרים עם מפריד אלפים — כדי שהספירות יישארו קריאות */
   function formatNumber(value) {
+    /* מספר שלם, כמעט תמיד: בלי toLocaleString, שהקריאה הראשונה אליו מעכבת את פתיחת הרשימה */
+    var text = String(value);
+    if (/^\d+$/.test(text)) return text.replace(/\B(?=(\d{3})+$)/g, ",");
     return Number(value).toLocaleString("he-IL");
   }
 
@@ -847,11 +851,16 @@
 
   /* ---------- סינון ---------- */
 
-  var searchIndex;
+  var searchIndex = null;
   var searchRenderTimer = 0;
 
+  /** האינדקס נבנה רק כשמחפשים: בלי חיפוש הוא לא נחוץ, והבנייה שלו מעכבת את הפתיחה */
+  function currentIndex() {
+    return searchIndex || (searchIndex = Search.createIndex(allStreets()));
+  }
+
   function rebuildIndex() {
-    searchIndex = Search.createIndex(allStreets());
+    searchIndex = null;
   }
 
   function passesStatus(street) {
@@ -863,11 +872,12 @@
 
   function visibleStreets() {
     var query = Search.queryText(filters.query);
+    var index = query ? currentIndex() : null;
     return allStreets().filter(function (street) {
       if (filters.area !== "all" && (street.area || "אחר") !== filters.area) return false;
       if (!passesStatus(street)) return false;
       if (filters.facts && !(window.JLMFacts && window.JLMFacts.has(street.id))) return false;
-      return Search.matches(searchIndex, street, query);
+      return Search.matches(index, street, query);
     });
   }
 
@@ -887,7 +897,7 @@
    */
   function flatStreets() {
     var query = Search.queryText(filters.query);
-    var streets = Search.sorted(visibleStreets(), searchIndex, query, streetSortMode);
+    var streets = Search.sorted(visibleStreets(), query ? currentIndex() : null, query, streetSortMode);
     var value = query ? null : STREET_SORTS[streetSortMode];
     if (!value) return streets;
     /* המיון יציב, ולכן בתוך ערך שווה נשמר סדר האותיות */
@@ -906,9 +916,11 @@
   var metersById = null;
   /** אורך הרחוב במטרים; מחושב פעם אחת לכל הרחובות, כי הגיאומטריה לא משתנה */
   function streetMeters(id) {
+    /* קובץ הגיאומטריה נטען אחרי הרשימה; לפניו אין אורכים, ולא זוכרים את החוסר */
+    if (!window.JLM_GEO) return 0;
     if (!metersById) {
       metersById = Object.create(null);
-      ((window.JLM_GEO && window.JLM_GEO.streets) || []).forEach(function (street) {
+      window.JLM_GEO.streets.forEach(function (street) {
         metersById[street.id] = Geo ? Geo.length(street) : 0;
       });
     }
@@ -1302,9 +1314,12 @@
     );
   }
 
+  var listDrawn = false;
   function renderList() {
-    /* לא לתת לדפדפן לקפוץ בזמן שמחליפים את הרשימה */
-    var scrollY = window.scrollY || 0;
+    /* לא לתת לדפדפן לקפוץ בזמן שמחליפים את הרשימה. בציור הראשון אין מיקום לשמור,
+       וקריאת scrollY הייתה מכריחה את הדפדפן לסדר את הדף פעמיים. */
+    var scrollY = listDrawn ? window.scrollY || 0 : null;
+    listDrawn = true;
 
     var streets = isFlatMode() ? flatStreets() : visibleStreets();
     var result = isFlatMode() ? renderFlatList(streets) : renderAccordion();
@@ -1316,7 +1331,7 @@
 
     updateResultCount(result.count);
 
-    if (Math.abs((window.scrollY || 0) - scrollY) > 1) {
+    if (scrollY !== null && Math.abs((window.scrollY || 0) - scrollY) > 1) {
       window.scrollTo(0, scrollY);
     }
 
@@ -1360,7 +1375,7 @@
   /** חיפוש שלא מצא כלום: שמות דומים, ואפשרות להוסיף את הרחוב לרשימה */
   function searchHelpMarkup(query) {
     if (!query) return "";
-    var close = Search.suggest(allStreets(), searchIndex, Search.queryText(query), 3);
+    var close = Search.suggest(allStreets(), currentIndex(), Search.queryText(query), 3);
     var guesses = close.length
       ? '<span class="empty__guess">התכוונתם ל: ' + close.map(function (street) {
           return '<button type="button" class="btn btn--small" data-action="search-guess" data-name="' + escapeHtml(street.name) + '">' + escapeHtml(street.name) + "</button>";
@@ -1428,18 +1443,33 @@
     leftNote.textContent = " · נשארו " + formatNumber(left);
     el.progressText.appendChild(leftNote);
 
-    var rows = sortedAreaList();
+    var areaCount = Object.keys(computeAreaIndex()).length;
 
     if (el.statsSummary) {
       var streak = streakDays();
       el.statsSummary.textContent =
-        formatNumber(rows.length) + " שכונות ברשימה · " + formatNumber(total) + " רחובות" +
+        formatNumber(areaCount) + " שכונות ברשימה · " + formatNumber(total) + " רחובות" +
         " · רצף ימים: " + streak;
     }
-    if (el.breakdownCount) el.breakdownCount.textContent = "(" + formatNumber(rows.length) + ")";
+    if (el.breakdownCount) el.breakdownCount.textContent = "(" + formatNumber(areaCount) + ")";
     if (el.searchHint) {
-      el.searchHint.textContent = formatNumber(total) + " רחובות · " + formatNumber(rows.length) + " שכונות";
+      el.searchHint.textContent = formatNumber(total) + " רחובות · " + formatNumber(areaCount) + " שכונות";
     }
+
+    detailsPending = booting;
+    if (!booting) renderStatsDetails();
+    /* גם היומן הפתוח מציג את אותם ביקורים */
+    if (journalActive) renderJournal();
+  }
+
+  /* מה שיושב בלשוניות סגורות: פירוט השכונות, ההישגים, רשימות הסינון והיעד היומי.
+     בפתיחת האתר זה נבנה רק ברגע הפנוי הראשון, כדי שהרשימה והמפה יופיעו קודם. */
+  var booting = false;
+  var detailsPending = false;
+
+  function renderStatsDetails() {
+    detailsPending = false;
+    var rows = sortedAreaList();
 
     /* הפירוט המלא (כל השכונות) חי בתוך <details> מקופל — בלי לאבד מידע */
     el.breakdown.innerHTML = rows
@@ -1458,11 +1488,9 @@
       .join("");
 
     renderAchievements();
-    renderAreaOptions();
+    renderAreaOptions(rows);
     /* היעד היומי נספר מאותם ביקורים — מתעדכן עם כל שינוי, לא רק בטעינה */
     renderDailyGoal();
-    /* גם היומן הפתוח מציג את אותם ביקורים */
-    if (journalActive) renderJournal();
   }
 
   /**
@@ -1470,8 +1498,8 @@
    * אחרי שמתחילים לסמן — השכונות שבהן הכי התקדמנו.
    */
 
-  function renderAreaOptions() {
-    var rows = sortedAreaList();
+  /** rows — רשימת השכונות הממוינת של renderStatsDetails, כדי לא למיין אותה פעם נוספת */
+  function renderAreaOptions(rows) {
     var current = filters.area;
 
     el.area.innerHTML = ['<option value="all">כל השכונות (' + formatNumber(allStreets().length) + ")</option>"]
@@ -4187,7 +4215,7 @@
     }
   }
 
-  /* משרטטים שלד, ורק אחרי הפריים הראשון רונדרים את הרשימה המלאה (בלי לחסום את הציור) */
+  /* הרשימה נבנית ברגע ש-ui.js מודיע שהסרגל במקום. ברשת איטית, עד שהוא מגיע, מוצג שלד. */
   if (el.list) {
     buildAchievementsGallery();
     buildJournalToggle();
@@ -4198,25 +4226,40 @@
     /* קישור לרחוב נפתח רק אחרי שהמפה והרשימה מוכנות. בטלפון המפה נטענת מאוחר,
        ובקשה מוקדמת הולכת לאיבוד. אחרי 5 שניות פותחים בכל מקרה, וההודעה הרגילה מסבירה אם אין מפה. */
     var scriptsReady = false;
-    document.addEventListener("DOMContentLoaded", function () { scriptsReady = true; });
+    document.addEventListener("jlm-scripts-ready", function () {
+      scriptsReady = true;
+      /* מי שביקש מיון לפי אורך לפני שקובץ הגיאומטריה הגיע — עכשיו האורכים ידועים */
+      if (streetSortMode === "length") renderList();
+    });
     function openLinkedStreet(triesLeft) {
       var ready = scriptsReady && window.JLMMap && window.JLMMap.isReady();
       if (ready || triesLeft <= 0) gotoStreet(requestedStreet.id);
       else window.setTimeout(function () { openLinkedStreet(triesLeft - 1); }, 50);
     }
 
+    /* Safari בלי requestIdleCallback: השהיה קצרה במקומו */
+    function whenIdle(task) {
+      if (window.requestIdleCallback) window.requestIdleCallback(task, { timeout: 1000 });
+      else window.setTimeout(task, 300);
+    }
+
     var bootRenderDone = false;
     function bootRender() {
       if (bootRenderDone) return;
       bootRenderDone = true;
+      booting = true;
       render();
+      booting = false;
       if (el.loading) el.loading.hidden = true;
       if (constellationStreet && requestedStreet) openLinkedStreet(100);
+      /* ברגע פנוי בונים את מה שבלשוניות הסגורות ומכינים את החיפוש, כדי שגם האות הראשונה תגיב מיד */
+      whenIdle(function () {
+        if (detailsPending) renderStatsDetails();
+        currentIndex();
+      });
     }
-    requestAnimationFrame(function () {
-      requestAnimationFrame(bootRender);
-    });
-    /* גיבוי: בלשונית שאינה נראית requestAnimationFrame מושהה — הרנדר יחול גם בטיימאוט */
+    document.addEventListener("jlm-ui-ready", bootRender);
+    /* גיבוי: גם אם ui.js לא נטען, הרשימה מוצגת */
     window.setTimeout(bootRender, 120);
     bootDailyReminder();
     bootBackupReminder();

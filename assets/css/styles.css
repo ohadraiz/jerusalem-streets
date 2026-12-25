@@ -1,195 +1,4 @@
-:root {
-  color-scheme: light;
-  --stone-50: #fbf8f3;
-  --stone-100: #f4ede2;
-  --stone-200: #e6d9c5;
-  --stone-300: #d3bf9f;
-  --stone-500: #a98a5f;
-  --stone-700: #6f5637;
-  --ink: #241d15;
-  --ink-soft: #5b4c3a;
-  --accent: #b5601f;
-  --accent-text: #8a4512;
-  --accent-soft: #f6e3d3;
-  --good: #2f7d5c;
-  --good-soft: #dff0e7;
-  --visited-on-light: #1849c6;
-  --pending-on-light: #a54811;
-  --map-visited: var(--visited-on-light);
-  --map-pending: var(--pending-on-light);
-  --danger: #a63a2c;
-  --focus: #6b3a0b;
-  --btn-primary-bg: #8a4512;
-  --btn-primary-fg: #ffffff;
-  --btn-primary-hover: brightness(0.9);
-  /* צבע הטקסט על ירוק מלא — משתנה לפי הערכה, כדי שתמיד יעבור AA */
-  --on-good: #ffffff;
-  /* ההתראה (toast) והחגיגה תמיד "הפוך" לדף — צבעים ייעודיים כדי שגם מתארי הכפתורים יישארו נראים */
-  --toast-bg: #241d15;
-  --toast-fg: #fbf8f3;
-  --toast-line: rgba(255, 255, 255, 0.45);
-  --toast-line-strong: #fbf8f3;
-  --toast-hover: rgba(255, 255, 255, 0.16);
-  --star-on: #7a5200;
-  --star-off: #6f5637;
-  /* קו מתאר של פקדים — חייב להיות 3:1 מול הרקע כדי שיהיה ניתן לזהות את הפקד (WCAG 1.4.11) */
-  --line: #9c7d4e;
-  --radius: 14px;
-  --shadow: 0 10px 30px rgba(60, 44, 27, 0.08);
-  --font: "Segoe UI", "Arial Hebrew", "Helvetica Neue", Arial, sans-serif;
-  /* גובה סרגל החיפוש הדביק — מתעדכן מ-JS (ui.js) כדי שיעדי גלילה לא ייכנסו מתחתיו */
-  --sticky-h: 4.5rem;
-}
-
-/* מצב כהה לפי העדפת המערכת — אלא אם המשתמש בחר ידנית "מצב בהיר" */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --stone-50: #17140f;
-    --stone-100: #201c16;
-    --stone-200: #2e2820;
-    --stone-300: #453b2d;
-    --stone-500: #b99a6c;
-    --stone-700: #e3d2b6;
-    --ink: #f3ece1;
-    --ink-soft: #b9ab96;
-    --accent: #e08b3f;
-    --accent-text: #e08b3f;
-    --accent-soft: #3a2817;
-    --good: #6fc39a;
-    --good-soft: #1d3329;
-    --map-visited: #91b8ff;
-    --map-pending: #ffb177;
-    --danger: #e5776a;
-    --focus: #ffcf9e;
-    --btn-primary-bg: #e08b3f;
-    --btn-primary-fg: #171208;
-    --btn-primary-hover: brightness(1.08);
-    --on-good: #17140f;
-    --toast-bg: #f3ece1;
-    --toast-fg: #17140f;
-    --toast-line: #6f6a63;
-    --toast-line-strong: #17140f;
-    --toast-hover: rgba(23, 20, 15, 0.12);
-    --star-on: #f0b83c;
-    --star-off: #b9ab96;
-    --line: #b99a6c;
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-  }
-}
-
-/* בחירה ידנית של המשתמש (כפתור "מצב כהה") — חולף על העדפת המערכת.
-   ההצהרה חייבת להיות זהה להצהרת מצב הכהה שמעלה. */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --stone-50: #17140f;
-  --stone-100: #201c16;
-  --stone-200: #2e2820;
-  --stone-300: #453b2d;
-  --stone-500: #b99a6c;
-  --stone-700: #e3d2b6;
-  --ink: #f3ece1;
-  --ink-soft: #b9ab96;
-  --accent: #e08b3f;
-  --accent-text: #e08b3f;
-  --accent-soft: #3a2817;
-  --good: #6fc39a;
-  --good-soft: #1d3329;
-  --map-visited: #91b8ff;
-  --map-pending: #ffb177;
-  --danger: #e5776a;
-  --focus: #ffcf9e;
-  --btn-primary-bg: #e08b3f;
-  --btn-primary-fg: #171208;
-  --btn-primary-hover: brightness(1.08);
-  --on-good: #17140f;
-  --toast-bg: #f3ece1;
-  --toast-fg: #17140f;
-  --toast-line: #6f6a63;
-  --toast-line-strong: #17140f;
-  --toast-hover: rgba(23, 20, 15, 0.12);
-  --star-on: #f0b83c;
-  --star-off: #b9ab96;
-  --line: #b99a6c;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
-
-/* בחירה ידנית של המשתמש (כפתור "מצב בהיר") — חולף על העדפת המערכת */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --stone-50: #fbf8f3;
-  --stone-100: #f4ede2;
-  --stone-200: #e6d9c5;
-  --stone-300: #d3bf9f;
-  --stone-500: #a98a5f;
-  --stone-700: #6f5637;
-  --ink: #241d15;
-  --ink-soft: #5b4c3a;
-  --accent: #b5601f;
-  --accent-text: #8a4512;
-  --accent-soft: #f6e3d3;
-  --good: #2f7d5c;
-  --good-soft: #dff0e7;
-  --danger: #a63a2c;
-  --focus: #6b3a0b;
-  --btn-primary-bg: #8a4512;
-  --btn-primary-fg: #ffffff;
-  --btn-primary-hover: brightness(0.9);
-  --on-good: #ffffff;
-  --toast-bg: #241d15;
-  --toast-fg: #fbf8f3;
-  --toast-line: rgba(255, 255, 255, 0.45);
-  --toast-line-strong: #fbf8f3;
-  --toast-hover: rgba(255, 255, 255, 0.16);
-  --star-on: #7a5200;
-  --star-off: #6f5637;
-  --line: #9c7d4e;
-  --shadow: 0 10px 30px rgba(60, 44, 27, 0.08);
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font);
-  background: var(--stone-50);
-  color: var(--ink);
-  line-height: 1.6;
-  -webkit-tap-highlight-color: rgba(138, 69, 18, 0.16);
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.skip-link {
-  position: absolute;
-  inset-inline-start: -999px;
-  top: 0;
-  padding: 0.6rem 1rem;
-  background: var(--ink);
-  color: var(--stone-50);
-  z-index: 10;
-  border-radius: 0 0 var(--radius) 0;
-}
-
-.skip-link:focus {
-  inset-inline-start: 0;
-}
+/* styles.css — עיצוב היומן. הצבעים וכללי היסוד ב-base.css, שנטען לפניו. */
 
 .noscript-note {
   max-width: 940px;
@@ -749,9 +558,13 @@ summary,
 }
 
 .breakdown__summary::after {
-  content: "▾";
-  margin-inline-start: auto;
-  color: var(--ink-soft);
+  content: "";
+  width: 0.6em;
+  height: 0.4em;
+  margin-inline: auto 0.1em;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  forced-color-adjust: none;
   transition: transform 160ms ease;
 }
 
@@ -1855,6 +1668,12 @@ summary,
   transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
 
+/* שורות מחוץ לתחום הגלילה לא מחושבות עד שמתקרבים אליהן, ולכן הרשימה נפתחת מהר.
+   השוליים משאירים מקום למסגרת המיקוד של הכפתורים שבקצה השורה. */
+@supports (content-visibility: auto) and (overflow-clip-margin: 8px) {
+  .street { content-visibility: auto; contain-intrinsic-size: auto 57px; overflow-clip-margin: 8px; }
+}
+
 .street.is-visited {
   border-color: var(--map-visited);
   background: color-mix(in srgb, var(--map-visited) 7%, var(--stone-50));
@@ -2247,9 +2066,13 @@ body.dyk-modal-open {
 }
 
 .add-form__title::after {
-  content: "▾";
-  margin-inline-start: auto;
-  color: var(--ink-soft);
+  content: "";
+  width: 0.6em;
+  height: 0.4em;
+  margin-inline: auto 0.1em;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  forced-color-adjust: none;
   transition: transform 160ms ease;
 }
 
@@ -2502,9 +2325,13 @@ body.dyk-modal-open {
 }
 
 .shortcuts__summary::after {
-  content: "▾";
-  margin-inline-start: auto;
-  color: var(--ink-soft);
+  content: "";
+  width: 0.6em;
+  height: 0.4em;
+  margin-inline: auto 0.1em;
+  background: var(--ink-soft);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  forced-color-adjust: none;
   transition: transform 160ms ease;
 }
 
@@ -4195,9 +4022,12 @@ body.app-shell {
   border: 1px solid var(--shell-line); border-radius: 10px;
   color: var(--ink); font-weight: 600; cursor: pointer;
 }
-.app-shell .rail .list-options__summary::after { content: "▾"; margin-inline-start: auto; }
+.app-shell .rail .list-options__summary::after {
+  content: ""; width: 0.6em; height: 0.4em; margin-inline: auto 0.1em;
+  background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); forced-color-adjust: none;
+}
 .app-shell .rail .list-options__summary::-webkit-details-marker { display: none; }
-.app-shell .rail .list-options[open] .list-options__summary::after { content: "▴"; }
+.app-shell .rail .list-options[open] .list-options__summary::after { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .app-shell .rail .list-options__summary:focus-visible { outline: 3px solid var(--shell-focus); outline-offset: 2px; }
 .app-shell .rail .list-options .list-controls { padding-block: 0.45rem; }
 /* A street card plus a fully open options panel would push the list off screen:
@@ -4484,7 +4314,7 @@ body.app-shell {
     position: static; width: auto; height: auto; margin: 0; clip: auto;
     font-size: .82rem; font-weight: 600;
   }
-  .phone-map-credit { display: block; font: 500 .72rem/1.2 Arial, sans-serif; white-space: nowrap; }
+  .phone-map-credit { display: block; font: 500 .72rem/1.2 var(--font); white-space: nowrap; }
   .phone-map-sources { display: block; padding-block: .5rem; border-bottom: 1px solid var(--phone-rule); }
   .phone-map-sources h3 { margin: 0; font-size: 1rem; }
   #map-source-links { text-align: start; font-size: .875rem; }
@@ -4574,7 +4404,7 @@ body.app-shell {
   .app-shell .rail__title { align-self: center; font-size: 1.12rem; padding-inline-start: 23px; pointer-events: none; }
   .app-shell .rail .sheet-handle { z-index: 1; justify-content: start; color: var(--phone-muted); }
   .app-shell .rail .sheet-handle__grip { width: 15px; height: 6px; border-width: 2px 0; border-color: currentColor; border-radius: 0; background: none; }
-  .app-shell #rail-close { grid-area: 1 / 3; border: none; border-radius: 50%; background: var(--phone-tint); color: var(--phone-ink); }
+  .app-shell #rail-close { grid-area: 1 / 3; font-family: inherit; border: none; border-radius: 50%; background: var(--phone-tint); color: var(--phone-ink); }
   .app-shell .rail .sheet-states { grid-area: 1 / 2; align-self: center; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; }
   .app-shell .sheet-states button { flex: none; min-width: 44px; padding-inline: 3px; font-size: .75rem; color: var(--phone-muted); }
   .app-shell .sheet-states button[aria-pressed="true"] { color: var(--phone-ink); background: var(--phone-tint); border-color: var(--phone-rule); box-shadow: none; }
@@ -4629,7 +4459,10 @@ body.app-shell {
 }
 
 .settings-label { display: inline-flex; align-items: center; justify-content: center; gap: .3em; line-height: 1.1; }
-.settings-gear { font: 1.15em/1 "Segoe UI Symbol", sans-serif; }
+/* איורים ולא תווים: סמל כמו גלגל השיניים היה טוען קובץ גופן שלם רק בשבילו, ומעכב את הפתיחה */
+.settings-gear, .topbar__toggle-icon { display: inline-block; line-height: 0; vertical-align: middle; }
+.settings-gear svg { width: 1.15em; height: 1.15em; }
+.topbar__toggle-icon svg { width: .9em; height: .9em; }
 .app-shell .map-popup { gap: .38rem; }
 .app-shell .map-popup .map-popup__title {
   box-sizing: border-box; display: grid; place-items: center; align-self: stretch;

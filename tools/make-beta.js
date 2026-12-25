@@ -33,6 +33,7 @@ const BETA_SCRIPT = '    <script src="assets/js/beta-tools.js" defer></script>\n
 
 /* קובצי האפליקציה שמקבלים עותק מבודד. data.js/geo.js/vendor נשארים משותפים (נתונים, לא קוד). */
 const COPIES = [
+  "css/base.css",
   "css/styles.css",
   "css/pwa.css",
   "css/extras.css",

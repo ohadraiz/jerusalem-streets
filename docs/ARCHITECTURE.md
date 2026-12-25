@@ -39,12 +39,22 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
 - Beside the journal, `store.js` keeps `jlm-street-journal-changes-v1` (`jlm-street-journal-beta-changes-v1` in beta): when each visit, custom street, deleted street and manual completion last changed, or was removed. It prepares for syncing two devices; nothing reads it yet and nothing is sent anywhere. Each entry is `[time, fingerprint]`, or `[time]` once removed; time `0` means the item was there before the record began. Every save compares the whole journal with the record, so changes made by an older version are found too. A missing or damaged journal restarts the record instead of marking everything as removed. The journal from before the first record is kept once under `jlm-street-journal-v1:before-changes`. If storage is full, both are dropped so the journal can be saved. Neither is part of the exported backup file.
 
+## Loading order
+
+Opening speed depends on these; keep them when adding files or styles.
+
+- `app.html` loads the list's files first. The map's files wait in `<template id="map-scripts">` and start downloading only after the list's files arrived, in the order written there; `jlm-scripts-ready` fires on `document` when the last one ran. When the service worker already controls the page they are preloaded at once.
+- `ui.js` fires `jlm-ui-ready`, and `app.js` then draws the list. The closed tabs' content and the search index are built in the first idle moment.
+- `assets/css/base.css` holds the colors and basic rules shared by the landing page and the journal. The landing page does not load `styles.css`. After its own load it prefetches the journal's files, unless data saving is on.
+- `map.js` draws streets with its own light `StreetLine` on Leaflet's canvas instead of one `L.polyline` each. It uses Leaflet's private canvas methods (`_initPath`, `_addPath`, `_removePath`, `_requestRedraw`, `_fillStroke`), so check it when updating Leaflet.
+- List rows use `content-visibility: auto`: `innerText` is empty for rows off screen, so read `textContent`.
+
 ## Data ownership
 
 | Data | Authoritative/current role | Generated or derived role |
 |---|---|---|
 | Street records and stable IDs | `assets/data.js` is the checked-in runtime snapshot | `tools/build-app-data.js` writes it and `assets/geo.js` from three command-line inputs plus seed/retirement rules. Those source inputs are not currently represented by one documented, reproducible in-repository command; do not assume these large outputs can be regenerated from the tracked research folder alone. |
-| Street geometry | `assets/geo.js` is the checked-in runtime geometry; preserve `JLM_GEO`, IDs, and LOD behavior | Produced alongside `assets/data.js` by `tools/build-app-data.js`; input paths are supplied externally. |
+| Street geometry | `assets/geo.js` is the checked-in runtime geometry; preserve `JLM_GEO`, IDs, and LOD behavior | Produced alongside `assets/data.js` by `tools/build-app-data.js`; input paths are supplied externally. `tools/pack-geo.js` writes it packed (coordinate differences; names and places come from `assets/data.js`, so load that file first). In tools and tests read it with `loadStreets()` from that module. |
 | Fact display behavior | `assets/js/dyk-facts.js` is runtime code, not the fact-content database | It fetches the index and street-specific text files. |
 | Accepted “Did You Know?” content | `data/didyouknow/<street-id>.txt` carries runtime fact text and citations; `index.json` selects which IDs are displayed | `tools/research-didyouknow.js` creates/reviews candidates and promotes approved material to text files plus an index. Promotion and research can update many files; inspect the exact status/diff and coordinate with active fact research before running it. |
 | Research evidence | `data/research/` contains inputs, candidate records, reviews, batches, progress, and logs. These are not browser user data. | Cache files may be reproducible, but candidates, review decisions, and evidence are not automatically disposable. Keep them unless individually assessed and explicitly approved for archival/removal. |

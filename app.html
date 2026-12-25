@@ -43,6 +43,7 @@
     />
     <!-- Leaflet מקומי (assets/vendor/leaflet) — כדי שהאפליקציה תעבוד גם מהקובץ המקומי, ללא CDN -->
     <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/styles.css" />
     <link rel="stylesheet" href="assets/css/pwa.css" />
     <link rel="stylesheet" href="assets/css/extras.css" />
@@ -149,11 +150,11 @@
       <div class="topbar__actions">
         <button type="button" class="btn topbar__toggle" id="filter-toggle" aria-controls="panel-filters" aria-expanded="false">סינון</button>
         <button type="button" class="btn topbar__toggle" id="list-toggle" aria-controls="rail" aria-expanded="false">
-          <span class="topbar__toggle-icon" aria-hidden="true">☰</span>
+          <span class="topbar__toggle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 5.5h18M3 12h18M3 18.5h18" /></svg></span>
           <span class="topbar__toggle-label">רשימה</span>
         </button>
         <button type="button" class="btn topbar__toggle" id="info-toggle" aria-label="הגדרות" aria-controls="info-drawer" aria-expanded="false">
-          <span class="settings-label"><span class="settings-gear" aria-hidden="true">⚙︎</span><span class="visually-hidden"> הגדרות</span></span>
+          <span class="settings-label"><span class="settings-gear" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-width="3.4" d="M12 1.5V5M12 19v3.5M1.5 12H5M19 12h3.5M4.6 4.6 7 7M17 17l2.4 2.4M4.6 19.4 7 17M17 7l2.4-2.4" /><circle cx="12" cy="12" r="7" stroke-width="2" /><circle cx="12" cy="12" r="2.4" stroke-width="1.8" /></svg></span><span class="visually-hidden"> הגדרות</span></span>
           <bdi class="phone-map-credit" dir="ltr">© OpenStreetMap</bdi>
         </button>
       </div>
@@ -200,7 +201,7 @@
           <button type="button" class="rail__close" id="rail-close" aria-label="סגירת סרגל הרשימה">×</button>
           <h2 class="rail__title">הרחובות שלי</h2>
           <button type="button" class="sheet-expand" data-sheet-target="half">פתיחת הרחובות</button>
-          <button type="button" class="btn btn--small" id="random-street" title="מציע רחוב שטרם ביקרתם בו" aria-keyshortcuts="r">🎲 רחוב אקראי</button>
+          <button type="button" class="btn btn--small" id="random-street" title="מציע רחוב שטרם ביקרתם בו" aria-keyshortcuts="r"><svg class="btn-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5" /><path stroke-width="3" stroke-linecap="round" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" /></svg> רחוב אקראי</button>
         </div>
 
         <div class="sheet-states" role="group" aria-label="גודל מגירת הרחובות">
@@ -482,20 +483,48 @@
 
     <script src="assets/data.js" defer></script>
     <script src="assets/js/store.js" defer></script>
-    <script src="assets/geo.js" defer></script>
-    <script src="assets/main-streets.js" defer></script>
     <script src="assets/js/street-search.js" defer></script>
     <script src="assets/js/journal-progress.js" defer></script>
     <script src="assets/js/street-geo.js" defer></script>
     <script src="assets/js/prefs.js" defer></script>
     <script src="assets/js/app.js" defer></script>
+    <script src="assets/js/ui.js" defer></script>
+    <!-- מכאן הרשימה כבר עובדת. קובצי המפה הגדולים מתחילים לרדת רק עכשיו: אם הם יורדים יחד עם
+         העיצוב והרשימה, הם מתחלקים איתם ברשת וכל הדף מתעכב. הסדר כאן הוא סדר ההרצה. -->
+    <template id="map-scripts">
+    <script src="assets/geo.js" defer></script>
+    <script src="assets/main-streets.js" defer></script>
     <script src="assets/vendor/leaflet/leaflet.js" defer></script>
     <script src="assets/js/buildings.js" defer></script>
     <script src="assets/js/map.js" defer></script>
     <script src="assets/js/map-tools.js" defer></script>
-    <script src="assets/js/ui.js" defer></script>
     <script src="assets/js/dyk-facts.js" defer></script>
     <script src="assets/js/journal-extras.js" defer></script>
+    </template>
+    <script>
+      /* האתר כבר שמור במכשיר: אין רשת להתחלק בה, ולכן מכינים גם את קובצי המפה מיד */
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        document.getElementById("map-scripts").content.querySelectorAll("script").forEach(function (source) {
+          var hint = document.createElement("link");
+          hint.rel = "preload";
+          hint.as = "script";
+          hint.href = source.getAttribute("src");
+          document.head.appendChild(hint);
+        });
+      }
+    </script>
+    <script type="module">
+      const waiting = [...document.getElementById("map-scripts").content.querySelectorAll("script")];
+      waiting.forEach((source, index) => {
+        const script = document.createElement("script");
+        script.src = source.getAttribute("src");
+        script.async = false;
+        if (index === waiting.length - 1) {
+          script.onload = script.onerror = () => document.dispatchEvent(new CustomEvent("jlm-scripts-ready"));
+        }
+        document.body.append(script);
+      });
+    </script>
     <script src="assets/js/sw-register.js" defer></script>
     <script src="assets/js/pwa.js" defer></script>
   </body>

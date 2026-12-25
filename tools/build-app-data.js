@@ -11,6 +11,7 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
+const { packGeo } = require("./pack-geo.js");
 
 const root = path.resolve(__dirname, "..");
 const streetsPath = process.argv[2];
@@ -336,34 +337,30 @@ const dataJs =
   JSON.stringify({ ...meta, streets: listStreets }, null, 0) +
   ";\n";
 
-const geoJs =
+const geoJs = packGeo(
+  {
+    source: meta.source,
+    collectedAt: meta.updatedAt,
+    streets: withCoords.map((street) => {
+      const copy = {
+        id: street.id,
+        name: street.name,
+        area: street.area,
+        lat: street.lat,
+        lng: street.lng
+      };
+      if (street.paths) copy.paths = street.paths;
+      return copy;
+    })
+  },
   "/**\n" +
   " * גיאומטריית הרחובות לשכבת המפה.\n" +
-  " * paths: מערך פוליליינים, כל נקודה [lat, lng] ב-WGS84.\n" +
+  " * paths: מערך פוליליינים, כל נקודה [lat, lng] ב-WGS84. הקובץ דחוס — ר' tools/pack-geo.js.\n" +
   " * מקור: " + meta.source + "\n" +
   " * ייחוס: " + meta.attribution + "\n" +
-  " */\n" +
-  "window.JLM_GEO = " +
-  JSON.stringify(
-    {
-      source: meta.source,
-      collectedAt: meta.updatedAt,
-      streets: withCoords.map((street) => {
-        const copy = {
-          id: street.id,
-          name: street.name,
-          area: street.area,
-          lat: street.lat,
-          lng: street.lng
-        };
-        if (street.paths) copy.paths = street.paths;
-        return copy;
-      })
-    },
-    null,
-    0
-  ) +
-  ";\n";
+  " */",
+  listStreets
+);
 
 fs.writeFileSync(path.join(root, "assets", "data.js"), dataJs);
 fs.writeFileSync(path.join(root, "assets", "geo.js"), geoJs);

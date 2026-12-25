@@ -38,7 +38,7 @@
     />
     <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
-    <link rel="stylesheet" href="assets/css/styles.css" />
+    <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/landing.css" />
     <style>
       #main { isolation:isolate; position:relative }
@@ -54,6 +54,10 @@
       .l-hero::before { content:""; position:absolute; inset:0; z-index:-1;
         background:linear-gradient(to left,rgba(10,38,33,.91),rgba(10,38,33,.67) 42%,rgba(10,38,33,.09)); }
       @media(prefers-reduced-motion:reduce){ .walk-film { display:none } #main .l-hero { background:#153e36 } }
+      /* חלקים שמתחת למסך לא מחושבים עד שמתקרבים אליהם, ולכן ראש הדף מופיע מהר */
+      @supports (content-visibility:auto) and (overflow-clip-margin:40px) {
+        .film-content > :not(.walk-numbers), .l-footer { content-visibility:auto; contain-intrinsic-size:auto 760px; overflow-clip-margin:40px }
+      }
     </style>
   </head>
   <body class="l-page">
@@ -116,10 +120,29 @@
             if (!timer) timer = setTimeout(stop, 32000);
           });
           motion.addEventListener('change', () => { if (motion.matches) stop(); });
-          if (!motion.matches) {
-            film.src = 'walking-hero-silent.mp4';
-            film.play().catch(() => {});
-          }
+          /* הסרטון כבד: מתחיל רק אחרי שהדף מוכן, ולא יורד בחיבור איטי או במצב חיסכון בנתונים */
+          const net = navigator.connection || {};
+          const light = net.saveData || /2g|3g/.test(net.effectiveType || '');
+          addEventListener('load', () => {
+            if (!motion.matches && !light) {
+              film.src = 'walking-hero-silent.mp4';
+              film.play().catch(() => {});
+            }
+            if (net.saveData || !/^http/.test(location.protocol)) return;
+            /* קובצי היומן יורדים מראש ברקע, כדי שהכניסה אליו מכאן תהיה מיידית יותר */
+            fetch('app.html').then((page) => page.text()).then((html) => {
+              const journal = new DOMParser().parseFromString(html, 'text/html');
+              const later = journal.getElementById('map-scripts');
+              const files = [...journal.querySelectorAll('link[rel="stylesheet"], script[src]')];
+              if (later) files.push(...later.content.querySelectorAll('script'));
+              files.forEach((file) => {
+                const hint = document.createElement('link');
+                hint.rel = 'prefetch';
+                hint.href = file.getAttribute('src') || file.getAttribute('href');
+                document.head.append(hint);
+              });
+            }).catch(() => {});
+          });
         })();
       </script>
       <div class="film-content">

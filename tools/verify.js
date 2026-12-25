@@ -64,14 +64,13 @@ try {
 
 /* ---------- 3. טעינת נתונים ---------- */
 
-function loadWindow(file) {
-  const sandbox = { window: {} };
+/* באותו סדר כמו בדפים: geo.js לוקח שמות ומיקומים מ-data.js */
+const sandbox = { window: {} };
+for (const file of ["assets/data.js", "assets/geo.js"]) {
   vm.runInNewContext(fs.readFileSync(path.join(root, file), "utf8"), sandbox, { filename: file, timeout: 20000 });
-  return sandbox.window;
 }
-
-const data = loadWindow("assets/data.js").JLM_DATA;
-const geo = loadWindow("assets/geo.js").JLM_GEO;
+const data = sandbox.window.JLM_DATA;
+const geo = sandbox.window.JLM_GEO;
 
 check("JLM_DATA קיים", data && Array.isArray(data.streets), data ? data.streets.length + " רחובות" : "חסר");
 check("JLM_GEO קיים", geo && Array.isArray(geo.streets), geo ? geo.streets.length + " רחובות" : "חסר");

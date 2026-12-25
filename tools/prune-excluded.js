@@ -7,20 +7,12 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
-const vm = require("node:vm");
+const { packGeo, loadStreets } = require("./pack-geo.js");
 
 const root = path.resolve(__dirname, "..");
 const dryRun = process.argv.includes("--dry-run");
 
-function loadWindow(file) {
-  const ctx = { window: {} };
-  vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), ctx, { filename: file });
-  return ctx.window;
-}
-
-const data = loadWindow("assets/data.js").JLM_DATA;
-const geo = loadWindow("assets/geo.js").JLM_GEO;
+const { JLM_DATA: data, JLM_GEO: geo } = loadStreets();
 
 const explicit = new Map([
   ["jlm-d36cf7b051", "highway"],
@@ -151,7 +143,7 @@ const nextData = { ...data, updatedAt: retiredAt, streets: remainingData };
 const nextGeo = { ...geo, streets: remainingGeo };
 
 fs.writeFileSync(path.join(root, "assets", "data.js"), dataHeader + "window.JLM_DATA = " + JSON.stringify(nextData) + ";\n", "utf8");
-fs.writeFileSync(path.join(root, "assets", "geo.js"), geoHeader + "window.JLM_GEO = " + JSON.stringify(nextGeo) + ";\n", "utf8");
+fs.writeFileSync(path.join(root, "assets", "geo.js"), packGeo(nextGeo, geoHeader, remainingData), "utf8");
 fs.writeFileSync(path.join(root, "tools", "retired-streets.json"), JSON.stringify(archive, null, 2) + "\n", "utf8");
 
 console.log("נכתבו assets/data.js, assets/geo.js, tools/retired-streets.json");
