@@ -12,12 +12,12 @@ assets/                  Generated data and the icons, screenshots, and vendor f
 assets/beta/             Generated isolated beta copies; do not edit by hand
 data/didyouknow/         Runtime fact index and per-street fact/citation files
 data/buildings/          Generated 3D building tiles (tools/build-buildings.js)
-data/research/           Fact research inputs, candidates, reviews, and progress
-tools/                   Validation, data/fact builders, beta and dashboard tools
+data/research/           Fact research inputs, candidates, reviews, and progress (local only)
+tools/                   Validation, data/fact builders, and beta tools
 tests/                   Read-only automated tests
-docs/                    Guides, agent workflow, research, and historical records
-.opencode/               Active build, review, and gabbai agent configuration
-internal/                Generated internal dashboards and their entry page
+docs/                    Guides; agent workflow, research, and historical records are local only
+.opencode/               Active build, review, and gabbai agent configuration (local only)
+internal/                Internal dashboards and their entry page (local only)
 backups/                 Local recovery copies; ignored by Git and never auto-cleaned
 ```
 
@@ -34,7 +34,7 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `assets/js/buildings.js` draws the 3D building layer on its own canvas between the map tiles and the street lines, from zoom 16. It reads `data/buildings/<x>_<y>.json` (zoom-15 tiles built from OpenStreetMap by `tools/build-buildings.js`). Only about 2% of the buildings have a height in OpenStreetMap; the rest are estimated, and the map says so whenever buildings are shown. Viewed tiles are kept in the `jlm-buildings-v1` cache.
 - `assets/js/map-tools.js` holds the map buttons, location, walk suggestion and street-card extras; `assets/js/journal-extras.js` holds the progress-tab additions. Both reach the journal only through `JLMAPI` and `JLMBus`. The user's location stays in page memory and is never stored, not even as the last map position.
 - `assets/js/prefs.js` keeps small display preferences under `jlm-street-journal-prefs-v1` (`jlm-street-journal-beta-prefs-v1` in beta), apart from the journal and its backup file.
-- `versions.html` is a manually maintained history page. `internal/` contains internal dashboards, not application runtime.
+- `versions.html` is a manually maintained history page. `internal/` contains local-only dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
 
@@ -53,7 +53,7 @@ Research flow: source and manual inputs â†’ per-street candidates and reviews â†
 
 ## Storage and privacy boundaries
 
-- **Public Git repository:** tracked source, documentation, research, and runtime files are publicly readable. Selective website publishing would not make repository content private.
+- **Public Git repository:** tracked source, documentation, and runtime files are publicly readable. Internal material is excluded through `.gitignore`. Selective website publishing would not make repository content private.
 - **GitHub Pages:** the repository contains no checked-in Pages workflow or deployment manifest. With the current root-style Pages setup, files in the published source can be addressed by URL; `robots.txt` and `noindex` are discovery controls, not access controls. Confirm the exact source branch/folder in GitHub settings before changing deployment assumptions.
 - **Local development:** the working tree includes ignored local files and uncommitted work. `backups/` is excluded by `.gitignore`; preserve all existing recovery copies.
 - **Browser storage:** `localStorage` is device/browser-local. It is not in Git, the website, or the Service Worker cache. Exported journal JSON is user data.
@@ -96,7 +96,7 @@ Before a release: run project checks, check generated beta consistency, verify t
 - Keep concise current guides in `docs/`; keep historical decisions available under `docs/agents/archive/` and its index. Do not load boards, research archives, or histories automatically.
 - `AGENTS.md` is the only automatically loaded project instruction file. `opencode.jsonc` points to it and disables unused built-in agents. `docs/agents/HATS.md` is the index for on-demand hats in `docs/agents/hats/`.
 - The active OpenCode roles are `build` (implementation/integration), `review` (independent read-only review), and `gabbai` (release operations only after explicit approval). Domain hats live under `docs/agents/hats/`; load only relevant hats on demand.
-- `docs/agents/`, research files, internal dashboard sources, and generated status/dashboard files remain publicly accessible in the repository and may also be exposed by root-style Pages. Keep secrets and private diagnostics outside the repository. Whether to stop publishing internal material or move to an allowlisted runtime artifact requires a separately approved deployment change.
+- `docs/agents/`, research files, `.opencode/`, `opencode.jsonc`, and the internal dashboards are local only since 2026-12-25: they are ignored by Git and are neither in the public repository nor on the website. Never force-add them.
 
 ## Recommended boundaries (not a migration plan)
 

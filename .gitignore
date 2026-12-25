@@ -23,3 +23,28 @@ data/research/street-list-raw.csv
 
 # Output of the optional local static-copy helper.
 /publish/
+
+# חומר פנימי: נשמר במחשב בלבד ולא במאגר הציבורי. לא להוסיף בכוח (git add -f)
+/.opencode/
+/.playwright-mcp/
+/opencode.jsonc
+/internal/
+/docs/agents/
+/docs/archive/
+/docs/research/
+/docs/TEAMS.md
+/docs/SEO-GEO-AUDIT.md
+/docs/REGRESSION-*.md
+/data/research/
+/agents-dashboard.html
+/agent-vs-subagent.html
+/agent-status.json
+/guli.html
+/project-map.html
+/tasks.html
+/tasks-data.json
+/SUBAGENT_DECISION_FRAMEWORK.md
+/tools/guli-room.js
+/tools/tasks-dashboard.js
+/tools/supermemory-sync.js
+/*.pdf

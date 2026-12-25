@@ -36,6 +36,13 @@ This is the only automatically loaded project instruction file. Other workflow n
 - Use `gabbai` only for release operations, and only after explicit user approval for the specific release action.
 - Never delegate routine implementation, research, testing, beta preparation, or coordination to removed specialist agents.
 
+## Local-only material
+
+- `docs/agents/`, `docs/research/`, `docs/archive/`, `data/research/`, `.opencode/`, `opencode.jsonc`, and the internal dashboards stay on this computer. They are listed in `.gitignore`; never force-add them, because everything tracked here is public.
+- Search tools may skip ignored files: open these files by path.
+- They are no longer versioned. Earlier versions are in `backups/2026-12-25-before-history-cleanup/`.
+- Commit ids changed on 2026-12-25. `commit-map.json` in that folder lists old and new ids.
+
 ## On-demand references
 
 - Repository architecture and data ownership: `docs/ARCHITECTURE.md`
