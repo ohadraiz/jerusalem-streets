@@ -1,12 +1,16 @@
 /**
  * שכבת אחסון: טעינה, שמירה, ניקוי וייבוא/ייצוא של המצב.
  * כל הנתונים נשמרים ב-localStorage תחת מפתח אחד, והם עוברים סניטציה בכל טעינה.
+ * לצידו, במפתח נפרד: מתי כל פריט השתנה או נמחק (הכנה לחיבור בין מכשירים).
  */
 (function (global) {
   "use strict";
 
   // סביבת הבטא (beta.html) משתמשת במפתח נפרד — נתוני הבדיקה לא נוגעים ביומן האמיתי.
   var KEY = global.JLM_BETA ? "jlm-street-journal-beta-v1" : "jlm-street-journal-v1";
+  /* מתי כל פריט השתנה, ועותק חד-פעמי של היומן מלפני שהרישום הזה התחיל */
+  var CHANGES_KEY = KEY.replace(/-v1$/, "-changes-v1");
+  var FIRST_COPY_KEY = KEY + ":before-changes";
   var SCHEMA = 1;
   var MAX_NOTE = 500;
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -165,9 +169,121 @@
   }
 
   function save(state) {
+    var before = readRaw();
+    if (!write(KEY, JSON.stringify(state))) {
+      // אולי נגמר המקום: היומן חשוב מהרישום ומהעותק הישן, אז מפנים אותם ומנסים שוב
+      if (!dropChanges() || !write(KEY, JSON.stringify(state))) return false;
+    }
+    recordChanges(before, state);
+    return true;
+  }
+
+  function write(key, text) {
     try {
-      global.localStorage.setItem(KEY, JSON.stringify(state));
+      global.localStorage.setItem(key, text);
       return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /* ---------- מתי כל פריט השתנה ----------
+     כשיהיו שני מכשירים, צריך לדעת איזה מידע חדש יותר, ואם ביקור שחסר נמחק או שעוד לא הגיע.
+     לכל פריט נשמר [זמן, טביעת אצבע של התוכן]; לפריט שנמחק נשמר [זמן] בלבד.
+     זמן 0 = היה ביומן עוד לפני שהרישום התחיל. היומן עצמו והגיבוי לקובץ לא משתנים.
+     משווים את היומן לרישום בכל שמירה, ולכן גם שינוי שנעשה בגרסה ישנה של האתר מתגלה. */
+
+  var CHANGE_KINDS = ["visited", "custom", "deleted", "manualCompletions"];
+
+  /** FNV-1a: מספיק כדי לזהות שתוכן של פריט השתנה */
+  function fingerprint(value) {
+    var text = JSON.stringify(value);
+    var hash = 0x811c9dc5;
+    for (var i = 0; i < text.length; i++) {
+      hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+    }
+    return (hash >>> 0).toString(36);
+  }
+
+  function eachKind(make) {
+    var out = {};
+    CHANGE_KINDS.forEach(function (kind) { out[kind] = make(kind); });
+    return out;
+  }
+
+  /** טביעת אצבע לכל פריט ביומן. הסניטציה קובעת צורה אחידה, כמו בטעינה הבאה. */
+  function fingerprints(input) {
+    var state = sanitize(input);
+    return eachKind(function (kind) {
+      var items = state[kind];
+      if (kind === "custom") items = byId(items);
+      if (kind === "deleted") items = byId(items.map(function (id) { return { id: id }; }));
+      var out = Object.create(null);
+      Object.keys(items).forEach(function (id) { out[id] = fingerprint(items[id]); });
+      return out;
+    });
+  }
+
+  /** הרישום השמור, או null אם אין כזה או שהוא פגום */
+  function readChanges() {
+    try {
+      var parsed = JSON.parse(global.localStorage.getItem(CHANGES_KEY));
+      if (!isPlainObject(parsed)) return null;
+      return eachKind(function (kind) {
+        var out = Object.create(null);
+        Object.keys(parsed[kind]).forEach(function (id) {
+          if (Array.isArray(parsed[kind][id])) out[id] = parsed[kind][id];
+        });
+        return out;
+      });
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /** מעדכן ברישום רק את מה ששונה מהיומן. now = 0 לפריטים שקדמו לרישום. */
+  function markChanges(log, state, now) {
+    var current = fingerprints(state);
+    // הזמן של פריט תמיד עולה, גם אם השעון במכשיר הוזז לאחור
+    function time(old) { return old ? Math.max(now, old[0] + 1) : now; }
+    CHANGE_KINDS.forEach(function (kind) {
+      var marks = log[kind];
+      Object.keys(current[kind]).forEach(function (id) {
+        if (!marks[id] || marks[id][1] !== current[kind][id]) marks[id] = [time(marks[id]), current[kind][id]];
+      });
+      Object.keys(marks).forEach(function (id) {
+        if (marks[id].length > 1 && !current[kind][id]) marks[id] = [time(marks[id])];
+      });
+    });
+  }
+
+  /** before — מה שהיה שמור לפני השמירה הזאת. כשל כאן לא פוגע ביומן, שכבר נשמר. */
+  function recordChanges(before, state) {
+    try {
+      var stored = parse(before);
+      var log = readChanges();
+      // יומן שנעלם או ניזוק אינו מחיקה: מתחילים רישום חדש במקום לסמן שהכול נמחק
+      if (!log || stored.status !== "ok") {
+        log = eachKind(function () { return Object.create(null); });
+        if (stored.status === "ok") {
+          if (global.localStorage.getItem(FIRST_COPY_KEY) === null) write(FIRST_COPY_KEY, before);
+          markChanges(log, stored.state, 0);
+        }
+      }
+      markChanges(log, state, Date.now());
+      write(CHANGES_KEY, JSON.stringify(log));
+    } catch (error) {
+      /* השמירה הבאה תשלים את הרישום */
+    }
+  }
+
+  /** מוחק את הרישום ואת העותק הראשון. מחזיר true אם היה מה למחוק. */
+  function dropChanges() {
+    try {
+      var had = global.localStorage.getItem(CHANGES_KEY) !== null || global.localStorage.getItem(FIRST_COPY_KEY) !== null;
+      global.localStorage.removeItem(CHANGES_KEY);
+      global.localStorage.removeItem(FIRST_COPY_KEY);
+      return had;
     } catch (error) {
       return false;
     }
@@ -255,6 +371,7 @@
     try {
       global.localStorage.removeItem(KEY);
       global.localStorage.removeItem(KEY + ":corrupt:last");
+      dropChanges();
       return true;
     } catch (error) {
       return false;
@@ -317,6 +434,7 @@
 
   global.JLMStore = {
     KEY: KEY,
+    CHANGES_KEY: CHANGES_KEY,
     emptyState: emptyState,
     load: load,
     save: save,

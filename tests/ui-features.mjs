@@ -291,6 +291,33 @@ scenario('journal: looking around never changes saved data', DESKTOP, async page
   assert.equal(await page.evaluate(() => window.JLMAPI.getStreets().some(s => s.id === 'custom-1') && window.JLMAPI.isDeleted('jlm-4d8aba63cd')), true, 'custom and deleted streets kept');
 }, { journal: JOURNAL });
 
+scenario('journal: when each visit changed is kept beside it, from two tabs', DESKTOP, async (page, context) => {
+  const log = () => page.evaluate(() => JSON.parse(localStorage.getItem(JLMStore.CHANGES_KEY)));
+  const toggle = (tab, id) => tab.evaluate(street => { JLMAPI.toggle(street); }, id);
+  assert.equal(await journal(page), JOURNAL);
+  const second = await context.newPage();
+  await second.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
+  await second.goto(`${base}/${pageName}`, { waitUntil: 'load' });
+  await second.waitForFunction(() => window.JLMMap?.leaflet());
+
+  const started = Date.now();
+  await toggle(page, 'bezalel');
+  await toggle(second, 'agron');
+  await page.waitForFunction(() => JLMAPI.isVisited('agron'));
+  await toggle(page, 'bezalel');
+  await second.waitForFunction(() => !JLMAPI.isVisited('bezalel'));
+
+  const { visited, deleted, custom } = await log();
+  assert.ok(visited.agron.length === 2 && visited.agron[0] >= started, 'a visit from the other tab has a time');
+  assert.ok(visited.bezalel.length === 1 && visited.bezalel[0] >= started, 'a cancelled visit is recorded');
+  for (const id of ['ben-yehuda', 'yafo', 'custom-1']) assert.equal(visited[id][0], 0, `${id} was there before`);
+  assert.deepEqual([deleted['jlm-4d8aba63cd'][0], custom['custom-1'][0]], [0, 0]);
+  const saved = JSON.parse(await journal(page));
+  delete saved.visited.agron;
+  assert.deepEqual(saved, JSON.parse(JOURNAL), 'the rest of the journal is as it was');
+  assert.equal(await page.evaluate(() => localStorage.getItem(JLMStore.KEY + ':before-changes')), JOURNAL, 'the first copy is the old journal');
+}, { journal: JOURNAL });
+
 scenario('journal: sorts, table export, replace and bring back', DESKTOP, async page => {
   await page.click('#list-toggle');
   await page.click('.list-options__summary');

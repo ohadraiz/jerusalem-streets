@@ -222,6 +222,7 @@ if (data && geo) {
 for (const [name, file] of [
   ["Journal domain regression", "journal-domain.test.js"],
   ["מיזוג בין לשוניות", "store-sync.test.js"],
+  ["מתי כל פריט ביומן השתנה", "store-changes.test.js"],
   ["SEO ומספרים בדף הבית", "seo.test.js"],
   ["ניווט ועבודה בלי רשת", "routing.test.js"],
   ["עדכון Service Worker", "sw-upgrade.test.js"],

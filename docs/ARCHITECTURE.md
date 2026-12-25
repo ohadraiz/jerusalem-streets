@@ -37,6 +37,7 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `versions.html` is a manually maintained history page. `internal/` contains local-only dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
+- Beside the journal, `store.js` keeps `jlm-street-journal-changes-v1` (`jlm-street-journal-beta-changes-v1` in beta): when each visit, custom street, deleted street and manual completion last changed, or was removed. It prepares for syncing two devices; nothing reads it yet and nothing is sent anywhere. Each entry is `[time, fingerprint]`, or `[time]` once removed; time `0` means the item was there before the record began. Every save compares the whole journal with the record, so changes made by an older version are found too. A missing or damaged journal restarts the record instead of marking everything as removed. The journal from before the first record is kept once under `jlm-street-journal-v1:before-changes`. If storage is full, both are dropped so the journal can be saved. Neither is part of the exported backup file.
 
 ## Data ownership
 
@@ -70,6 +71,7 @@ node tests/street-geo.test.js
 node tests/routing.test.js
 node tests/ui-smoke.mjs
 node tests/ui-features.mjs
+node tests/store-changes.test.js
 node tests/sw-upgrade.test.js
 node tests/sw-upgrade-browser.test.cjs
 node tools/make-beta.js --check

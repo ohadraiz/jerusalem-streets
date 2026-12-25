@@ -7,11 +7,13 @@ const path = require("node:path");
 
 const code = fs.readFileSync(path.join(__dirname, "..", "assets", "js", "store.js"), "utf8");
 let stored = null;
+const other = new Map();
+const JOURNAL = "jlm-street-journal-v1";
 const window = {
   localStorage: {
-    getItem: () => stored,
-    setItem: (key, value) => { stored = String(value); },
-    removeItem: () => { stored = null; }
+    getItem: (key) => key === JOURNAL ? stored : other.has(key) ? other.get(key) : null,
+    setItem: (key, value) => { if (key === JOURNAL) stored = String(value); else other.set(key, String(value)); },
+    removeItem: (key) => { if (key === JOURNAL) stored = null; else other.delete(key); }
   }
 };
 new Function("window", code)(window);
