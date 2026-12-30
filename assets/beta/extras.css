@@ -92,6 +92,7 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 .map-panel__mark[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
 .map-panel__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .map-panel__actions a, .map-popup__links a { display: inline-flex; align-items: center; text-decoration: none; }
+.map-panel__actions .btn[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
 
 /* ---------- כרטיס הרחוב ---------- */
 .map-popup__extra { margin-top: .5rem; border-top: 1px solid var(--shell-line); }
