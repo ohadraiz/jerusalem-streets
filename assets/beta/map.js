@@ -1604,8 +1604,6 @@
 
   function onLeafletStreetClick(event) {
     if (mode !== "leaflet" || !map || !event || !event.latlng) return;
-    /* בחירת נקודת מסלול (map-tools) פעילה: ההקשה שייכת לה, לא לבחירת רחוב */
-    if (window.JLMRoutePicking) return;
 
     var street = streetAtContainerPoint(map.latLngToContainerPoint(event.latlng));
     if (!street) return;

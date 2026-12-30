@@ -12,7 +12,6 @@
   var Geo = window.JLMStreetGeo;
   var Prefs = window.JLMPrefs;
   var Buildings = window.JLMBuildings;
-  var Routing = window.JLMRouting;
   if (!API || !Geo || !Prefs) return;
 
   var CITY_ZOOM = 12;
@@ -28,7 +27,6 @@
     buildings: '<path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z"/><path d="M3.5 7.4 12 12l8.5-4.6M12 12v9.2"/>',
     locate: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
     walk: '<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M8.6 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.4"/>',
-    route: '<path d="M12 21s-6.5-5.2-6.5-10.2A6.5 6.5 0 0 1 12 4.3a6.5 6.5 0 0 1 6.5 6.5C18.5 15.8 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.1"/>',
     city: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'
   };
 
@@ -92,7 +90,6 @@
       ["buildings", "מבנים בתלת־ממד", toggleBuildings, "b"],
       ["locate", "המיקום שלי", toggleLocate, "g"],
       ["walk", "הצעה לסיבוב הליכה", suggestWalk, "w"],
-      ["route", "תכנון מסלול", toggleRoute, "p"],
       ["city", "הצגת כל העיר", showCity, "c"]
     ].forEach(function (item) {
       var button = node("button", "map-tools__button");
@@ -107,12 +104,10 @@
       tools[item[0]] = button;
     });
     tools.locate.setAttribute("aria-pressed", "false");
-    tools.route.setAttribute("aria-pressed", "false");
     el.wrap.appendChild(bar);
   }
 
-  /* r תפוס על ידי "רחוב אקראי" (app.js) ופתיחת הרשימה (ui.js), ולכן המסלול מקבל p */
-  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyW: "walk", KeyC: "city", KeyP: "route" };
+  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyW: "walk", KeyC: "city" };
   document.addEventListener("keydown", function (event) {
     var target = event.target;
     if (!map || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -424,217 +419,6 @@
     return url;
   }
 
-  /* ---------- תכנון מסלול ---------- */
-
-  var routeGraph = null;
-  var routeLayers = null;
-  var routePick = null; // "start" | "end" | null — באיזו נקודה המפה מחכה
-  var routeFrom = null;
-  var routeTo = null;
-  var routeMode = "short";
-  var routeResult = null;
-  var routeStreetById = null;
-
-  function ensureRouteGraph() {
-    if (routeGraph) return true;
-    if (!Routing || !window.JLM_ELEV) return false;
-    if (tools.route) tools.route.classList.add("is-busy");
-    try {
-      routeGraph = Routing.buildGraph(locatedStreets(), window.JLM_ELEV.elev || null);
-    } finally {
-      if (tools.route) tools.route.classList.remove("is-busy");
-    }
-    return !!routeGraph;
-  }
-
-  function clearRoute() {
-    routePick = null;
-    window.JLMRoutePicking = false;
-    routeFrom = null;
-    routeTo = null;
-    routeResult = null;
-    if (routeLayers) routeLayers.remove();
-    routeLayers = null;
-    if (tools.route) tools.route.setAttribute("aria-pressed", "false");
-  }
-
-  function routeNoteText() {
-    if (routePick === "start") return "לחצו על המפה לבחירת נקודת התחלה, או השתמשו בכפתורים למטה.";
-    if (routePick === "end") return "נקודת ההתחלה נבחרה. עכשיו לחצו על המפה לבחירת יעד.";
-    if (routeResult) {
-      var text = "כ־" + Geo.metersText(routeResult.meters) + " · עלייה כ־" + routeResult.gain + " מ׳ · ירידה כ־" + routeResult.loss + " מ׳ · כ־" + routeResult.minutes + " דקות";
-      if (routeMode === "gentle") text += " · מסלול עם פחות עליות";
-      if (!routeResult.elevKnown) text += " · הגובה חלקי";
-      return text + ". הרחובות במסלול:";
-    }
-    if (routeFrom && routeTo) return "לא נמצא מסלול ברשת הרחובות שלנו בין הנקודות. אפשר לנווט ב־Google Maps, או לבחור נקודות אחרות.";
-    return "לחצו על המפה לבחירת נקודת התחלה, או השתמשו בכפתורים למטה.";
-  }
-
-  function routeGoogleUrl() {
-    if (!routeFrom || !routeTo) return "#";
-    var pts = routeResult && routeResult.points.length > 1 ? routeResult.points : [[routeFrom.lat, routeFrom.lng], [routeTo.lat, routeTo.lng]];
-    var step = Math.max(1, Math.ceil(pts.length / 22));
-    var picked = [];
-    for (var i = 0; i < pts.length; i += step) picked.push(pts[i]);
-    if (picked[picked.length - 1] !== pts[pts.length - 1]) picked.push(pts[pts.length - 1]);
-    function fmt(p) { return p[0].toFixed(5) + "," + p[1].toFixed(5); }
-    var url = "https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=" + encodeURIComponent(fmt(picked[0])) +
-      "&destination=" + encodeURIComponent(fmt(picked[picked.length - 1]));
-    if (picked.length > 2) url += "&waypoints=" + encodeURIComponent(picked.slice(1, -1).map(fmt).join("|"));
-    return url;
-  }
-
-  function refreshRoutePanel() {
-    if (!panel || panel.kind !== "route") return;
-    var note = panel.root.querySelector(".map-panel__note");
-    if (note) note.textContent = routeNoteText();
-    var list = panel.root.querySelector(".map-panel__list");
-    if (list) {
-      list.replaceChildren();
-      if (routeResult && routeStreetById) {
-        routeResult.streets.forEach(function (id) {
-          var street = routeStreetById[id];
-          if (street) list.appendChild(streetRow({ street: street, detail: street.area }));
-        });
-      }
-    }
-    var shortBtn = panel.root.querySelector("#map-route-short");
-    var gentleBtn = panel.root.querySelector("#map-route-gentle");
-    if (shortBtn) shortBtn.setAttribute("aria-pressed", routeMode === "short" ? "true" : "false");
-    if (gentleBtn) gentleBtn.setAttribute("aria-pressed", routeMode === "gentle" ? "true" : "false");
-    var google = panel.root.querySelector("#map-route-google");
-    if (google) {
-      var show = !!(routeFrom && routeTo);
-      google.hidden = !show;
-      google.style.display = show ? "" : "none";
-      if (show) google.href = routeGoogleUrl();
-    }
-  }
-
-  function drawRouteLayers() {
-    if (routeLayers) routeLayers.remove();
-    routeLayers = window.L.layerGroup().addTo(map);
-    function marker(point, label) {
-      routeLayers.addLayer(window.L.marker(point, {
-        interactive: false, keyboard: false,
-        icon: window.L.divIcon({ className: "map-stop", html: label, iconSize: [28, 28] })
-      }));
-    }
-    if (routeFrom) marker([routeFrom.lat, routeFrom.lng], "א");
-    if (routeTo) marker([routeTo.lat, routeTo.lng], "ב");
-    if (routeResult) {
-      routeLayers.addLayer(window.L.polyline(routeResult.points, { color: "#fff", weight: 11, opacity: 0.85, interactive: false }));
-      routeLayers.addLayer(window.L.polyline(routeResult.points, { color: "#0b7a5b", weight: 6, opacity: 1, interactive: false }));
-    }
-  }
-
-  function computeRoute() {
-    routeResult = null;
-    if (routeFrom && routeTo && ensureRouteGraph()) {
-      routeResult = Routing.route(routeGraph, routeFrom, routeTo, routeMode);
-      if (routeResult) {
-        routeStreetById = Object.create(null);
-        API.getStreets().forEach(function (s) { routeStreetById[s.id] = s; });
-      }
-    }
-    drawRouteLayers();
-    refreshRoutePanel();
-    if (routeResult) {
-      fitAbovePanel(routeResult.points);
-      say(routeNoteText());
-    }
-  }
-
-  function setRouteEndpoint(which, point) {
-    if (which === "start") {
-      routeFrom = point;
-      routeResult = null;
-      routePick = routeTo ? null : "end";
-    } else {
-      routeTo = point;
-      routeResult = null;
-      routePick = routeFrom ? null : "start";
-    }
-    window.JLMRoutePicking = !!routePick;
-    if (routeFrom && routeTo) {
-      computeRoute();
-    } else {
-      drawRouteLayers();
-      refreshRoutePanel();
-      say(routeNoteText());
-    }
-  }
-
-  function onRouteClick(event) {
-    if (!routePick || !event || !event.latlng) return;
-    setRouteEndpoint(routePick, { lat: event.latlng.lat, lng: event.latlng.lng });
-  }
-
-  /** אחרי שנבחרו שתי נקודות אין יותר "מצב בחירה" — הכפתור מחזיר אותו כדי לבחור זוג אחר בהקשה על המפה */
-  function restartRoutePick() {
-    routeFrom = null;
-    routeTo = null;
-    routeResult = null;
-    routePick = "start";
-    window.JLMRoutePicking = true;
-    drawRouteLayers();
-    refreshRoutePanel();
-    say("תכנון מסלול: לחצו על המפה לבחירת נקודת התחלה.");
-  }
-
-  function routeButton(id, label, handler, pressed) {
-    var b = node("button", "btn btn--small", label);
-    b.type = "button";
-    b.id = id;
-    if (pressed !== undefined) b.setAttribute("aria-pressed", pressed ? "true" : "false");
-    b.addEventListener("click", handler);
-    return b;
-  }
-
-  function toggleRoute() {
-    if (panel && panel.kind === "route") { closePanel(true); return; }
-    if (!ensureRouteGraph()) {
-      openPanel({ kind: "message", title: "תכנון מסלול", note: "תכנון מסלול אינו זמין כרגע בדפדפן הזה.", rows: [], opener: tools.route, focus: true });
-      return;
-    }
-    routeFrom = null;
-    routeTo = null;
-    routeResult = null;
-    routePick = "start";
-    window.JLMRoutePicking = true;
-    tools.route.setAttribute("aria-pressed", "true");
-    var google = node("a", "btn btn--small", "ניווט ב-Google Maps ↗");
-    google.id = "map-route-google";
-    google.hidden = true;
-    google.style.display = "none";
-    google.target = "_blank";
-    google.rel = "noopener noreferrer";
-    openPanel({
-      kind: "route", title: "תכנון מסלול", rows: [], opener: tools.route, onClose: clearRoute, focus: true,
-      note: routeNoteText(),
-      actions: [
-        routeButton("map-route-short", "הקצר ביותר", function () { routeMode = "short"; computeRoute(); }, true),
-        routeButton("map-route-gentle", "פחות עליות", function () { routeMode = "gentle"; computeRoute(); }, false),
-        routeButton("map-route-restart", "בחירת נקודות מחדש", restartRoutePick),
-        routeButton("map-route-from-here", "התחלה מהמיקום שלי", function () {
-          if (!here) { say("הפעילו קודם את כפתור המיקום שלי."); return; }
-          setRouteEndpoint("start", { lat: here.lat, lng: here.lng });
-        }),
-        routeButton("map-route-center-from", "התחלה ממרכז המפה", function () {
-          var c = visibleCenter();
-          setRouteEndpoint("start", { lat: c.lat, lng: c.lng });
-        }),
-        routeButton("map-route-center-to", "יעד ממרכז המפה", function () {
-          var c = visibleCenter();
-          setRouteEndpoint("end", { lat: c.lat, lng: c.lng });
-        }),
-        google
-      ]
-    });
-    say("תכנון מסלול: לחצו על המפה לבחירת נקודת התחלה.");
-  }
-
   /* ---------- קנה מידה, ריחוף ומקום אחרון ---------- */
 
   function addScale() {
@@ -767,8 +551,6 @@
     map.on("zoomstart dragstart mouseout", function () { if (hoverLabel) hoverLabel.hidden = true; });
     /* הכלים יושבים מעל המפה כולה, גם מעל הכרטיס. בטלפון אין מקום לשניהם (extras.css). */
     map.on("popupopen popupclose", function (event) { el.wrap.classList.toggle("has-card", event.type === "popupopen"); });
-    /* הקשה לבחירת נקודות מסלול; map.js מדלג על בחירת רחוב בזמן בחירה (JLMRoutePicking) */
-    map.on("click", onRouteClick);
   }
 
   document.addEventListener("jlm-map-ready", function (event) { start(event.detail && event.detail.map); });

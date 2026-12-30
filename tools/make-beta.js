@@ -31,9 +31,7 @@ const BETA_HEAD =
   '    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>';
 const BETA_SCRIPT = '    <script src="assets/js/beta-tools.js" defer></script>\n';
 
-/* קובצי האפליקציה והנתונים שמקבלים עותק מבודד. גם נתוני הרחובות, הגיאומטריה,
-   הגבהים ודירוג הרחובות הראשיים מועתקים גם הם, כדי שבטא עם מאגר מעודכן לא תשנה
-   את האתר הציבורי (שקורא את אותם קבצים מהשורש). vendor/leaflet וקובצי data/ אחרים נשארים משותפים. */
+/* קובצי האפליקציה שמקבלים עותק מבודד. data.js/geo.js/vendor נשארים משותפים (נתונים, לא קוד). */
 const COPIES = [
   "css/base.css",
   "css/styles.css",
@@ -43,7 +41,6 @@ const COPIES = [
   "js/street-search.js",
   "js/journal-progress.js",
   "js/street-geo.js",
-  "js/routing.js",
   "js/prefs.js",
   "js/app.js",
   "js/buildings.js",
@@ -52,11 +49,7 @@ const COPIES = [
   "js/ui.js",
   "js/dyk-facts.js",
   "js/journal-extras.js",
-  "js/sw-register.js",
-  "data.js",
-  "geo.js",
-  "elev.js",
-  "main-streets.js"
+  "js/sw-register.js"
 ];
 
 /* ב-beta אין התקנת PWA: המניפסט מוסר והסקריפט הזה אינו נטען. */
