@@ -181,7 +181,8 @@
     panel = null;
     old.root.remove();
     if (old.onClose) old.onClose();
-    if (restoreFocus && old.opener) old.opener.focus();
+    /* כרטיס רחוב יכול להתחלף בזמן שהחלונית פתוחה, ואז הכפתור שפתח אותה כבר לא קיים */
+    if (restoreFocus && old.opener) (old.opener.isConnected ? old.opener : tools.walk).focus();
   }
 
   function openPanel(options) {
@@ -352,7 +353,7 @@
       });
     })).then(function () {
       planner = window.JLMPlanner({
-        map: map, node: node, say: say, openPanel: function (options) { options.opener = tools.walk; openPanel(options); },
+        map: map, node: node, say: say, openPanel: function (options) { options.opener = options.opener || tools.walk; openPanel(options); },
         close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
         here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel,
         street: streetById, isVisited: API.isVisited, streetRow: streetRow
@@ -477,6 +478,18 @@
     navigator.clipboard.writeText(data.url).then(function () { done("הקישור הועתק"); }, function () { done("ההעתקה נכשלה"); });
   }
 
+  /** הכפתור בכרטיס הרחוב: הליכה שמתחילה בו ועוברת אותו כולו */
+  function planButton(street) {
+    if (!geometryById()[street.id]) return null;
+    var button = node("button", "btn map-popup__plan", "תכנון הליכה מכאן");
+    button.type = "button";
+    button.setAttribute("aria-label", "תכנון הליכה מכאן: " + street.name);
+    button.addEventListener("click", function () {
+      withPlanner(function () { planner.open("loop", { id: street.id, name: street.name }, button); });
+    });
+    return button;
+  }
+
   /** נקרא מ-map.js לכל כרטיס רחוב חדש */
   function cardExtras(street) {
     var geo = geometryById()[street.id];
@@ -520,7 +533,7 @@
     return box;
   }
 
-  window.JLMMapTools = { cardExtras: cardExtras, hover: hover, picking: function () { return !!planner && planner.picking(); } };
+  window.JLMMapTools = { cardExtras: cardExtras, planButton: planButton, hover: hover, picking: function () { return !!planner && planner.picking(); } };
 
   /* ---------- חיבור ---------- */
 

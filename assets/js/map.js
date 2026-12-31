@@ -1130,6 +1130,9 @@
       wrap.appendChild(dyk);
     }
 
+    var planWalk = window.JLMMapTools ? window.JLMMapTools.planButton(street) : null;
+    if (planWalk) wrap.appendChild(planWalk);
+
     var extras = window.JLMMapTools ? window.JLMMapTools.cardExtras(street) : null;
     if (extras) wrap.appendChild(extras);
 

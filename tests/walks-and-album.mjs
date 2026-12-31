@@ -186,6 +186,43 @@ scenario('walk: between two points picked on the map', DESKTOP, async page => {
   assert.equal(await page.locator('.map-stop').count(), 0, 'closing clears the map');
 });
 
+scenario('walk: from a street card', DESKTOP, async page => {
+  await openCard(page, 'hillel');
+  const start = page.locator('.map-popup__plan:visible');
+  await start.click();
+  await planned(page);
+  assert.equal((await streets(page))[0], 'הלל');
+  assert.ok(await page.locator('.plan .map-panel__row').first().evaluate(row => row.classList.contains('is-whole')), 'the whole street comes first');
+  assert.match(await page.locator('.plan__settings summary').innerText(), /מרחוב הלל/);
+  await shot(page, 'card-walk-desktop');
+  await page.getByRole('button', { name: 'הצעה אחרת' }).click();
+  await planned(page);
+  assert.equal((await streets(page))[0], 'הלל', 'another offer still starts there');
+  await page.getByRole('button', { name: 'מנקודה לנקודה' }).click();
+  await page.waitForFunction(() => /לאן מגיעים/.test(document.querySelector('.plan__status').textContent));
+  await page.mouse.click(560, 560);
+  await planned(page);
+  assert.ok((await streets(page)).includes('הלל'), 'the route goes through the street');
+  await page.locator('.plan__settings summary').press('Escape');
+  assert.ok(await start.evaluate(button => button === document.activeElement), 'focus returns to the card');
+  await page.click('#map-tool-walk');
+  await planned(page);
+  assert.doesNotMatch(await page.locator('.plan__settings summary').innerText(), /הלל/, 'the map button starts afresh');
+});
+
+scenario('walk: from a street card on a phone', PHONE, async page => {
+  await openCard(page, 'hillel');
+  const start = page.locator('.map-popup__plan:visible');
+  await start.scrollIntoViewIfNeeded();
+  await shot(page, 'card-button-phone');
+  await start.click();
+  await planned(page);
+  assert.equal((await streets(page))[0], 'הלל');
+  await page.waitForTimeout(500);
+  await shot(page, 'card-walk-phone');
+  assert.ok(await wide(page));
+});
+
 scenario('walk: first use on a phone, with the whole city on the map', PHONE, async page => {
   await page.click('#map-tool-walk');
   await planned(page);

@@ -101,6 +101,15 @@ const across = Routing.plan(town, { from: pt(0, 0), to: pt(400, 400), meters: 12
 assert.ok(across.meters <= 1320 && across.streets.some((row) => row.whole), "a route with a detour budget: " + across.meters);
 assert.equal(Routing.plan(town, { from: pt(9000, 9000), meters: 2000 }), null);
 
+/* הליכה שמתחילה ברחוב מסוים: עוברים קודם אותו, מהקצה הקרוב לנקודה ועד הקצה השני */
+const led = Routing.plan(town, { from: pt(400, 390), first: "row4", meters: 2000 });
+assert.deepEqual([ids(led)[0], led.streets[0].whole], ["row4", true]);
+assert.ok(Math.abs(led.points[0][1] - pt(400, 0).lng) < 1e-5, "starts at the near end");
+assert.deepEqual(led.points[0], led.points[led.points.length - 1]);
+assert.equal(Routing.plan(town, { from: pt(0, 0), first: "row0", meters: 700 }), null, "a street that does not fit is refused");
+const ledTo = Routing.plan(town, { from: pt(0, 0), first: "row0", to: pt(200, 300), meters: 1200 });
+assert.ok(ids(ledTo)[0] === "row0" && ledTo.streets[0].whole && ledTo.meters <= 1320, "whole street, then on to the target");
+
 console.log("PASS routing synthetic: crossings, T-junctions, gentle detour, disconnected, no-elev");
 
 /* ---------- נתוני אמת ---------- */
@@ -112,6 +121,16 @@ const realGraph = Routing.buildGraph(sandbox.window.JLM_GEO.streets, sandbox.win
 console.log("real graph:", JSON.stringify(realGraph.stats));
 const reach = (() => { const seen = new Set([0]), queue = [0]; while (queue.length) for (const next of realGraph.adj[queue.pop()]) if (!seen.has(next.to)) { seen.add(next.to); queue.push(next.to); } return seen.size; })();
 assert.ok(reach > realGraph.nodes.length * 0.95, "almost the whole city is one network: " + reach + " of " + realGraph.nodes.length);
+const refused = [], broken = [];
+[...Routing.spines(realGraph).values()].forEach((spine, i) => {
+  if (i % 24) return; // כמאה רחובות מכל העיר
+  const at = realGraph.nodes[spine.a];
+  const trip = Routing.plan(realGraph, { from: { lat: at.lat, lng: at.lng }, first: spine.id, meters: 5000, budget: 1 });
+  if (!trip) return refused.push([spine.id, Math.round(spine.len)]);
+  if (trip.streets[0].id !== spine.id || (spine.whole && !trip.streets[0].whole) || trip.meters > 5600) broken.push([spine.id, trip.meters, JSON.stringify(trip.streets[0])]);
+});
+assert.deepEqual(broken, [], "a walk from a street begins with that whole street");
+assert.ok(refused.length <= 8, "streets with no loop from them: " + JSON.stringify(refused));
 const wholeCount = [...Routing.spines(realGraph).values()].filter((spine) => spine.whole).length;
 assert.ok(wholeCount > 1900, "streets that can be walked end to end: " + wholeCount);
 for (const [name, lat, lng] of [["מרכז העיר", 31.7817, 35.2189], ["גילה", 31.7325, 35.187], ["רמות", 31.812, 35.195], ["פסגת זאב", 31.826, 35.243], ["בית הכרם", 31.7795, 35.1895]]) {

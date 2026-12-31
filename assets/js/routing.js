@@ -506,6 +506,7 @@
   /**
    * options: from, to (בלעדיו זה סיבוב שחוזר להתחלה), meters (האורך המבוקש, תקרה), gentle,
    * seen(id) (רחוב שכבר ביקרו בו שווה פחות), avoid(id) (רחוב שלא להציע),
+   * first (רחוב שפותחים בו ועוברים אותו מקצה לקצה; ההתחלה היא הקצה שלו שקרוב ל-from),
    * budget (כמה מילישניות לחפש; אחריהן מסתפקים בטוב ביותר שנמצא).
    *
    * בונים בצעדים: מכל מקום הולכים לרחוב השלם שנותן הכי הרבה ביחס לדרך אליו, כל עוד נשאר
@@ -513,19 +514,21 @@
    */
   function plan(graph, options) {
     var o = options;
-    var start = enter(graph, o.from), end = o.to ? enter(graph, o.to) : start;
+    var lead = o.first ? opening(graph, o.first, o.from) : null;
+    if (o.first && !lead) return null;
+    var start = lead ? lead[0].from : enter(graph, o.from), end = o.to ? enter(graph, o.to) : start;
     if (start < 0 || end < 0) return null;
     var home = search(graph, end, { limit: o.meters * 1.05 });
     if (!home.cost.has(start)) return null;
     var pool = [];
     spines(graph).forEach(function (spine) {
-      if (!spine.whole || spine.len < MIN_STREET_M || spine.len > o.meters * 0.8 || (o.avoid && o.avoid(spine.id))) return;
+      if (spine.id === o.first || !spine.whole || spine.len < MIN_STREET_M || spine.len > o.meters * 0.8 || (o.avoid && o.avoid(spine.id))) return;
       if (home.cost.has(spine.a) && home.cost.has(spine.b)) pool.push(spine);
     });
     var best = null, began = Date.now();
     [[1.3, 1], [2, 1], [0.8, 1], [1.3, 0.6], [2.6, 1.4], [1, 1.5]].forEach(function (balance) {
       if (best && o.budget && Date.now() - began > o.budget) return;
-      var steps = build(graph, start, end, home, pool, o, balance);
+      var steps = build(graph, start, end, home, pool, o, balance, lead);
       if (!steps) return;
       var trip = describe(graph, start, steps);
       var size = Math.max(trip.meters, 1);
@@ -537,7 +540,21 @@
     return best;
   }
 
-  function build(graph, start, end, home, pool, o, balance) {
+  function flip(steps) { return steps.slice().reverse().map(function (step) { return { from: step.to, to: step.from, edge: step.edge }; }); }
+
+  /** הרחוב כולו, מהקצה שקרוב לנקודה ועד הקצה השני */
+  function opening(graph, id, point) {
+    var spine = spines(graph).get(id);
+    if (!spine || !spine.steps.length) return null;
+    var at = project(point.lat, point.lng);
+    function away(index) {
+      var place = project(graph.nodes[index].lat, graph.nodes[index].lng);
+      return Math.hypot(place[0] - at[0], place[1] - at[1]);
+    }
+    return away(spine.a) <= away(spine.b) ? spine.steps : flip(spine.steps);
+  }
+
+  function build(graph, start, end, home, pool, o, balance, lead) {
     var here = start, total = 0, steps = [], used = new Set(), taken = new Set();
     function walk(list) {
       list.forEach(function (step) {
@@ -547,6 +564,10 @@
         total += edge.len;
         here = step.to;
       });
+    }
+    if (lead) {
+      walk(lead);
+      if (!home.cost.has(here) || total + home.meters.get(here) > o.meters) return null;
     }
     for (;;) {
       var found = search(graph, here, { gentle: o.gentle, used: used, limit: Math.max(400, o.meters * 0.2) * (o.gentle ? 2 : 1) });
@@ -570,9 +591,7 @@
       if (!best) break;
       taken.add(best.spine.id);
       walk(trace(found, best.entry));
-      walk(best.turn
-        ? best.spine.steps.slice().reverse().map(function (step) { return { from: step.to, to: step.from, edge: step.edge }; })
-        : best.spine.steps);
+      walk(best.turn ? flip(best.spine.steps) : best.spine.steps);
     }
     if (here !== end) {
       var back = search(graph, here, { gentle: o.gentle, used: used, target: end });
