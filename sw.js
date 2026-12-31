@@ -19,7 +19,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-669f1a27";
+const CACHE_NAME = "jlm-shell-v9-4e529016";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -62,6 +62,9 @@ const PRECACHE = [
   "./assets/js/prefs.js",
   "./assets/js/buildings.js",
   "./assets/js/fog.js",
+  "./assets/js/places.js",
+  "./assets/js/places-panel.js",
+  "./assets/js/address-search.js",
   "./assets/js/gpx.js",
   "./assets/js/gpx-import.js",
   "./assets/js/map.js",

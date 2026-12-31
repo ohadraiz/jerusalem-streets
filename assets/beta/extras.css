@@ -14,6 +14,10 @@
   top: calc(var(--toolbar-bottom, 80px) + 5.5rem + 136px);
   display: flex; flex-direction: column; gap: 6px;
 }
+@media (min-width: 621px) {
+  /* במסך נמוך הטור נשבר לשניים במקום לעלות על המקרא. ltr: הטור השני נפתח ימינה, לתוך המפה */
+  .map-tools { flex-wrap: wrap; direction: ltr; max-height: calc(100% - var(--toolbar-bottom, 80px) - 5.5rem - 136px - 5.2rem); }
+}
 .map-tools__button {
   display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
   border: 1px solid var(--shell-line); border-radius: 12px;
@@ -46,7 +50,7 @@
 .map-legend__toggle[aria-pressed="false"] .map-legend__swatch { opacity: .3; }
 .map-heights-note {
   position: absolute; z-index: 450; margin: 0;
-  inset-inline-end: .6rem; inset-block-end: calc(5.6rem + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: 68px; inset-block-end: calc(5.6rem + env(safe-area-inset-bottom, 0px));
   padding: .3rem .65rem; border: 1px solid var(--stone-300); border-radius: 999px;
   background: var(--stone-50); color: var(--ink); font-size: .75rem;
 }
@@ -123,6 +127,44 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
   display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--shell-line); border-radius: 10px;
   background: var(--shell-surface); color: var(--shell-ink); font: inherit; font-size: 1rem;
 }
+/* ---------- המקומות שלי ---------- */
+.map-place { display: flex; flex-direction: column; align-items: center; color: #fff; }
+.map-place__pin {
+  position: relative; display: grid; place-items: center; box-sizing: border-box; width: 38px; height: 38px; flex: none;
+  border: 2px solid #fff; border-radius: 12px; background: #6a2c91; box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+}
+.map-place__pin::after { content: ""; position: absolute; top: 100%; border: 7px solid transparent; border-top: 9px solid #6a2c91; border-bottom: 0; }
+.map-place__name {
+  position: absolute; top: 100%; max-width: 9rem; margin-top: 3px; padding: .05rem .4rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-radius: 6px; background: #fff; color: #3f1a57; font: 700 .78rem/1.5 var(--font); box-shadow: 0 1px 4px rgba(0, 0, 0, .3);
+}
+.is-far .map-place__name { display: none; }
+.map-place:focus-visible { outline: 3px solid var(--shell-focus); outline-offset: 3px; border-radius: 12px; }
+.map-place--draft { cursor: grab; }
+.map-place--draft .map-place__pin { background: #a0341c; box-shadow: 0 0 0 5px rgba(160, 52, 28, .3), 0 2px 8px rgba(0, 0, 0, .45); }
+.map-place--draft .map-place__pin::after { border-top-color: #a0341c; }
+.places__row.is-current { background: color-mix(in srgb, #6a2c91 14%, transparent); }
+.places__icon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: #6a2c91; color: #fff; }
+.places .btn:has(svg) { display: inline-flex; align-items: center; gap: .35rem; }
+.places__done { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 44px; font-weight: 600; }
+.places__field { display: block; margin-bottom: .5rem; }
+.places__field .plan__label { display: block; }
+.places__field input {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--shell-line); border-radius: 10px;
+  background: var(--shell-surface); color: var(--shell-ink); font: inherit; font-size: 1rem;
+}
+.places__results { margin: 0 0 .4rem; padding: 0; list-style: none; }
+.places__results li + li { border-top: 1px solid color-mix(in srgb, var(--shell-line) 35%, transparent); }
+.places__results .map-panel__name { width: 100%; }
+.places__status { margin-block: .5rem; }
+.places__kinds { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.places__kind {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; min-width: 0; min-height: 52px; padding: 0;
+  border: 1px solid var(--shell-line); border-radius: 10px; background: var(--shell-card); color: var(--shell-ink); font: inherit; font-size: .72rem; cursor: pointer;
+}
+.places__kind[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
+.map-panel:has(.places__save) { scroll-padding-bottom: 4.5rem; } /* שדה בפוקוס לא נשאר מאחורי הכפתורים */
+.places__save { position: sticky; bottom: -.8rem; margin: 0 -.8rem -.8rem; padding: .5rem .8rem .8rem; background: var(--shell-surface); }
 /* ---------- ייבוא מסלול מוקלט ---------- */
 .walk-import__group { margin: 0 0 .6rem; padding: 0; border: 0; }
 .walk-import__group legend { padding: 0; font-size: .92rem; font-weight: 700; }
@@ -205,7 +247,8 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 }
 @media (max-width: 620px) {
   /* בטלפון הרשימה מכסה את חצי המסך: הכלים עוברים לטור שני ליד הזום */
-  .map-tools { left: 62px; top: calc(var(--toolbar-bottom, 112px) + 3rem + 10px); flex-direction: row; }
+  .map-tools { left: 62px; top: calc(var(--toolbar-bottom, 112px) + 3rem + 10px); flex-flow: row wrap; gap: 4px; max-width: calc(100% - 66px); }
+  .map-tools__button { width: 44px; height: 44px; }
   .app-shell .leaflet-control-scale { display: none; }
   .map-panel {
     left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(50dvh, 32rem); max-height: none;

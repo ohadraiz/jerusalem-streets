@@ -100,6 +100,7 @@ https://www.google.com/maps/search/?api=1&query=<lat>,<lng>
 | `israel-and-palestine-latest.osm.pbf` | הפקת שלושת קובצי הקלט | [Geofabrik](https://download.geofabrik.de/asia/israel-and-palestine.html) | לא. רק התאריך ידוע |
 | `jlm_streets_v2.json`, `jlm_seed_map.json`, `osm-paths.json` | `tools/build-app-data.js` | הופקו מהקובץ שלמעלה | לא |
 | תשובות Overpass של מבנים | `tools/build-buildings.js` | השאילתה כתובה בראש הכלי | לא |
+| תשובת Overpass של מספרי בתים | `tools/build-addresses.js` | השאילתה כתובה בראש הכלי. הקובץ הנוכחי הוא מ־31 בדצמבר 2026 | לא |
 | אריח גבהים N31/E035 | `tools/build-elevation.js` | הכתובת כתובה בראש הכלי | לא |
 
 הורדה ובדיקה של קובץ המפה:

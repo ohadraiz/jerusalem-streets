@@ -491,6 +491,7 @@
               <li><kbd>r</kbd> — רחוב אקראי (מתוך השכונה שנבחרה בסינון)</li>
               <li><kbd>b</kbd> — מבנים בתלת־ממד</li>
               <li><kbd>g</kbd> — המיקום שלי</li>
+              <li><kbd>h</kbd> — המקומות שלי: בית, עבודה ומקומות נוספים</li>
               <li><kbd>w</kbd> — תכנון הליכה: סיבוב שחוזר להתחלה</li>
               <li><kbd>p</kbd> — תכנון הליכה: מסלול בין שתי נקודות</li>
               <li><kbd>f</kbd> — ערפל: רק סביב הרחובות שביקרתם בהם</li>
@@ -534,6 +535,7 @@
     <script src="assets/vendor/leaflet/leaflet.js" defer></script>
     <script src="assets/js/buildings.js" defer></script>
     <script src="assets/js/fog.js" defer></script>
+    <script src="assets/js/places.js" defer></script>
     <script src="assets/js/album.js" defer></script>
     <script src="assets/js/photo-viewer.js" defer></script>
     <script src="assets/js/map.js" defer></script>
@@ -547,6 +549,11 @@
     <script src="assets/js/routing.js" defer></script>
     <script src="assets/js/trip-view.js" defer></script>
     <script src="assets/js/planner.js" defer></script>
+    </template>
+    <!-- המקומות שלי: החלונית וחיפוש הכתובת. הסימנים עצמם (places.js) מוצגים מיד עם המפה -->
+    <template id="places-scripts">
+    <script src="assets/js/address-search.js" defer></script>
+    <script src="assets/js/places-panel.js" defer></script>
     </template>
     <!-- ייבוא מסלול מוקלט: גם הוא נטען רק בשימוש הראשון -->
     <template id="gpx-scripts">

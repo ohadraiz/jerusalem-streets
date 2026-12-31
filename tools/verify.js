@@ -44,6 +44,9 @@ const jsFiles = [
   "assets/js/app.js",
   "assets/js/buildings.js",
   "assets/js/fog.js",
+  "assets/js/places.js",
+  "assets/js/places-panel.js",
+  "assets/js/address-search.js",
   "assets/js/gpx.js",
   "assets/js/gpx-import.js",
   "assets/js/map.js",
@@ -283,7 +286,8 @@ for (const [name, file] of [
   ["מעבר לכתובת אחרת", "move-address.test.js"],
   ["אורך, מרחק וחיפוש", "street-geo.test.js"],
   ["שרת הפיתוח", "serve.test.js"],
-  ["ייבוא מסלול מוקלט", "gpx.test.js"]
+  ["ייבוא מסלול מוקלט", "gpx.test.js"],
+  ["המקומות שלי וחיפוש כתובת", "places.test.js"]
 ]) {
   try {
     execFileSync(process.execPath, [path.join(root, "tests", file)], { stdio: "pipe" });

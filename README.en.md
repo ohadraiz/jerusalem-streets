@@ -27,6 +27,7 @@ npm run stamp      # after changing files: the version fingerprint in sw.js
 - An interactive map showing streets and visit state, with links to Google Maps.
 - Walk planning: a loop of a chosen length that returns to its start, or a route between two points. Suggestions prefer whole streets and streets you have not visited, and show distance, time, climb, descent, and an elevation line.
 - Import of a recorded track (GPX) from a watch or running app: the site suggests which streets to mark and marks only what you approve. The file is read on the device and is not sent.
+- My places: mark your home, work and other places on the map, by address or by touch. The address is looked up on the device and never sent, and places are not part of the backup file.
 - Fog mode: the map is covered and opens only around streets you have visited. A 3D building layer when zoomed in.
 - Photo album (`gallery.html`) by street, loop, route, and day, with small photos on each street card. Stored only on the device, with ZIP backup and restore.
 - Statistics, neighborhood progress and milestones, achievements, and manual neighborhood completion.
@@ -94,7 +95,10 @@ assets/js/app.js          journal, search, filter, and statistics logic
 assets/js/store.js        storage, sanitization, backup, and import/export
 assets/js/user.js         separates the users of one device
 assets/js/map.js          map and tile layers
-assets/js/map-tools.js    map buttons: 3D, location, walk, fog
+assets/js/map-tools.js    map buttons: 3D, location, my places, walk, fog
+assets/js/places.js       my places: storage and map pins
+assets/js/places-panel.js  the places panel
+assets/js/address-search.js  address search on the device
 assets/js/buildings.js    3D buildings
 assets/js/fog.js          fog mode
 assets/js/routing.js      loops and routes on the street network
@@ -106,6 +110,7 @@ assets/js/album.js        photo and walk storage (IndexedDB) and its backup
 assets/js/dyk-facts.js    “Did you know?” cards
 data/didyouknow/          facts and sources, one file per street
 data/buildings/           building data, one file per map square
+data/addresses.json       house numbers for address search
 sw.js                     service worker and offline support
 tests/                    tests
 tools/                    build and check tools

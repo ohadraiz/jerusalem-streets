@@ -250,7 +250,7 @@ for (const width of [390, 320]) {
   scenario(`narrow window ${width}px`, { width, height: 740 }, async page => {
     const fits = async when => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no sideways scroll ${when}`);
     await fits('at start');
-    for (const tool of ['buildings', 'locate', 'walk', 'fog', 'city']) {
+    for (const tool of ['buildings', 'locate', 'places', 'walk', 'fog', 'city']) {
       const box = await page.locator(`#map-tool-${tool}`).boundingBox();
       assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `${tool} is a full touch target on screen`);
       assert.ok(await reachable(page, `#map-tool-${tool}`), `${tool} is not covered`);
@@ -497,6 +497,104 @@ scenario('GPX: suggests the streets that were walked, marks only what was approv
   assert.deepEqual(JSON.parse(await journal(page)).visited, JSON.parse(JOURNAL).visited, 'one undo removes it');
   assert.deepEqual(sent, [], 'the file was not sent anywhere');
 }, { journal: JOURNAL });
+
+const placesKey = KEY.replace(/-v1$/, '-places-v1');
+const savedPlaces = page => page.evaluate(key => (JSON.parse(localStorage.getItem(key) || '{}').places || []).map(({ kind, name, address, lat, lng }) => ({ kind, name, address, lat, lng })), placesKey);
+scenario('places: home by address, on the map after a reload, moved, deleted and restored', DESKTOP, async page => {
+  const asked = [];
+  page.on('request', request => asked.push(decodeURIComponent(request.url())));
+  const pins = page.locator('.map-place');
+  await page.keyboard.press('h');
+  await page.getByRole('button', { name: 'הוספת הבית' }).click();
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('.places__status', { hasText: 'עוד לא נבחר מקום' }).waitFor();
+  assert.deepEqual(await savedPlaces(page), [], 'nothing is saved without a spot');
+  await page.getByLabel('כתובת', { exact: true }).fill('רחוב בצלאל 7, ירושלים');
+  await page.locator('.places__results button', { hasText: 'נחלאות' }).first().waitFor();
+  assert.equal(await page.locator('.places__results button').first().locator('strong').innerText(), 'בצלאל 7');
+  await page.keyboard.press('Enter');
+  await page.locator('.map-place--draft').waitFor();
+  assert.deepEqual(await savedPlaces(page), [], 'choosing an address is not saving');
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('.places__row.is-current', { hasText: 'בצלאל 7' }).waitFor();
+  const [home] = await savedPlaces(page);
+  assert.deepEqual([home.kind, home.name, home.address], ['home', 'הבית', 'בצלאל 7']);
+  const near = await page.evaluate(([lat, lng]) => JLMStreetGeo.distance(JLM_GEO.streets.find(street => street.name === 'בצלאל'), lat, lng), [home.lat, home.lng]);
+  assert.ok(near < 60, `the pin is ${near} m from the street`);
+  assert.equal(await page.getByRole('button', { name: 'הוספת הבית' }).count(), 0, 'home is offered once');
+  assert.ok(!asked.some(url => /בצלאל|7,/.test(url)), 'the address was not sent anywhere');
+  assert.equal(await journal(page), JOURNAL, 'the journal did not change');
+
+  await page.reload();
+  await pins.waitFor();
+  assert.equal(await pins.getAttribute('aria-label'), 'הבית, מקום שסימנתם');
+  await pins.focus();
+  await page.keyboard.press('Enter');
+  await page.locator('.places__row.is-current', { hasText: 'הבית' }).waitFor();
+  assert.equal(await page.locator('.leaflet-popup').count(), 0);
+  await page.locator('.places__row .map-panel__name').click();
+  await page.getByRole('button', { name: 'עריכת הבית' }).click();
+  assert.equal(await pins.count(), 1, 'the old pin makes way for the one that is moved');
+  await page.waitForTimeout(300);
+  const box = await page.locator('.map-place--draft .map-place__pin').boundingBox();
+  await page.mouse.move(box.x + 19, box.y + 19);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 120, box.y + 80, { steps: 6 });
+  await page.mouse.up();
+  await page.locator('.places__status', { hasText: 'ליד ' }).waitFor();
+  await page.getByRole('button', { name: 'שמירה' }).click();
+  await page.locator('.places__row', { hasText: 'ליד ' }).waitFor();
+  const [moved] = await savedPlaces(page);
+  assert.ok(Math.abs(moved.lng - home.lng) > 0.0002 && moved.name === 'הבית');
+
+  await page.getByRole('button', { name: 'עריכת הבית' }).click();
+  await page.getByRole('button', { name: 'מחיקה' }).click();
+  await page.locator('.places__done', { hasText: 'נמחק: הבית' }).waitFor();
+  assert.deepEqual([await savedPlaces(page), await pins.count()], [[], 0]);
+  await page.getByRole('button', { name: 'החזרה' }).click();
+  assert.deepEqual(await savedPlaces(page), [moved]);
+  await page.keyboard.press('Escape');
+  await page.locator('.map-panel').waitFor({ state: 'detached' });
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'map-tool-places');
+}, { journal: JOURNAL });
+
+scenario('places: a touch on the map on a phone, a name is needed, no street card opens', { width: 390, height: 740 }, async page => {
+  await goTo(page, REHAVIA, 17);
+  await page.click('#map-tool-places');
+  await page.getByRole('button', { name: 'הוספת מקום' }).click();
+  await page.locator('.places__status', { hasText: 'געו במפה' }).waitFor();
+  const small = await page.evaluate(() => [...document.querySelectorAll('.map-panel button, .map-panel input')].filter(node => { const r = node.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map(node => node.textContent || node.type));
+  assert.deepEqual(small, [], 'full touch targets');
+  assert.ok(await reachable(page, '.places__save .btn--primary'), 'saving is on screen without scrolling');
+  await page.mouse.click(200, 300);
+  await page.locator('.map-place--draft').waitFor();
+  assert.equal(await page.locator('.leaflet-popup, .map-popup').count(), 0);
+  await page.click('.places__save .btn--primary');
+  await page.locator('.places__status', { hasText: 'חסר שם' }).waitFor();
+  assert.deepEqual(await savedPlaces(page), []);
+  await page.keyboard.type('סבתא <b>');
+  await page.locator('.places__kind', { hasText: 'משפחה' }).click();
+  await page.click('.places__save .btn--primary');
+  await page.locator('.places__row strong', { hasText: 'סבתא <b>' }).waitFor();
+  assert.deepEqual((await savedPlaces(page)).map(place => [place.kind, place.name]), [['people', 'סבתא <b>']]);
+  assert.equal(await page.locator('.map-place__name').innerText(), 'סבתא <b>');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll');
+  await page.click('.map-panel__close');
+  await page.mouse.click(120, 330); // the map belongs to the streets again
+  assert.equal(await page.evaluate(() => JLMMapTools.picking()), false);
+});
+
+scenario('places: without the house numbers the street is still found, and the panel says so', DESKTOP, async page => {
+  await page.route('**/data/addresses.json', route => route.abort());
+  await page.click('#map-tool-places');
+  await page.getByRole('button', { name: 'הוספת העבודה' }).click();
+  await page.getByLabel('כתובת', { exact: true }).fill('יפו 97');
+  await page.locator('.places__results', { hasText: 'מספרי הבתים לא נטענו' }).waitFor();
+  await page.locator('.places__results button').first().click();
+  await page.locator('.places__status', { hasText: 'באמצע הרחוב' }).waitFor();
+  await page.getByLabel('כתובת', { exact: true }).fill('אין רחוב כזה');
+  await page.locator('.places__results', { hasText: 'לא מצאנו רחוב כזה' }).waitFor();
+});
 
 scenario('welcome back: a street marked in the first second keeps its undo button', DESKTOP, async page => {
   await page.evaluate(() => sessionStorage.clear());
