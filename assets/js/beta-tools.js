@@ -15,7 +15,8 @@
   var deviceMode = params.get("device") === "1";
 
   var CSS = [
-    ".beta-badge{position:fixed;inset-block-start:10px;inset-inline-end:10px;z-index:9998;",
+    /* מתחת לסרגל, ליד ההתקדמות: בפינה עצמה היא כיסתה את כפתור ההגדרות */
+    ".beta-badge{position:fixed;inset-block-start:104px;inset-inline-end:230px;z-index:9998;",
     "display:inline-flex;align-items:center;min-height:44px;gap:.35rem;padding:.3rem .6rem;border-radius:999px;",
     "background:#2a211b;color:#f7efe6;border:1px solid #6b5241;font:600 .78rem/1.2 system-ui,sans-serif;",
     "text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}",
@@ -158,7 +159,7 @@
         setStatus("הייבוא נכשל: " + parsed.error);
         return;
       }
-      if (!window.JLMStore.save(parsed.state)) {
+      if (!window.JLMStore.save(parsed.state, { replace: true })) {
         setStatus("שמירת המצב המיובא נכשלה.");
         return;
       }

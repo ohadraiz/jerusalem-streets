@@ -7,9 +7,11 @@
   "use strict";
 
   // סביבת הבטא (beta.html) משתמשת במפתח נפרד — נתוני הבדיקה לא נוגעים ביומן האמיתי.
-  var KEY = global.JLM_BETA ? "jlm-street-journal-beta-v1" : "jlm-street-journal-v1";
+  // לכל משתמש במכשיר מפתחות משלו (user.js). בלי משתמשים, ובבדיקות, אלה המפתחות הרגילים.
+  function scope(key) { return global.JLMUser ? global.JLMUser.scope(key) : key; }
+  var KEY = scope(global.JLM_BETA ? "jlm-street-journal-beta-v1" : "jlm-street-journal-v1");
   /* מתי כל פריט השתנה, ועותק חד-פעמי של היומן מלפני שהרישום הזה התחיל */
-  var CHANGES_KEY = KEY.replace(/-v1$/, "-changes-v1");
+  var CHANGES_KEY = scope(global.JLM_BETA ? "jlm-street-journal-beta-changes-v1" : "jlm-street-journal-changes-v1");
   var FIRST_COPY_KEY = KEY + ":before-changes";
   var SCHEMA = 1;
   var MAX_NOTE = 500;
@@ -189,6 +191,7 @@
 
   /** changedAt — הזמן שנרשם לכל פריט שהשתנה בשמירה הזאת */
   function commit(state, changedAt, replace) {
+    if (global.JLMUser && !global.JLMUser.exists()) return false; // נמחק בלשונית אחרת: לא מחזירים את היומן שלו
     var before = readRaw();
     var stored = parse(before);
     if (stored.status === "newer" && !(replace && backup(before))) return false;

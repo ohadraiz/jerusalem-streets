@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#070b16" />
+  <title>בטא: המפה המוארת — ירושלים ברגל</title>
+  <meta name="description" content="ירושלים בלילה: כל רחוב שהלכתם בו נדלק. ציר זמן שמראה איך האור התפשט בעיר, חיפוש רחוב ותמונה לשיתוף." />
+  <script>if (new URLSearchParams(location.search).get("beta") === "1") window.JLM_BETA = true;</script>
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="assets/beta/constellation.css" />
+  <script src="assets/beta/data.js" defer></script>
+  <script src="assets/beta/geo.js" defer></script>
+  <script src="assets/beta/user.js" defer></script>
+  <script src="assets/beta/store.js" defer></script>
+  <script src="assets/beta/street-geo.js" defer></script>
+  <script src="assets/beta/street-search.js" defer></script>
+  <script src="assets/vendor/leaflet/leaflet.js" defer></script>
+  <script src="assets/beta/constellation.js" defer></script>
+</head>
+<body>
+  <p style="position:fixed;z-index:2000;top:0;left:50%;margin:0;padding:0 .7rem .1rem;transform:translateX(-50%);border-radius:0 0 8px 8px;background:#7a2e8f;color:#fff;font:700 12px/1.6 Arial,sans-serif;pointer-events:none">בטא</p>
+  <a class="skip-link" href="#constellation-map">דלגו למפה</a>
+
+  <header class="top">
+    <div class="top__title">
+      <h1 id="page-title">ירושלים שלי, מוארת</h1>
+      <p id="map-progress" class="top__numbers"></p>
+    </div>
+    <nav class="top__actions" aria-label="פעולות">
+      <button type="button" class="tool" id="search-toggle" aria-expanded="false" aria-controls="search-panel">חיפוש</button>
+      <button type="button" class="tool" id="save-image" hidden>תמונה לשיתוף</button>
+      <a class="tool" id="journal-link" href="beta.html">ליומן</a>
+    </nav>
+  </header>
+
+  <main id="constellation-map" tabindex="-1" aria-label="המפה המוארת">
+    <div id="base-map" role="region" aria-label="מפת ירושלים בלילה. החצים מזיזים את המפה, ופלוס ומינוס משנים את הזום." tabindex="0"></div>
+
+    <section class="search" id="search-panel" aria-label="חיפוש רחוב או שכונה" hidden>
+      <label for="street-input">רחוב או שכונה</label>
+      <input id="street-input" type="text" autocomplete="off" enterkeyhint="search" placeholder="למשל: עמק רפאים" aria-describedby="search-count" />
+      <p id="search-count" class="search__count" role="status"></p>
+      <ul id="search-results" class="search__results"></ul>
+    </section>
+
+    <section class="card" id="street-card" aria-live="polite" hidden></section>
+
+    <section class="empty" id="empty" aria-labelledby="empty-title" hidden>
+      <h2 id="empty-title">העיר עוד חשוכה</h2>
+      <p>כל רחוב שתסמנו ביומן יידלק כאן.</p>
+      <div class="empty__actions">
+        <a class="tool tool--main" id="empty-link" href="beta.html">לסמן רחוב ראשון</a>
+        <button type="button" class="tool" id="demo">לראות דוגמה</button>
+      </div>
+    </section>
+
+    <section class="time" id="time" aria-label="איך האור התפשט בעיר" hidden>
+      <button type="button" class="tool tool--main" id="play">הצגה מההתחלה</button>
+      <div class="time__track">
+        <p class="time__label" id="time-label"></p>
+        <input type="range" id="time-range" min="0" step="1" aria-label="תאריך במסע" />
+      </div>
+    </section>
+
+    <div class="zoom" role="group" aria-label="זום">
+      <button type="button" class="tool" id="map-zoom-in" aria-label="התקרבות">+</button>
+      <button type="button" class="tool" id="map-zoom-out" aria-label="התרחקות">−</button>
+      <button type="button" class="tool" id="zoom-reset" aria-label="כל העיר"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" /></svg></button>
+    </div>
+  </main>
+
+  <p class="credit"><a href="https://www.openstreetmap.org/copyright" dir="ltr">© OpenStreetMap contributors</a></p>
+  <p id="status" class="visually-hidden" role="status"></p>
+  <noscript><p class="empty">כדי לראות את המפה צריך להפעיל JavaScript בדפדפן.</p></noscript>
+</body>
+</html>

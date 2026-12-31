@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#b5601f" />
+    <title>בטא: האלבום שלי — ירושלים ברגל</title>
+    <meta name="description" content="התמונות, הסיבובים והמסלולים ששמרתם ביומן ירושלים ברגל. הכול נשמר במכשיר שלכם בלבד." />
+    <script>if (new URLSearchParams(location.search).get("beta") === "1") window.JLM_BETA = true;</script>
+    <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="assets/beta/base.css" />
+    <link rel="stylesheet" href="assets/beta/photos.css" />
+    <link rel="stylesheet" href="assets/beta/gallery.css" />
+    <script src="assets/beta/user.js" defer></script>
+    <script src="assets/beta/street-geo.js" defer></script>
+    <script src="assets/beta/album.js" defer></script>
+    <script src="assets/beta/trip-view.js" defer></script>
+    <script src="assets/beta/photo-viewer.js" defer></script>
+    <script src="assets/beta/gallery.js" defer></script>
+    <script src="assets/beta/user-panel.js" defer></script>
+  </head>
+  <body>
+  <p style="position:fixed;z-index:2000;top:0;left:50%;margin:0;padding:0 .7rem .1rem;transform:translateX(-50%);border-radius:0 0 8px 8px;background:#7a2e8f;color:#fff;font:700 12px/1.6 Arial,sans-serif;pointer-events:none">בטא</p>
+    <a class="g-skip" href="#main">דלגו לאלבומים</a>
+    <header class="g-top">
+      <a class="g-back" id="journal-link" href="beta.html">→ חזרה ליומן</a>
+      <h1 data-user-title="האלבום של ">האלבום שלי</h1>
+      <nav class="g-tabs" id="tabs" aria-label="סוגי אלבומים">
+        <a href="#streets" data-tab="streets">רחובות</a>
+        <a href="#loops" data-tab="loops">סיבובים</a>
+        <a href="#routes" data-tab="routes">מסלולים</a>
+        <a href="#days" data-tab="days">ימים</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="view"><noscript><p>כדי לראות את האלבום צריך להפעיל JavaScript בדפדפן.</p></noscript></div>
+      <p class="g-status" id="status" role="status"></p>
+      <section class="g-backup" id="backup" aria-labelledby="backup-title">
+        <h2 id="backup-title">גיבוי האלבום</h2>
+        <p>התמונות והמסלולים שמורים רק בדפדפן הזה, ולא נשלחים לשום מקום. מחיקת נתוני הדפדפן מוחקת גם אותם, והייצוא של היומן לא כולל אותם. לכן כדאי להוריד גיבוי מדי פעם.</p>
+        <p id="usage" class="g-usage"></p>
+        <div class="g-actions">
+          <button type="button" class="g-button g-button--main" id="backup-button">הורדת גיבוי</button>
+          <button type="button" class="g-button" id="restore-button">שחזור מקובץ גיבוי</button>
+          <input type="file" id="restore-input" accept=".zip,application/zip" aria-label="קובץ גיבוי של האלבום" hidden />
+        </div>
+      </section>
+    </main>
+    <footer class="g-foot">
+      <p>דרכים: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>, ODbL. גבהים: Copernicus DEM GLO-30.</p>
+    </footer>
+  </body>
+</html>
