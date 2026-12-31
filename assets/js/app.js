@@ -3968,6 +3968,7 @@
     }
     var gapText = gap === 2 ? "יומיים" : formatNumber(gap) + " ימים";
     window.setTimeout(function () {
+      if (el.toast && !el.toast.hidden) return; // כבר סימנו משהו: לא מוחקים את כפתור הביטול
       showToast("נעים לראות אתכם שוב! עברו " + gapText + " מאז הסימון האחרון. אפשר להמשיך מכאן.", null);
     }, 800);
   }

@@ -498,6 +498,15 @@ scenario('GPX: suggests the streets that were walked, marks only what was approv
   assert.deepEqual(sent, [], 'the file was not sent anywhere');
 }, { journal: JOURNAL });
 
+scenario('welcome back: a street marked in the first second keeps its undo button', DESKTOP, async page => {
+  await page.evaluate(() => sessionStorage.clear());
+  await page.addInitScript(() => { const wait = setInterval(() => { if (window.JLMAPI) { clearInterval(wait); JLMAPI.toggle('bezalel'); } }, 5); });
+  await page.reload();
+  await page.waitForFunction(() => window.JLMAPI?.isVisited('bezalel'));
+  await page.waitForTimeout(1300); // the greeting is due after 0.8 seconds
+  assert.equal(await page.locator('#toast-undo').isVisible(), true);
+}, { journal: JOURNAL });
+
 scenario('map file: visited streets as lines, without notes', DESKTOP, async page => {
   await page.click('#info-toggle');
   const [file] = await Promise.all([page.waitForEvent('download'), page.click('#export-geojson-btn')]);
