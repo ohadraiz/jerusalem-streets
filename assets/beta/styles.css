@@ -2912,10 +2912,10 @@ body.dyk-modal-open {
 }
 .street__rating { display: flex; gap: 0.15rem; align-items: center; }
 /* כוכב "ריק" (☆) לעומת "מלא" (★) — ההבדל בצורה, לא רק בצבע */
-.street__star { background: transparent; border: 0; padding: 0.1rem 0.2rem; font-size: 1rem; color: var(--star-off); cursor: pointer; line-height: 1; min-width: 28px; min-height: 28px; transition: color 160ms ease; }
+.street__star { background: transparent; border: 0; padding: 0.1rem 0.2rem; font-size: 1rem; color: var(--star-off); cursor: pointer; line-height: 1; min-width: 44px; min-height: 44px; transition: color 160ms ease; }
 .street__star.is-on { color: var(--star-on); }
 .street__moods { display: flex; flex-wrap: wrap; gap: 0.3rem; }
-.street__mood { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--stone-50); color: var(--ink); cursor: pointer; min-height: 30px; }
+.street__mood { font-size: 0.78rem; padding: 0.2rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--stone-50); color: var(--ink); cursor: pointer; min-height: 44px; }
 .street__mood.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
 .street__mood__emoji { font-size: 0.9rem; }
 
@@ -4319,6 +4319,7 @@ body.app-shell {
   .phone-map-sources h3 { margin: 0; font-size: 1rem; }
   #map-source-links { text-align: start; font-size: .875rem; }
   #map-source-links .leaflet-control-attribution {
+    float: none; /* הספרייה מצמידה אותו לשמאל, וכפתורי ההגדרות נדחסו לידו לטור צר */
     position: static; padding: 0; font: inherit; color: inherit; background: transparent;
   }
   #map-source-links a {
@@ -4532,7 +4533,7 @@ body.app-shell {
   box-shadow: 0 10px 28px rgba(0,0,0,.25);
 }
 .app-shell .search-suggestions[hidden], .app-shell .undo-persistent[hidden] { display: none; }
-.app-shell .search-suggestions button {
+.app-shell .search-suggestion {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4548,8 +4549,8 @@ body.app-shell {
   text-align: start;
   cursor: pointer;
 }
-.app-shell .search-suggestions button:hover { background: var(--shell-pill); }
-.app-shell .search-suggestions button:focus-visible { outline: 3px solid var(--accent-text); outline-offset: -3px; }
+.app-shell .search-suggestion:hover { background: var(--shell-pill); }
+.app-shell .search-suggestion[aria-selected="true"] { background: var(--shell-pill); outline: 3px solid var(--accent-text); outline-offset: -3px; }
 .app-shell .search-suggestion__status { font-size: .85rem; font-weight: 600; }
 .app-shell .undo-persistent {
   position: fixed;

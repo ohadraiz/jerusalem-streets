@@ -14,6 +14,7 @@
   var SCHEMA = 1;
   var MAX_NOTE = 500;
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  var MAX_FILE_MB = 5; // יומן מלא, עם הערה ארוכה בכל רחוב, קטן מזה
 
   function isPlainObject(value) {
     return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -44,6 +45,18 @@
     return typeof value === "string" && value.length > 0 && value.length <= 120;
   }
 
+  /** תאריך שקיים בלוח השנה, ולא רק נראה כמו תאריך (2026-02-30) */
+  function isDate(value) {
+    if (typeof value !== "string" || !DATE_RE.test(value)) return false;
+    var date = new Date(value + "T00:00:00Z");
+    return !isNaN(date) && date.toISOString().slice(0, 10) === value;
+  }
+
+  /** יומן שגרסה חדשה יותר של האתר שמרה: ייתכן שיש בו שדות שהגרסה הזאת לא מכירה */
+  function isNewer(input) {
+    return isPlainObject(input) && typeof input.schema === "number" && input.schema > SCHEMA;
+  }
+
   /** ממיר קלט לא אמין (מקומי או מיובא) למצב תקין */
   function sanitize(input) {
     var out = emptyState();
@@ -53,7 +66,7 @@
       Object.keys(input.visited).forEach(function (id) {
         var record = input.visited[id];
         if (!validId(id) || !isPlainObject(record)) return;
-        var date = typeof record.date === "string" && DATE_RE.test(record.date) ? record.date : "";
+        var date = isDate(record.date) ? record.date : "";
         var rating = typeof record.rating === "number" ? Math.max(0, Math.min(5, Math.round(record.rating))) : 0;
          var mood = cleanText(record.mood, 20);
          out.visited[id] = { date: date, note: cleanText(record.note, MAX_NOTE), rating: rating, mood: mood };
@@ -89,7 +102,7 @@
         var rec = input.manualCompletions[area];
         if (!isPlainObject(rec)) return;
         var note = cleanText(rec.note, MAX_NOTE);
-        var completedAt = typeof rec.completedAt === "string" && DATE_RE.test(rec.completedAt) ? rec.completedAt : new Date().toISOString().split("T")[0];
+        var completedAt = isDate(rec.completedAt) ? rec.completedAt : new Date().toISOString().split("T")[0];
         out.manualCompletions[area] = { note: note, completedAt: completedAt };
       });
     }
@@ -116,7 +129,8 @@
 
   /**
    * טוען את המצב ומחזיר גם את מצב האחסון, כדי שהיישום לא ידרוס בשקט נתונים פגומים:
-   * status = "empty" | "ok" | "corrupt" | "unavailable"
+   * status = "empty" | "ok" | "newer" | "corrupt" | "unavailable"
+   * newer — היומן נשמר בגרסה חדשה יותר של האתר: מציגים אותו, ו-save מסרב לדרוס אותו.
    */
   function load() {
     var raw;
@@ -165,21 +179,24 @@
       return { state: emptyState(), status: "corrupt", raw: raw };
     }
 
-    return { state: state, status: "ok", raw: raw };
+    return { state: state, status: isNewer(parsed) ? "newer" : "ok", raw: raw };
   }
 
-  function save(state) {
-    return commit(state, Date.now());
+  /** replace: true — המשתמש אישר להחליף את כל היומן, ולכן מותר לדרוס גם יומן מגרסה חדשה יותר */
+  function save(state, options) {
+    return commit(state, Date.now(), options && options.replace);
   }
 
   /** changedAt — הזמן שנרשם לכל פריט שהשתנה בשמירה הזאת */
-  function commit(state, changedAt) {
+  function commit(state, changedAt, replace) {
     var before = readRaw();
+    var stored = parse(before);
+    if (stored.status === "newer" && !(replace && backup(before))) return false;
     if (!write(KEY, JSON.stringify(state))) {
       // אולי נגמר המקום: היומן חשוב מהרישום ומהעותק הישן, אז מפנים אותם ומנסים שוב
       if (!dropChanges() || !write(KEY, JSON.stringify(state))) return false;
     }
-    recordChanges(before, state, changedAt);
+    recordChanges(before, stored, state, changedAt);
     return true;
   }
 
@@ -276,10 +293,9 @@
     });
   }
 
-  /** before — מה שהיה שמור לפני השמירה הזאת. כשל כאן לא פוגע ביומן, שכבר נשמר. */
-  function recordChanges(before, state, changedAt) {
+  /** before, stored — מה שהיה שמור לפני השמירה הזאת, כטקסט וכמצב. כשל כאן לא פוגע ביומן, שכבר נשמר. */
+  function recordChanges(before, stored, state, changedAt) {
     try {
-      var stored = parse(before);
       var log = readChanges();
       // יומן שנעלם או ניזוק אינו מחיקה: מתחילים רישום חדש במקום לסמן שהכול נמחק
       if (!log || stored.status !== "ok") {
@@ -413,6 +429,13 @@
     return JSON.stringify(state, null, 2);
   }
 
+  /** סיבה לא לקרוא את הקובץ שנבחר, או "" אם הגודל סביר */
+  function fileError(file) {
+    return file.size > MAX_FILE_MB * 1024 * 1024
+      ? "הקובץ גדול מ-" + MAX_FILE_MB + " מגה־בייט, ולכן הוא לא גיבוי של היומן."
+      : "";
+  }
+
   /** מחזיר { ok, state, error } — לא זורק חריגה ודוחה קבצים שאינם גיבוי של היומן */
   function fromJSON(text) {
     var parsed;
@@ -424,6 +447,10 @@
 
     if (!isPlainObject(parsed)) {
       return { ok: false, state: emptyState(), error: "הקובץ אינו במבנה תקין" };
+    }
+
+    if (isNewer(parsed)) {
+      return { ok: false, state: emptyState(), error: "הקובץ נשמר בגרסה חדשה יותר של האתר. רעננו את הדף ונסו שוב." };
     }
 
     var hasVisited = isPlainObject(parsed.visited);
@@ -464,6 +491,7 @@
     backup: backup,
     toJSON: toJSON,
     fromJSON: fromJSON,
+    fileError: fileError,
     sanitize: sanitize
   };
 })(window);

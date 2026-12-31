@@ -200,10 +200,16 @@
       ul.className = "dyk-modal__source-list";
       for (var i = 0; i < fact.source.length; i++) {
         var li = document.createElement("li");
-        var a = document.createElement("a");
-        a.href = fact.source[i];
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        /* המקור מגיע מקובץ טקסט: רק כתובת https הופכת לקישור, וכל דבר אחר מוצג כטקסט */
+        var linked = /^https:\/\//i.test(fact.source[i]);
+        var a = document.createElement(linked ? "a" : "span");
+        if (linked) {
+          a.href = fact.source[i];
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        } else {
+          console.warn("מקור שאינו כתובת https:", fact.source[i]);
+        }
         a.textContent = friendlySourceName(fact.source[i]);
         li.appendChild(a);
         ul.appendChild(li);
