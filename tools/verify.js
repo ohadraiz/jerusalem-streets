@@ -28,6 +28,8 @@ const jsFiles = [
   "assets/data.js",
   "assets/geo.js",
   "assets/elev.js",
+  "assets/js/user.js",
+  "assets/js/user-panel.js",
   "assets/js/store.js",
   "assets/js/street-search.js",
   "assets/js/journal-progress.js",

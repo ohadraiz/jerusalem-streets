@@ -1,0 +1,40 @@
+/* הכניסה לפי שם משתמש (user-panel.js): בדף הבית ובהגדרות של היומן. הצבעים מ-base.css. */
+/* מעל ההתקדמות, במסך הראשי של היומן. בטלפון השם מופיע בקישור שכבר יש שם. */
+.topbar__user { margin: 0; overflow: hidden; color: var(--ink); font-size: .8rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.topbar__user:empty { display: none; }
+@media (max-width: 620px) {
+  .topbar__user { display: none; }
+  .phone-progress-link { overflow: hidden; max-width: 5.4rem; /* כמו "רחובות שביקרתי", כדי ששם האתר יישאר בשורה אחת */ text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.users { color: var(--ink); }
+.users__title { margin: 0; font-size: 1.05rem; line-height: 1.4; overflow-wrap: anywhere; }
+.users__note { margin: .15rem 0 .6rem; color: var(--ink-soft); font-size: .88rem; line-height: 1.5; }
+.users__question { margin: 0 0 .6rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.users__question:focus { outline: none; }
+.users__row { display: flex; flex-wrap: wrap; gap: .45rem; }
+.users__form { display: flex; align-items: end; gap: .45rem; margin-top: .6rem; }
+.users__field { flex: 1 1 9rem; min-width: 0; color: var(--ink-soft); font-size: .82rem; font-weight: 600; }
+.users__field input {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: .2rem; padding: 0 .75rem;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--stone-50); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400;
+}
+.users__button, .users__pick {
+  min-height: 44px; padding: .35rem .95rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--stone-50); color: var(--ink); font: inherit; font-size: .95rem; font-weight: 650; cursor: pointer;
+}
+.users__button:hover, .users__pick:hover { background: var(--accent-soft); }
+.users__button--main { border-color: var(--btn-primary-bg); background: var(--btn-primary-bg); color: var(--btn-primary-fg); }
+.users__button--main:hover { background: var(--btn-primary-bg); filter: var(--btn-primary-hover); }
+.users__button--danger { margin-top: .6rem; border-color: var(--danger); color: var(--danger); }
+.users__pick { max-width: 100%; text-align: start; line-height: 1.25; }
+.users__pick strong, .users__pick span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.users__pick strong { font-weight: 700; } /* לא 900: במשקל הזה אין אותיות עבריות בגופן של Windows */
+.users__pick span { color: var(--ink-soft); font-size: .78rem; font-weight: 400; }
+.users__pick.is-current { border: 2px solid var(--accent); background: var(--accent-soft); }
+.users :is(button, input, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.users__manage { margin-top: .35rem; font-size: .88rem; }
+.users__manage summary { display: flex; align-items: center; min-height: 44px; color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+.users__manage .users__form { margin-top: 0; }
+.users__status { margin: .4rem 0 0; color: var(--accent-text); font-size: .88rem; font-weight: 600; }
+.users__status:empty { display: none; }

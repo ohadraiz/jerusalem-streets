@@ -10,7 +10,7 @@
 
   var CARD_THUMBS = 3;
   var SWIPE_PX = 50;
-  var GALLERY = "gallery.html" + (window.JLM_BETA ? "?beta=1" : "");
+  var GALLERY = window.JLM_BETA ? "beta-gallery.html?beta=1" : "gallery.html";
   var dayFormat = null;
   var ICON_ADD = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><path d="M12 10.5v5.4M9.3 13.2h5.4"/></svg>';
 

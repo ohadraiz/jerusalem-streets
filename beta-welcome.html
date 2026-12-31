@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#153e36" />
+    <title>בטא: ירושלים ברגל — מעקב הליכות ברחובות ירושלים</title>
+    <meta
+      name="description"
+      content="יומן הליכות חינמי ל־2,408 רחובות ב־95 שכונות בירושלים: מסמנים בדרך את הרחובות שצעדתם בהם, מוסיפים תאריך והערה ורואים התקדמות לפי שכונה. ללא הרשמה."
+    />
+    <meta name="author" content="אהד רייז" />
+    <meta name="robots" content="index,follow" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ירושלים ברגל" />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:title" content="ירושלים ברגל — יומן הליכות ברחובות ירושלים" />
+    <meta
+      property="og:description"
+      content="סמנו את הרחובות שכבר הלכתם בהם, עקבו אחרי ההתקדמות לפי שכונה וגלו את הסיפור שמאחורי השמות. 2,408 רחובות, ללא הרשמה."
+    />
+    <meta property="og:url" content="https://ohadraiz.github.io/jerusalem-streets/welcome.html" />
+    <meta property="og:image" content="https://ohadraiz.github.io/jerusalem-streets/assets/screenshots/jlm-desktop.png" />
+    <meta property="og:image:alt" content="צילום מסך של היומן: כותרת, סרגל התקדמות, סינון לפי שכונה וסטטיסטיקות." />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="800" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ירושלים ברגל — יומן הליכות ברחובות ירושלים" />
+    <meta
+      name="twitter:description"
+      content="יומן הליכות ל־2,408 רחובות ב־95 שכונות בירושלים. סימון ביקורים, התקדמות לפי שכונה, ללא הרשמה."
+    />
+    <meta
+      name="twitter:image"
+      content="https://ohadraiz.github.io/jerusalem-streets/assets/screenshots/jlm-desktop.png"
+    />
+    <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
+    <link rel="stylesheet" href="assets/beta/base.css" />
+    <link rel="stylesheet" href="assets/beta/landing.css" />
+    <link rel="stylesheet" href="assets/beta/users.css" />
+    <script src="assets/beta/user.js" defer></script>
+    <script src="assets/beta/user-panel.js" defer></script>
+    <style>
+      #main { isolation:isolate; position:relative }
+      .walk-film { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; pointer-events:none }
+      .film-content { --paper:color-mix(in srgb,var(--stone-50) 95%,transparent); background:color-mix(in srgb,var(--stone-50) 38%,transparent); display:flow-root }
+      .film-content .l-band { background:transparent }
+      .film-content :is(.l-section__head,.l-value__text,.l-stats,.l-privacy>div) { background:var(--paper); padding:clamp(1rem,3vw,2rem); border-radius:16px }
+      .film-content .l-section__head { width:fit-content; max-width:100% }
+      .film-content .walk-numbers { padding-block-start:1rem }
+      .film-setting { min-height:44px; padding-inline:.65rem; border:1px solid currentColor; border-radius:1rem; background:var(--stone-50); color:var(--stone-900); cursor:pointer; font:inherit }
+      .film-setting:focus-visible { outline:3px solid currentColor; outline-offset:2px }
+      #main .l-hero { background:transparent }
+      .l-hero__users { max-width:27rem; min-height:11.5rem; box-sizing:border-box; margin-top:1rem; padding:1rem 1.15rem; border-radius:14px; background:color-mix(in srgb,var(--stone-50) 95%,transparent) }
+      .l-hero::before { content:""; position:absolute; inset:0; z-index:-1;
+        background:linear-gradient(to left,rgba(10,38,33,.91),rgba(10,38,33,.67) 42%,rgba(10,38,33,.09)); }
+      @media(prefers-reduced-motion:reduce){ .walk-film { display:none } #main .l-hero { background:#153e36 } }
+      /* חלקים שמתחת למסך לא מחושבים עד שמתקרבים אליהם, ולכן ראש הדף מופיע מהר */
+      @supports (content-visibility:auto) and (overflow-clip-margin:40px) {
+        .film-content > :not(.walk-numbers), .l-footer { content-visibility:auto; contain-intrinsic-size:auto 760px; overflow-clip-margin:40px }
+      }
+    </style>
+  </head>
+  <body class="l-page">
+  <p style="position:fixed;z-index:2000;top:0;left:50%;margin:0;padding:0 .7rem .1rem;transform:translateX(-50%);border-radius:0 0 8px 8px;background:#7a2e8f;color:#fff;font:700 12px/1.6 Arial,sans-serif;pointer-events:none">בטא</p>
+    <a class="skip-link" href="#main">דלג לתוכן הראשי</a>
+
+    <header class="l-head">
+      <div class="l-head__inner">
+        <a class="l-brand" href="beta-welcome.html?beta=1" aria-current="page">
+          <img class="l-brand__mark" src="assets/icons/icon-192.png" alt="" width="44" height="44" />
+          <span class="l-brand__text">
+            <strong>ירושלים ברגל</strong>
+            <span>מעקב הליכות</span>
+          </span>
+        </a>
+
+        <nav class="l-nav" aria-label="ניווט ראשי">
+          <a class="l-nav__link" href="#features">מה באפליקציה</a>
+          <a class="l-nav__link" href="#how">איך זה עובד</a>
+          <a class="l-nav__link" href="#data">על הנתונים</a>
+          <a class="l-nav__cta" href="beta.html">כניסה לאפליקציה</a>
+          <button type="button" class="film-setting" hidden>רקע קבוע</button>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <video class="walk-film" aria-hidden="true" muted loop playsinline preload="none"></video>
+      <section class="l-hero" aria-labelledby="hero-title">
+        <div class="l-hero__inner">
+          <div class="l-hero__text">
+            <h1 id="hero-title" class="l-hero__title">איפה כבר הלכתם <span>בירושלים?</span></h1>
+            <p class="l-hero__lead">מצאו את הרחוב שבו הלכתם, סמנו בו ביקור וראו איך הטיולים שלכם מצטברים למפה אישית.</p>
+            <a class="l-open-map" href="beta.html">פתיחת מפת הרחובות <span aria-hidden="true">←</span></a>
+            <a class="l-open-map l-glow-map" href="beta-constellation.html?beta=1">המפה המוארת <span aria-hidden="true">←</span></a>
+            <div class="l-hero__users" data-user-panel="beta.html">
+              <p class="users__note">לכל שם משתמש יש יומן משלו במכשיר הזה.</p>
+            </div>
+            <p class="l-hero__note">היומן נשמר במכשיר שלכם. אפשר להתחיל גם בלי שם.</p>
+          </div>
+          <figure class="walk-print">
+            <div class="walk-print__art">
+              <img src="assets/screenshots/rehavia-walk.webp" width="960" height="640" alt="מפת רחביה. רחוב אבן עזרא מסומן בכחול להמחשת ביקור." fetchpriority="high" />
+              <span class="walk-print__stamp">ביקרתי <b aria-hidden="true">✓</b></span>
+            </div>
+            <figcaption><span><b>אבן עזרא</b><small>רחביה · דוגמה מהיומן</small></span><a href="https://www.openstreetmap.org/copyright" dir="ltr">© OpenStreetMap</a></figcaption>
+          </figure>
+        </div>
+      </section>
+      <script>
+        (() => {
+          const film = document.querySelector('.walk-film');
+          const motion = matchMedia('(prefers-reduced-motion: reduce)');
+          const still = document.querySelector('.film-setting');
+          let timer;
+          const stop = () => {
+            clearTimeout(timer);
+            film.pause();
+            still.hidden = true;
+          };
+          still.onclick = stop;
+          film.addEventListener('playing', () => {
+            still.hidden = false;
+            if (!timer) timer = setTimeout(stop, 32000);
+          });
+          motion.addEventListener('change', () => { if (motion.matches) stop(); });
+          /* הסרטון כבד: מתחיל רק אחרי שהדף מוכן, ולא יורד בחיבור איטי או במצב חיסכון בנתונים */
+          const net = navigator.connection || {};
+          const light = net.saveData || /2g|3g/.test(net.effectiveType || '');
+          addEventListener('load', () => {
+            if (!motion.matches && !light) {
+              film.src = 'walking-hero-silent.mp4';
+              film.play().catch(() => {});
+            }
+            if (light || !/^http/.test(location.protocol)) return;
+            /* קובצי היומן יורדים מראש ברקע, כדי שהכניסה אליו מכאן תהיה מיידית יותר. לא בחיבור איטי: שם זה עולה למבקר זמן וחבילת גלישה */
+            fetch('beta.html').then((page) => page.text()).then((html) => {
+              const journal = new DOMParser().parseFromString(html, 'text/html');
+              const later = journal.getElementById('map-scripts');
+              const files = [...journal.querySelectorAll('link[rel="stylesheet"], script[src]')];
+              if (later) files.push(...later.content.querySelectorAll('script'));
+              files.forEach((file) => {
+                const hint = document.createElement('link');
+                hint.rel = 'prefetch';
+                hint.href = file.getAttribute('src') || file.getAttribute('href');
+                document.head.append(hint);
+              });
+            }).catch(() => {});
+          });
+        })();
+      </script>
+      <div class="film-content">
+      <div class="walk-numbers"><dl class="l-stats">
+              <div class="l-stat">
+                <dt class="l-stat__label">רחובות במאגר</dt>
+                <dd class="l-stat__value">2,408</dd>
+              </div>
+              <div class="l-stat">
+                <dt class="l-stat__label">שכונות</dt>
+                <dd class="l-stat__value">95</dd>
+              </div>
+              <div class="l-stat">
+                <dt class="l-stat__label">עובדות רחוב</dt>
+                <dd class="l-stat__value">1,553</dd>
+              </div>
+              <div class="l-stat">
+                <dt class="l-stat__label">במכשיר שלכם</dt>
+                <dd class="l-stat__value">100%</dd>
+              </div>
+            </dl></div>
+
+      <section class="l-section l-value" id="value" aria-labelledby="value-title">
+        <div class="l-value__text">
+          <p class="l-eyebrow">הרעיון</p>
+          <h2 class="l-h2" id="value-title">מפה מראה לאן ללכת. היומן זוכר איפה הייתם.</h2>
+          <p>
+            רוב המפות עוזרות להגיע. היומן הזה עושה את ההפך — משאיר סימן. כל ביקור נהיה רישום קטן עם
+            תאריך והערה, וכך נבנית מפה אישית של העיר, רחוב אחר רחוב.
+          </p>
+          <p>
+            אין חשבון ואין מרדף אחרי נקודות. רק אתם, הרחובות שכבר צעדתם בהם, ואלה שעוד מחכים מעבר
+            לפינה.
+          </p>
+        </div>
+
+        <ul class="l-proof">
+          <li class="l-proof__item">
+            <span class="l-proof__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="m5 12 5 5 9-10" /></svg>
+            </span>
+            <span>
+              <strong>סימון בלחיצה</strong>
+              <span>מהמפה או מהרשימה, עם ביטול מיידי לכל טעות.</span>
+            </span>
+          </li>
+          <li class="l-proof__item">
+            <span class="l-proof__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M4 19V5M4 19h16" />
+                <path d="M8 15v-4M12 15V8M16 15v-6" />
+              </svg>
+            </span>
+            <span>
+              <strong>התקדמות לפי שכונה</strong>
+              <span>אחוזי השלמה, הישגים ו"רחוב אקראי" להמשך הדרך.</span>
+            </span>
+          </li>
+          <li class="l-proof__item">
+            <span class="l-proof__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><circle cx="6" cy="18" r="2.6" /><circle cx="18" cy="6" r="2.6" /><path d="M8.6 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.4" /></svg>
+            </span>
+            <span>
+              <strong>תכנון הליכה</strong>
+              <span>סיבוב או מסלול לפי אורך ועליות, עם העדפה לרחובות שלמים.</span>
+            </span>
+          </li>
+          <li class="l-proof__item">
+            <span class="l-proof__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z" /><circle cx="12" cy="13" r="3" /></svg>
+            </span>
+            <span>
+              <strong>תמונות מהדרך</strong>
+              <span>אלבום לפי רחובות, הליכות וימים. נשאר רק במכשיר שלכם.</span>
+            </span>
+          </li>
+          <li class="l-proof__item">
+            <span class="l-proof__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M4 19h16" />
+              </svg>
+            </span>
+            <span>
+              <strong>גיבוי בקובץ אחד</strong>
+              <span>ייצוא וייבוא של כל היומן בין מכשירים, בלי ענן.</span>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="l-section l-walks" id="walks" aria-labelledby="walks-title">
+        <div class="l-walks__panel">
+          <div class="l-walks__head">
+            <p class="l-eyebrow">איך יוצאים</p>
+            <h2 class="l-h2" id="walks-title">שלושה סיבובים, אותה עיר</h2>
+            <p class="l-lead">אין מסלול אחד נכון. בוחרים סוג סיבוב — ויוצאים לדרך.</p>
+          </div>
+
+          <ul class="l-walks__grid">
+            <li class="l-walk">
+              <span class="l-walk__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M6 20V11a5 5 0 0 1 5-5h7" />
+                  <path d="m15 3 3 3-3 3" />
+                </svg>
+              </span>
+              <h3 class="l-walk__title">סיבוב פינתי</h3>
+              <p class="l-walk__text">
+                שני רחובות בדרך לקפה, ואחד בדרך חזרה. גם סיבוב קצר נשאר ביומן.
+              </p>
+            </li>
+            <li class="l-walk">
+              <span class="l-walk__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M3 20V9l5-3v14" />
+                  <path d="M8 20v-7h6v7" />
+                  <path d="M14 20V6h5v14" />
+                  <path d="M2 20h20" />
+                </svg>
+              </span>
+              <h3 class="l-walk__title">שכונה שלמה</h3>
+              <p class="l-walk__text">
+                מסמנים רחוב אחר רחוב, ואחוז ההשלמה של השכונה מטפס בכל ביקור.
+              </p>
+            </li>
+            <li class="l-walk">
+              <span class="l-walk__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M12 3v18" />
+                  <path d="M5 9h14M5 15h14" />
+                </svg>
+              </span>
+              <h3 class="l-walk__title">ציר אחד</h3>
+              <p class="l-walk__text">
+                הולכים לאורך רחוב ראשי עד סופו, ותופסים בדרך גם את הרחובות החוצים.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="l-band">
+        <section class="l-section" id="features" aria-labelledby="features-title">
+          <div class="l-section__head">
+            <p class="l-eyebrow">מה מחכה בפנים</p>
+            <h2 class="l-h2" id="features-title">ארבעה כלים, עיר שלמה</h2>
+            <p class="l-lead">
+              ארבעה כלים, מסך אחד: מפה, יומן, עובדות והתקדמות — בלי להסתבך באמצע הרחוב.
+            </p>
+          </div>
+
+          <ul class="l-cards">
+            <li class="l-card">
+              <span class="l-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M9 4 3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4Z" />
+                  <path d="M9 4v13M15 7v13" />
+                </svg>
+              </span>
+              <h3 class="l-card__title">מפה חיה</h3>
+              <p class="l-card__text">
+                כל רחוב מסומן על המפה. מה שכבר ביקרתם בו מקבל צבע אחר, ומה שנשאר ממשיך להזמין.
+              </p>
+            </li>
+            <li class="l-card">
+              <span class="l-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <rect x="4" y="5" width="16" height="15" rx="2" />
+                  <path d="M8 3v4M16 3v4M4 10h16" />
+                  <path d="m9 15 2 2 4-4" />
+                </svg>
+              </span>
+              <h3 class="l-card__title">יומן ביקורים</h3>
+              <p class="l-card__text">
+                תאריך, הערה וסימון "ביקרתי" — ישירות בכל שורה. אפשר לתקן, לבטל, לייצא ולשחזר.
+              </p>
+            </li>
+            <li class="l-card">
+              <span class="l-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M9 18h6M10 21h4" />
+                  <path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .8 1.7V16h5.6v-.5c0-.7.3-1.3.8-1.7A6 6 0 0 0 12 3Z" />
+                </svg>
+              </span>
+              <h3 class="l-card__title">הידעת?</h3>
+              <p class="l-card__text">
+                שמות רחובות הם ארכיון. בכרטיס הרחוב מחכות עובדות קצרות על האנשים והסיפורים שמאחוריהם.
+              </p>
+            </li>
+            <li class="l-card">
+              <span class="l-card__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path d="M4 20h16" />
+                  <path d="M6 16v-4M11 16V8M16 16V5M21 16v-9" />
+                </svg>
+              </span>
+              <h3 class="l-card__title">מסע שמתקדם</h3>
+              <p class="l-card__text">
+                אחוז השלמה לכל שכונה, הישגים קטנים וסיכום אחד שמראה כמה מהעיר כבר עברתם.
+              </p>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="l-section" id="how" aria-labelledby="how-title">
+        <div class="l-section__head">
+          <p class="l-eyebrow">איך זה עובד</p>
+          <h2 class="l-h2" id="how-title">שלושה צעדים, ומתחילים לצעוד</h2>
+        </div>
+
+        <ol class="l-steps">
+          <li class="l-step">
+            <span class="l-step__num" aria-hidden="true">01</span>
+            <h3 class="l-step__title">בוחרים לאן</h3>
+            <p class="l-step__text">
+              מחפשים רחוב לפי שם, עוברים בין שכונות, או מבקשים רחוב אקראי כשבא לכם הפתעה.
+            </p>
+          </li>
+          <li class="l-step">
+            <span class="l-step__num" aria-hidden="true">02</span>
+            <h3 class="l-step__title">מסמנים בדרך</h3>
+            <p class="l-step__text">
+              לוחצים "ביקרתי" כשאתם בשטח, ומוסיפים תאריך והערה. אפשר גם לחזור לזה אחר כך.
+            </p>
+          </li>
+          <li class="l-step">
+            <span class="l-step__num" aria-hidden="true">03</span>
+            <h3 class="l-step__title">חוזרים לסיבוב הבא</h3>
+            <p class="l-step__text">
+              רואים אילו רחובות כבר עברתם, קוראים עובדה אחת, ובוחרים את הרחוב הבא.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="l-section" id="data" aria-labelledby="data-title">
+        <div class="l-section__head">
+          <p class="l-eyebrow">שקיפות</p>
+          <h2 class="l-h2" id="data-title">על הנתונים</h2>
+          <p class="l-lead">מה כולל מאגר הרחובות, מאיפה הוא מגיע, ומתי עודכן לאחרונה.</p>
+        </div>
+
+        <dl class="l-facts">
+          <div class="l-fact-item">
+            <dt>מה זה</dt>
+            <dd>יומן הליכות דיגיטלי חינמי לרחובות ירושלים: סימון ביקור, תאריך, הערה והתקדמות לפי שכונה. ללא הרשמה; רישומי הביקורים נשמרים בדפדפן.</dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>כמה רחובות</dt>
+            <dd>2,408 רחובות ב־95 שכונות במאגר הבסיס. אפשר להוסיף רחובות משלכם בתוך האפליקציה.</dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>מקור</dt>
+            <dd>
+              נתוני הרחובות והגיאומטריה מגיעים מ־OpenStreetMap, מתוך
+              <a href="https://download.geofabrik.de/asia/israel-and-palestine.html" target="_blank" rel="noopener noreferrer">עותק Geofabrik</a>
+              של ישראל ופלסטין מ־20 באוקטובר 2026.
+            </dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>רישיון</dt>
+            <dd>
+              <abbr title="Open Database License">ODbL</abbr> 1.0, עם ייחוס ל־
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.
+            </dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>עודכן</dt>
+            <dd>נתוני הרחובות עודכנו ב־30 בדצמבר 2026. תוכן העמוד עודכן ב־30 בדצמבר 2026.</dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>מה לא כלול</dt>
+            <dd>רחובות ללא גיאומטריה ב־OSM, כבישים מהירים, מנהרות, ושכונות שהוסרו לפי בקשה.</dd>
+          </div>
+          <div class="l-fact-item">
+            <dt>עובדות רחוב</dt>
+            <dd>1,553 כרטיסי עובדות רחוב באינדקס הנוכחי, עם קישורים למקורות בכל כרטיס. באפליקציה מחפשים רחוב ופותחים את כפתור התגלית שלצדו; המקורות ההיסטוריים מפורטים בחלון העובדה, בנפרד מנתוני המפה של OpenStreetMap.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="l-fact" aria-labelledby="fact-title">
+        <div class="l-fact__card">
+          <div class="l-fact__head">
+            <p class="l-eyebrow">עצירה בדרך</p>
+            <h2 class="l-h2 l-fact__title" id="fact-title">למה דווקא "בן יהודה"?</h2>
+          </div>
+          <blockquote class="l-fact__quote">
+            הבריטים תכננו לקרוא לרחוב על שם דמות תרבותית בריטית, אך עם סיום סלילתו ב־1922 נפטר
+            אליעזר בן־יהודה, מחייה השפה העברית, והם החליטו להנציח את שמו.
+          </blockquote>
+          <p class="l-fact__source">
+            מקור:
+            <a
+              href="https://he.wikipedia.org/wiki/%D7%A8%D7%97%D7%95%D7%91_%D7%91%D7%9F-%D7%99%D7%94%D7%95%D7%93%D7%94_%28%D7%99%D7%A8%D7%95%D7%A9%D7%9C%D7%99%D7%9D%29"
+              target="_blank"
+              rel="noopener noreferrer"
+              >ויקיפדיה העברית — רחוב בן־יהודה (ירושלים)</a
+            >, נבדק ב־22 באוקטובר 2026 · מתוך מאגר עובדות הרחוב באפליקציה.
+          </p>
+          <a class="l-link" href="beta.html">
+            לעוד עובדות רחוב
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <section class="l-section l-privacy" aria-labelledby="privacy-title">
+        <span class="l-privacy__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false">
+            <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <div>
+          <h2 class="l-h3" id="privacy-title">הנתונים נשארים אצלכם</h2>
+          <p>
+            רישומי הביקורים נשמרים מקומית בדפדפן, ללא הרשמה וללא סנכרון לענן. אפשר לייצא קובץ גיבוי,
+            להעביר אותו למכשיר אחר, ולהתקין את האפליקציה למסך הבית. טעינת האתר ואריחי המפה דורשת בקשות רשת לשרתי האירוח ולספקי המפה; פתיחת קישור למקור עוברת לאתר חיצוני.
+          </p>
+        </div>
+      </section>
+
+      <section class="l-section" id="faq" aria-labelledby="faq-title">
+        <div class="l-section__head">
+          <p class="l-eyebrow">לפני שמתחילים</p>
+          <h2 class="l-h2" id="faq-title">שאלות נפוצות</h2>
+        </div>
+
+        <div class="l-faq">
+          <details class="l-faq__item">
+            <summary class="l-faq__question">האם האפליקציה חינמית?</summary>
+            <p class="l-faq__answer">כן. אין תשלום ואין הרשמה. אפשר להיכנס לפי שם, ואפשר גם בלי.</p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">מה עושה הכניסה לפי שם משתמש?</summary>
+            <p class="l-faq__answer">
+              כמה אנשים יכולים להשתמש באותו מכשיר, ולכל שם יש יומן, תמונות והעדפות משלו. זו הפרדה ולא הגנה: אין סיסמה, וכל מי שמחזיק במכשיר יכול לעבור לשם אחר. השם לא נשלח לשום מקום, ובמכשיר אחר הוא פותח יומן חדש.
+            </p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">איפה נשמרים הביקורים שלי?</summary>
+            <p class="l-faq__answer">
+              בדפדפן שלכם, ב־<code>localStorage</code>, ללא שליחת רישומי הביקורים לשרת. אין סנכרון אוטומטי בין מכשירים; ניקוי נתוני האתר עלול למחוק את היומן, ולכן כדאי לייצא גיבוי.
+            </p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">האפליקציה עוקבת אחרי המיקום שלי?</summary>
+            <p class="l-faq__answer">
+              אין שימוש ב־GPS. אתם מסמנים את הרחוב שבו הייתם, מתי שנוח לכם. טעינת אריחי המפה כרוכה בבקשות רשת לספקי המפה, אך אינה שולחת להם את רישומי הביקורים שלכם.
+            </p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">אפשר לסמן רחוב שכבר הלכתי בו?</summary>
+            <p class="l-faq__answer">
+              כן. אפשר לשנות את תאריך הביקור בכל רשומה, כך שגם סיבוב מהשבוע שעבר ייכנס ליומן במקום הנכון.
+            </p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">אפשר להשתמש בלי אינטרנט?</summary>
+            <p class="l-faq__answer">
+              כן, לאחר שקובצי האפליקציה נשמרו בהצלחה במטמון הדפדפן. הרשימה, החיפוש והסימון עובדים אופליין; רקע המפה צריך חיבור כדי להוריד אריחים. עובדות רחוב זמינות ללא רשת רק אם קובציהן נשמרו במטמון. כדאי לבדוק את הפתיחה ללא רשת לפני היציאה.
+            </p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">איך מעבירים את היומן למכשיר אחר?</summary>
+            <p class="l-faq__answer">
+              מייצאים קובץ JSON מהאפליקציה, ומייבאים אותו במכשיר השני. הקובץ מכיל את הביקורים, ההערות וההגדרות.
+            </p>
+          </details>
+        </div>
+
+        <p class="l-faq__more">
+          <a class="l-link" href="beta.html#faq">
+            לכל השאלות והתשובות
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          </a>
+        </p>
+      </section>
+
+      <section class="l-final" aria-labelledby="final-title">
+        <div class="l-final__inner">
+          <h2 class="l-final__title" id="final-title">הרחוב הבא כבר מחכה.</h2>
+          <p class="l-final__text">פתחו את היומן, צאו לסיבוב — ותנו לעיר להפתיע.</p>
+          <a class="l-final__btn" href="beta.html">כניסה לאפליקציה</a>
+          <p class="l-final__alt"><a href="beta.html#map-section">או קפצו ישר למפה</a></p>
+          <p class="l-final__note">הרשימה והיומן זמינים ללא רשת לאחר שמירה במטמון; הורדת אריחי המפה דורשת חיבור.</p>
+        </div>
+      </section>
+      </div>
+    </main>
+
+    <footer class="l-footer">
+      <div class="l-footer__inner">
+        <a class="l-brand l-brand--footer" href="beta-welcome.html?beta=1">
+          <img class="l-brand__mark" src="assets/icons/icon-192.png" alt="" width="36" height="36" />
+          <span class="l-brand__text">
+            <strong>ירושלים ברגל</strong>
+            <span>יומן הליכות</span>
+          </span>
+        </a>
+
+        <nav class="l-footer__nav" aria-label="ניווט תחתון">
+          <a href="beta.html">האפליקציה</a>
+          <a href="#walks">סוגי סיבובים</a>
+          <a href="#how">איך זה עובד</a>
+          <a href="#data">על הנתונים</a>
+          <a href="#faq">שאלות נפוצות</a>
+        </nav>
+
+        <p class="l-footer__meta">
+          רישומי הביקורים נשמרים מקומית בדפדפן בלבד (<code>localStorage</code>), ללא סנכרון לענן. האתר והמפה נטענים בבקשות רשת.
+        </p>
+        <p class="l-footer__meta">
+          עמוד עודכן: 30 בדצמבר 2026 · נתוני הרחובות עודכנו: 30 בדצמבר 2026.
+        </p>
+        <p class="l-footer__meta">© 2026 אהד רייז — כל הזכויות שמורות על התוכן, הקוד והעיצוב.</p>
+        <p class="l-footer__meta">
+          2,408 רחובות ב־95 שכונות. נתוני רחובות וגיאומטריה:
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+            >© OpenStreetMap contributors</a
+          >
+          — רישיון <abbr title="Open Database License">ODbL</abbr>, מתוך
+          <a href="https://download.geofabrik.de/asia/israel-and-palestine.html" target="_blank" rel="noopener noreferrer"
+            >עותק Geofabrik</a
+          >
+          מ־20 באוקטובר 2026.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

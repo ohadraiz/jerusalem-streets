@@ -19,7 +19,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-ccd9a2ea";
+const CACHE_NAME = "jlm-shell-v9-8c1eaa80";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -37,6 +37,7 @@ const PRECACHE = [
   "./assets/css/landing.css",
   "./assets/css/pwa.css",
   "./assets/css/extras.css",
+  "./assets/css/users.css",
   "./assets/css/photos.css",
   "./assets/css/gallery.css",
   "./assets/css/constellation.css",
@@ -48,6 +49,8 @@ const PRECACHE = [
   "./assets/js/app.js",
   "./assets/js/street-search.js",
   "./assets/js/journal-progress.js",
+  "./assets/js/user.js",
+  "./assets/js/user-panel.js",
   "./assets/js/store.js",
   "./assets/js/street-geo.js",
   "./assets/js/routing.js",
@@ -249,7 +252,7 @@ function cachedIfSlow(request, network) {
 /** דף הבטא, או קובץ שדף הבטא ביקש */
 function isBeta(request) {
   const page = request.mode === "navigate" ? request.url : request.referrer;
-  return /\/beta\.html|[?&]beta=1/.test(page || "");
+  return /\/beta(-[a-z]+)?\.html|[?&]beta=1/.test(page || "");
 }
 
 /** קובצי העובדות של "הידעת?" — נשמרים במטמון נפרד מהמעטפת */

@@ -40,6 +40,9 @@
     <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
     <link rel="stylesheet" href="assets/css/base.css" />
     <link rel="stylesheet" href="assets/css/landing.css" />
+    <link rel="stylesheet" href="assets/css/users.css" />
+    <script src="assets/js/user.js" defer></script>
+    <script src="assets/js/user-panel.js" defer></script>
     <style>
       #main { isolation:isolate; position:relative }
       .walk-film { position:fixed; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; pointer-events:none }
@@ -51,6 +54,7 @@
       .film-setting { min-height:44px; padding-inline:.65rem; border:1px solid currentColor; border-radius:1rem; background:var(--stone-50); color:var(--stone-900); cursor:pointer; font:inherit }
       .film-setting:focus-visible { outline:3px solid currentColor; outline-offset:2px }
       #main .l-hero { background:transparent }
+      .l-hero__users { max-width:27rem; min-height:11.5rem; box-sizing:border-box; margin-top:1rem; padding:1rem 1.15rem; border-radius:14px; background:color-mix(in srgb,var(--stone-50) 95%,transparent) }
       .l-hero::before { content:""; position:absolute; inset:0; z-index:-1;
         background:linear-gradient(to left,rgba(10,38,33,.91),rgba(10,38,33,.67) 42%,rgba(10,38,33,.09)); }
       @media(prefers-reduced-motion:reduce){ .walk-film { display:none } #main .l-hero { background:#153e36 } }
@@ -92,7 +96,10 @@
             <p class="l-hero__lead">מצאו את הרחוב שבו הלכתם, סמנו בו ביקור וראו איך הטיולים שלכם מצטברים למפה אישית.</p>
             <a class="l-open-map" href="app.html">פתיחת מפת הרחובות <span aria-hidden="true">←</span></a>
             <a class="l-open-map l-glow-map" href="constellation.html">המפה המוארת <span aria-hidden="true">←</span></a>
-            <p class="l-hero__note">היומן נשמר במכשיר שלכם. אפשר להתחיל בלי הרשמה.</p>
+            <div class="l-hero__users" data-user-panel="app.html">
+              <p class="users__note">לכל שם משתמש יש יומן משלו במכשיר הזה.</p>
+            </div>
+            <p class="l-hero__note">היומן נשמר במכשיר שלכם. אפשר להתחיל גם בלי שם.</p>
           </div>
           <figure class="walk-print">
             <div class="walk-print__art">
@@ -463,7 +470,7 @@
         <div>
           <h2 class="l-h3" id="privacy-title">הנתונים נשארים אצלכם</h2>
           <p>
-            רישומי הביקורים נשמרים מקומית בדפדפן, ללא חשבון משתמש או סנכרון לענן. אפשר לייצא קובץ גיבוי,
+            רישומי הביקורים נשמרים מקומית בדפדפן, ללא הרשמה וללא סנכרון לענן. אפשר לייצא קובץ גיבוי,
             להעביר אותו למכשיר אחר, ולהתקין את האפליקציה למסך הבית. טעינת האתר ואריחי המפה דורשת בקשות רשת לשרתי האירוח ולספקי המפה; פתיחת קישור למקור עוברת לאתר חיצוני.
           </p>
         </div>
@@ -478,7 +485,13 @@
         <div class="l-faq">
           <details class="l-faq__item">
             <summary class="l-faq__question">האם האפליקציה חינמית?</summary>
-            <p class="l-faq__answer">כן. אין תשלום, אין הרשמה ואין חשבון משתמש.</p>
+            <p class="l-faq__answer">כן. אין תשלום ואין הרשמה. אפשר להיכנס לפי שם, ואפשר גם בלי.</p>
+          </details>
+          <details class="l-faq__item">
+            <summary class="l-faq__question">מה עושה הכניסה לפי שם משתמש?</summary>
+            <p class="l-faq__answer">
+              כמה אנשים יכולים להשתמש באותו מכשיר, ולכל שם יש יומן, תמונות והעדפות משלו. זו הפרדה ולא הגנה: אין סיסמה, וכל מי שמחזיק במכשיר יכול לעבור לשם אחר. השם לא נשלח לשום מקום, ובמכשיר אחר הוא פותח יומן חדש.
+            </p>
           </details>
           <details class="l-faq__item">
             <summary class="l-faq__question">איפה נשמרים הביקורים שלי?</summary>

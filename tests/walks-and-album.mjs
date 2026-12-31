@@ -28,7 +28,7 @@ const server = spawn(process.execPath, ['serve.js'], { cwd: root, env: { ...proc
 const pageName = process.env.JLM_PAGE || 'app.html';
 const BETA = pageName === 'beta.html';
 const KEY = BETA ? 'jlm-street-journal-beta-v1' : 'jlm-street-journal-v1';
-const GALLERY = BETA ? 'gallery.html?beta=1' : 'gallery.html';
+const GALLERY = BETA ? 'beta-gallery.html?beta=1' : 'gallery.html';
 const base = `http://127.0.0.1:${port}`;
 const DESKTOP = { width: 1280, height: 800 };
 const PHONE = { width: 390, height: 780 };
@@ -350,10 +350,27 @@ scenario('gallery: narrow screen', PHONE, async page => {
 
 scenario('gallery: beta and the public journal keep separate albums', DESKTOP, async page => {
   await addThree(page);
-  await page.goto(`${base}/${BETA ? 'gallery.html' : 'gallery.html?beta=1'}`);
+  await page.goto(`${base}/${BETA ? 'gallery.html' : 'beta-gallery.html'}`);
   await page.locator('.g-empty').waitFor();
   assert.equal(await page.evaluate(() => JLMAlbum.photos().then(list => list.length)), 0);
   assert.equal(await page.locator('#journal-link').getAttribute('href'), BETA ? 'app.html' : 'beta.html');
+});
+
+scenario('gallery: every user has an album of their own, deleted together with the user', DESKTOP, async page => {
+  await addThree(page);
+  const as = async name => {
+    await Promise.all([page.waitForEvent('load'), page.evaluate(name => { JLMUser.enter(name, false); location.reload(); }, name)]);
+    return page.evaluate(() => JLMAlbum.photos().then(list => list.length));
+  };
+  const before = await page.evaluate(() => JLMAlbum.photos().then(list => list.length));
+  assert.ok(before > 0);
+  assert.equal(await as('נועה'), 0);
+  assert.match(await page.locator('h1').first().textContent(), /נועה|ירושלים/);
+  const databases = () => page.evaluate(() => indexedDB.databases().then(list => list.map(db => db.name).filter(name => name.includes(':user:')).length));
+  assert.equal(await databases(), 1);
+  await Promise.all([page.waitForEvent('load'), page.evaluate(() => { JLMUser.remove(JLMUser.id).then(() => location.reload()); })]);
+  assert.equal(await databases(), 0);
+  assert.equal(await page.evaluate(() => JLMAlbum.photos().then(list => list.length)), before);
 });
 
 try {

@@ -123,6 +123,7 @@ async function main() {
     ["https://test", "constellation.html", "installed"],
     ["https://test", "beta.html", "server"],
     ["https://test", "constellation.html?beta=1", "server"],
+    ["https://test", "beta-constellation.html", "server"],
     ["https://test", "gallery.html", "installed"],
     ["https://test", "gallery.html?beta=1", "server"],
     ["http://localhost:8787", "app.html", "server"]
@@ -146,7 +147,7 @@ async function main() {
       assert.strictEqual(await load(file, "no-cors"), expected, page + " " + file);
     }
     await new Promise((done) => setTimeout(done, 0));
-    assert.deepStrictEqual(stored.filter((url) => !url.endsWith("beta.html")), [], "single files never replace part of the installed version");
+    assert.deepStrictEqual(stored.filter((url) => !/\/beta[^/]*\.html$/.test(url)), [], "single files never replace part of the installed version");
   }
   console.log("PASS routing: redirects, PWA identity, existing visits, beta isolation, offline/503/hanging routes, one version per visit");
 }

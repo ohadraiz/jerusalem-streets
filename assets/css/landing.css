@@ -1396,7 +1396,8 @@ summary,
   background: #ffdb9f; color: #183c32; font-weight: 750; text-decoration: none;
 }
 .l-open-map:hover { background: #fff1d2; }
-.l-glow-map { margin-inline-start: .5rem; }
+.l-glow-map { margin: .5rem 0 0; }
+@media (min-width: 700px) { .l-glow-map { margin: 0; margin-inline-start: .5rem; } }
 .l-open-map:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 .l-hero__note { color: #cbded2; font-size: .8rem; margin: .8rem 0 0; }
 .walk-print {

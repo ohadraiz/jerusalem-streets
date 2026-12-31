@@ -12,6 +12,7 @@
   "use strict";
 
   var DB = window.JLM_BETA ? "jlm-album-beta-v1" : "jlm-album-v1";
+  if (window.JLMUser) DB = window.JLMUser.scope(DB); // לכל משתמש אלבום משלו
   var STORES = ["photos", "files", "trips"];
   var MAX_SIDE = 1600;
   var THUMB_SIDE = 280; // הצלע הקצרה, כדי שהריבוע בגלריה יהיה חד

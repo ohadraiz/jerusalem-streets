@@ -2575,8 +2575,11 @@
     }
   }
 
+  /* השם של המשתמש בשם הקובץ, כדי שלא יתבלבלו בין גיבויים של שני אנשים */
+  var userTag = window.JLMUser ? window.JLMUser.fileTag() : "";
+
   function downloadExport() {
-    saveFile(Store.toJSON(state), "application/json", "jlm-streets-" + today() + ".json");
+    saveFile(Store.toJSON(state), "application/json", "jlm-streets" + userTag + "-" + today() + ".json");
     Prefs.set("backup", { count: countVisited(), date: today() });
     document.dispatchEvent(new CustomEvent("jlm-backup-saved"));
     announce("הקובץ יוצא בהצלחה");
@@ -2597,7 +2600,7 @@
       return row.map(csvCell).join(",");
     });
     /* ה-BOM בהתחלה גורם ל-Excel לקרוא עברית נכון */
-    saveFile("\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8", "jlm-streets-" + today() + ".csv");
+    saveFile("\ufeff" + lines.join("\r\n"), "text/csv;charset=utf-8", "jlm-streets" + userTag + "-" + today() + ".csv");
     announce("הטבלה יוצאה: " + streetsLabel(rows.length) + ".");
   }
 
@@ -2620,7 +2623,7 @@
       return;
     }
     saveFile(JSON.stringify({ type: "FeatureCollection", attribution: "© OpenStreetMap contributors (ODbL)", features: features }),
-      "application/geo+json", "jlm-streets-" + today() + ".geojson");
+      "application/geo+json", "jlm-streets" + userTag + "-" + today() + ".geojson");
     announce("קובץ המפה יוצא: " + streetsLabel(features.length) + ".");
   }
 

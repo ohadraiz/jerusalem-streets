@@ -5,6 +5,7 @@
 (function () {
   "use strict";
   var KEY = (window.JLM_BETA ? "jlm-street-journal-beta" : "jlm-street-journal") + "-prefs-v1";
+  if (window.JLMUser) KEY = window.JLMUser.scope(KEY); // לכל משתמש העדפות משלו
 
   function read() {
     try {

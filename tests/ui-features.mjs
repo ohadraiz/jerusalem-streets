@@ -26,6 +26,8 @@ const server = spawn(process.execPath, ['serve.js'], { cwd: root, env: { ...proc
 
 const pageName = process.env.JLM_PAGE || 'app.html';
 const KEY = pageName === 'beta.html' ? 'jlm-street-journal-beta-v1' : 'jlm-street-journal-v1';
+const BETA = pageName === 'beta.html';
+const other = name => BETA ? `beta-${name}` : name; // the same page, in the build under test
 const base = `http://127.0.0.1:${port}`;
 const DESKTOP = { width: 1280, height: 800 };
 const REHAVIA = [31.7765, 35.2135];
@@ -120,7 +122,7 @@ const checkMapCard = async (page, box, gap) => {
   await card.locator('.map-popup__title', { hasText: target.name }).waitFor();
   const clear = async when => {
     await page.waitForTimeout(500); // the map may still be moving the card into view
-    const state = await page.evaluate(() => {
+    const look = () => page.evaluate(() => {
       const card = document.querySelector('.leaflet-popup-content-wrapper').getBoundingClientRect();
       const hit = node => { const r = node.getBoundingClientRect(), at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return Boolean(at && (at === node || node.contains(at))); };
       const covering = [...document.querySelectorAll('.map-tools__button, .leaflet-control-zoom, #map-heights-note, .map-legend, .topbar, .topbar__progress')].filter(node => {
@@ -130,6 +132,11 @@ const checkMapCard = async (page, box, gap) => {
       const wide = [...document.querySelectorAll('.leaflet-popup .btn')].filter(node => { const r = node.getBoundingClientRect(); return r.width && (r.left < card.left || r.right > card.right); }).length;
       return { covering, wide, inside: card.left >= 0 && card.right <= innerWidth, title: hit(document.querySelector('.leaflet-popup .map-popup__title')), close: hit(document.querySelector('.leaflet-popup-close-button')) };
     });
+    let state = await look();
+    for (let i = 0; i < 12 && (state.covering.length || !state.title || !state.close); i++) { // on a busy computer it takes longer
+      await page.waitForTimeout(250);
+      state = await look();
+    }
     assert.deepEqual(state, { covering: [], wide: 0, inside: true, title: true, close: true }, `the card is fully visible ${when}`);
   };
   await clear('when it opens');
@@ -529,18 +536,196 @@ scenario('journal from a newer version is shown and never overwritten', DESKTOP,
 }, { journal: NEWER });
 
 scenario('glowing map: heading and a skip link that works', DESKTOP, async page => {
-  await page.goto(`${base}/constellation.html`, { waitUntil: 'load' });
+  await page.goto(`${base}/${other('constellation.html')}`, { waitUntil: 'load' });
   assert.equal(await page.locator('h1').count(), 1);
   await page.locator('.skip-link').focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'constellation-map');
 });
 
+/* How much of the glowing map is drawn in amber */
+const amber = page => page.evaluate(() => {
+  const canvas = document.querySelector('.leaflet-jlm-light-pane canvas');
+  const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  let count = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] > 200 && data[i] - data[i + 2] > 60) count++;
+  return count;
+});
+
+scenario('glowing map: glows from the whole city down, time line, street card, search by keyboard', DESKTOP, async (page, context) => {
+  await page.goto(`${base}/${other('constellation.html')}`, { waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  assert.ok(await amber(page) > 20, 'visited streets glow in the city view');
+  assert.match(await page.locator('#map-progress').textContent(), /^3 מתוך/);
+  assert.equal(await page.locator('#empty').isVisible(), false);
+
+  const range = page.locator('#time-range');
+  assert.equal(await range.inputValue(), '3');
+  await range.focus();
+  await page.keyboard.press('Home');
+  for (let i = 0; i < 20 && await amber(page); i++) await page.waitForTimeout(100); // the next frame draws it
+  assert.equal(await amber(page), 0, 'before the first visit the city is dark');
+  await page.keyboard.press('ArrowUp');
+  assert.match(await range.getAttribute('aria-valuetext'), /ספטמבר 2026 · רחוב אחד/);
+  await page.locator('#play').click();
+  await page.waitForFunction(() => document.getElementById('time-range').value === '3', null, { timeout: 9000 });
+  await page.waitForFunction(() => document.getElementById('play').textContent === 'הצגה מההתחלה');
+
+  await page.locator('#search-toggle').focus();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('בן יהודה');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await page.locator('#street-card h2').waitFor();
+  assert.match(await page.locator('#street-card').textContent(), /בן יהודה.*2 בנובמבר 2026/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'search-toggle');
+  assert.equal(await page.locator('#street-card a').getAttribute('href'), `${pageName}?street=ben-yehuda`);
+  await page.locator('#street-card button').click();
+  assert.equal(await page.locator('#street-card').isVisible(), false);
+  await page.keyboard.press('Tab');
+  await page.locator('#search-toggle').click();
+  await page.fill('#street-input', 'קקקקק');
+  assert.match(await page.locator('#search-count').textContent(), /לא נמצא/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#search-panel').isVisible(), false);
+
+  const [image] = await Promise.all([page.waitForEvent('download'), page.locator('#save-image').click()]);
+  assert.equal(image.suggestedFilename(), 'jerusalem-lights.png');
+
+  assert.equal(await journal(page), JOURNAL, 'looking never changes the journal');
+  const app = await context.newPage();
+  await app.goto(`${base}/${pageName}`);
+  await app.waitForFunction(() => window.JLMAPI);
+  await app.evaluate(() => JLMAPI.toggle('bezalel'));
+  await page.waitForFunction(() => /^4 מתוך/.test(document.getElementById('map-progress').textContent));
+}, { journal: JOURNAL });
+
+for (const [name, viewport] of [['desktop', DESKTOP], ['phone', { width: 360, height: 700 }]]) {
+  scenario(`glowing map, ${name}: an empty journal offers a first street and an example, 44px controls`, viewport, async page => {
+    await page.goto(`${base}/${other('constellation.html')}`, { waitUntil: 'load' });
+    const before = await journal(page);
+    const covered = () => page.evaluate(() => [...document.querySelectorAll('button, a.tool, input')].filter(x => x.offsetParent).filter(x => {
+      const box = x.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return box.height < 43.5 || box.width < 43.5 || !(top === x || x.contains(top));
+    }).map(x => x.id || x.textContent));
+    assert.deepEqual(await covered(), [], 'small or covered controls');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.locator('#demo').click();
+    await page.waitForTimeout(1500);
+    assert.ok(await amber(page) > 20);
+    assert.match(await page.locator('#map-progress').textContent(), /דוגמה, לא הביקורים שלכם/);
+    assert.deepEqual(await covered(), []);
+    assert.equal(await journal(page), before, 'the example is not saved');
+  });
+}
+
+const enter = async (page, name) => {
+  await page.goto(`${base}/${other('welcome.html')}`, { waitUntil: 'load' });
+  await page.locator('.users input').first().fill(name);
+  await page.keyboard.press('Enter');
+};
+const visitCount = page => page.evaluate(() => JLMAPI.isVisited('ben-yehuda') + JLMAPI.isVisited('bezalel') * 2);
+
+scenario('users: keep the journal under a name, then a second person with a journal of their own', DESKTOP, async page => {
+  await enter(page, 'אוהד');
+  await page.locator('.users__question').waitFor();
+  assert.match(await page.locator('.users__question').textContent(), /3 רחובות.*שלך, אוהד\?/);
+  assert.equal(await page.evaluate(() => document.activeElement.className), 'users__question');
+  await page.getByRole('button', { name: 'כן, זה היומן שלי' }).click();
+  await page.waitForURL(`${base}/${pageName}`);
+  await page.waitForFunction(() => window.JLMAPI);
+  assert.equal(await visitCount(page), 1);
+  assert.equal(await page.locator('.rail__title').textContent(), 'הרחובות של אוהד');
+  assert.equal(await page.locator('.topbar__user').innerText(), 'היומן של אוהד');
+  assert.equal(await journal(page), JOURNAL);
+
+  await enter(page, 'נועה <b>');
+  await page.waitForURL(`${base}/${pageName}`);
+  await page.waitForFunction(() => window.JLMAPI);
+  assert.equal(await page.locator('.rail__title').textContent(), 'הרחובות של נועה <b>');
+  assert.equal(await visitCount(page), 0);
+  await page.evaluate(() => { JLMAPI.toggle('bezalel'); JLMPrefs.set('fog', true); });
+  assert.equal(await visitCount(page), 2);
+  assert.equal(await journal(page), JOURNAL, 'the first journal is the same, byte for byte');
+
+  await page.goto(`${base}/${other('constellation.html')}`, { waitUntil: 'load' });
+  assert.match(await page.locator('h1').textContent(), /נועה <b>/);
+  assert.match(await page.locator('#map-progress').textContent(), /^1 מתוך/);
+
+  await page.goto(`${base}/${other('welcome.html')}`, { waitUntil: 'load' });
+  assert.equal(await page.locator('.users__title').textContent(), 'שלום, נועה <b>');
+  await page.locator('.users__pick', { hasText: 'אוהד' }).click();
+  await page.waitForURL(`${base}/${pageName}`);
+  await page.waitForFunction(() => window.JLMAPI);
+  assert.deepEqual([await visitCount(page), await page.evaluate(() => JLMPrefs.get('fog', false))], [1, false]);
+}, { journal: JOURNAL });
+
+scenario('users: switch, rename and delete in the settings, with the journal open in two tabs', DESKTOP, async (page, context) => {
+  await page.evaluate(() => { JLMUser.enter('אוהד', true); JLMUser.enter('נועה'); });
+  await page.reload();
+  await page.waitForFunction(() => window.JLMAPI);
+  await page.evaluate(() => JLMAPI.toggle('bezalel'));
+  const second = await context.newPage();
+  await second.goto(`${base}/${pageName}`);
+  await second.waitForFunction(() => window.JLMAPI?.isVisited('bezalel'));
+
+  const settings = async tab => { await tab.addStyleTag({ content: '.beta-badge { display: none !important; }' }); await tab.locator('#info-toggle').click(); await tab.locator('.info-users .users__title').waitFor(); };
+  await settings(page);
+  await page.locator('.users__manage summary').click();
+  await page.locator('.users__manage input').fill('אוהד');
+  await page.keyboard.press('Enter');
+  assert.match(await page.locator('.users__status').textContent(), /אי אפשר לשמור את השם/);
+  await page.locator('.users__manage input').fill('נועה ר');
+  await Promise.all([page.waitForEvent('load'), page.keyboard.press('Enter')]);
+  await page.waitForFunction(() => window.JLMAPI);
+  assert.equal(await page.locator('.rail__title').textContent(), 'הרחובות של נועה ר');
+  assert.equal(await visitCount(page), 2);
+
+  await settings(page);
+  await page.locator('.users__manage summary').click();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('.users__button--danger').click();
+  assert.equal(await visitCount(page), 2, 'nothing is deleted without a confirmation');
+  page.once('dialog', dialog => { assert.match(dialog.message(), /רחוב אחד/); dialog.accept(); });
+  await Promise.all([page.waitForEvent('load'), page.locator('.users__button--danger').click()]);
+  await page.waitForFunction(() => window.JLMAPI);
+  assert.equal(await page.locator('.rail__title').textContent(), 'הרחובות של אוהד');
+  await second.waitForFunction(() => document.querySelector('.rail__title')?.textContent === 'הרחובות של אוהד');
+  await second.waitForTimeout(500);
+  assert.deepEqual(await page.evaluate(() => Object.keys(localStorage).filter(key => key.includes(':user:'))), [], 'nothing of the deleted user is left or written again');
+  assert.equal(await journal(page), JOURNAL);
+}, { journal: JOURNAL });
+
+for (const width of [320, 390]) {
+  scenario(`users: sign-in and settings at ${width}px`, { width, height: 740 }, async page => {
+    const long = 'אלכסנדרה־אליזבת מונטיפיורי כהן';
+    const small = () => page.evaluate(() => [...document.querySelectorAll('.users button, .users input, .users summary')].filter(x => x.offsetParent && x.getBoundingClientRect().height < 43.5).map(x => x.textContent));
+    await enter(page, long);
+    await page.waitForURL(`${base}/${pageName}`);
+    await page.goto(`${base}/${other('welcome.html')}`, { waitUntil: 'load' });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling');
+    assert.deepEqual(await small(), []);
+    await page.locator('.users__form button').first().click();
+    assert.match(await page.locator('.users__status').textContent(), /כתבו שם/);
+    await page.goto(`${base}/${pageName}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.JLMAPI);
+    assert.match(await page.locator('.phone-progress-link').innerText(), /אלכסנדרה/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'a long name does not widen the page');
+    await page.addStyleTag({ content: '.beta-badge { display: none !important; }' });
+    await page.locator('#info-toggle').click();
+    await page.locator('.info-users .users__title').waitFor();
+    assert.deepEqual(await small(), []);
+    assert.ok(await page.evaluate(() => { const box = document.querySelector('.info-users'); return box.scrollWidth <= box.clientWidth; }));
+  });
+}
+
 for (const [type, expected] of [['4g', true], ['3g', false]]) {
   scenario(`landing page on ${type}: ${expected ? 'prepares' : 'does not fetch'} the journal's files`, DESKTOP, async (page, context) => {
     await context.addInitScript(value => Object.defineProperty(navigator, 'connection', { value: { effectiveType: value, saveData: false } }), type);
-    await page.goto(`${base}/welcome.html`, { waitUntil: 'load' });
-    await page.waitForTimeout(700);
+    await page.goto(`${base}/${other('welcome.html')}`, { waitUntil: 'load' });
+    if (expected) await page.locator('link[rel="prefetch"]').first().waitFor({ state: 'attached' });
+    else await page.waitForTimeout(700);
     assert.equal(await page.locator('link[rel="prefetch"]').count() > 0, expected);
   });
 }

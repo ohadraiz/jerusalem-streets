@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /beta.html
+Disallow: /beta-
 Disallow: /assets/beta/
 Disallow: /versions.html
 

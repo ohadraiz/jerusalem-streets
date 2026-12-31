@@ -34,7 +34,8 @@ npm run stamp      # after changing files: the version fingerprint in sw.js
 - JSON export/import for backup or moving the journal to another device, an Excel table, and a map file (GeoJSON) of visited streets without notes or ratings.
 - Light/dark theme, voice feedback, sound/vibration feedback, keyboard shortcuts, and screen-reader support.
 - “Did you know?” cards with sources for 1,553 of the 2,408 streets.
-- A glowing map (`constellation.html`): every visited street on a dark background.
+- A glowing map (`constellation.html`): Jerusalem at night, with every visited street lit. A time line shows how the light spread, and there is a search and an image to share.
+- Sign-in by name, on the home page and in the settings: every name has its own journal, photos, and preferences on the same device. This separates people; it does not protect the data, and there is no password.
 - PWA support: after the first visit, the app and data work offline; map background tiles require a network connection.
 
 ## Street data
@@ -43,11 +44,11 @@ The dataset is in `assets/data.js` and is updated from OpenStreetMap data under 
 
 ## Privacy and backups
 
-Visits are stored locally in the browser under `jlm-street-journal-v1`; there is no account or cross-device sync. Use JSON export to back up or transfer the journal. Beta data is isolated under `jlm-street-journal-beta-v1`.
+Visits are stored locally in the browser under `jlm-street-journal-v1`; there is no server or cross-device sync. Every additional user name has keys of its own, ending with `:user:<id>`. Use JSON export to back up or transfer the journal. Beta data is isolated under `jlm-street-journal-beta-v1`.
 
 ## Beta environment
 
-Changes are checked first in the [beta environment](https://ohadraiz.github.io/jerusalem-streets/beta.html), never directly on the public site. `beta.html` is generated from `app.html` and must not be edited by hand:
+Changes are checked first in the [beta environment](https://ohadraiz.github.io/jerusalem-streets/beta.html), never directly on the public site. `beta.html` is generated from `app.html`, and the `beta-*.html` pages from the other pages. Do not edit them by hand:
 
 ```bash
 node tools/make-beta.js
@@ -82,7 +83,7 @@ welcome.html              landing page and explanation
 app.html                  the journal
 gallery.html              the album page
 constellation.html        the glowing map
-beta.html, assets/beta/   the beta copy, generated automatically
+beta*.html, assets/beta/  the beta copy, generated automatically
 versions.html             release history
 receive.html              receives a journal from a former address (prepared, not in use)
 assets/data.js            street dataset
@@ -91,6 +92,7 @@ assets/elev.js            point elevations for route climbs
 assets/main-streets.js    main streets, for emphasis on the map
 assets/js/app.js          journal, search, filter, and statistics logic
 assets/js/store.js        storage, sanitization, backup, and import/export
+assets/js/user.js         separates the users of one device
 assets/js/map.js          map and tile layers
 assets/js/map-tools.js    map buttons: 3D, location, walk, fog
 assets/js/buildings.js    3D buildings

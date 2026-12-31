@@ -18,7 +18,7 @@ This is the only automatically loaded project instruction file. Other workflow n
 - Standard checks: `node tools/verify.js` and `node tests/store.test.js`.
 - After beta generation: `node tools/make-beta.js --check`.
 - No public change before beta/localhost verification and explicit user approval. Agent approval or silence is not approval.
-- `beta.html` and `assets/beta/*` are generated; never edit them by hand. Beta storage is `jlm-street-journal-beta-v1`, separate from `jlm-street-journal-v1`.
+- `beta.html`, `beta-*.html` and `assets/beta/*` are generated; never edit them by hand. Beta storage is `jlm-street-journal-beta-v1`, separate from `jlm-street-journal-v1`.
 
 ## Fixed project boundaries
 

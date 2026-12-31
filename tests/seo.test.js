@@ -62,7 +62,7 @@ const landing = read("welcome.html");
 for (const count of [streets.length, new Set(streets.map((s) => s.area)).size, facts.ids.length]) {
   assert.ok(landing.includes(count.toLocaleString("en-US")), "Landing count " + count);
 }
-for (const file of ["beta.html", "versions.html", "receive.html"]) {
+for (const file of ["beta.html", "beta-welcome.html", "beta-constellation.html", "beta-gallery.html", "versions.html", "receive.html"]) {
   assert.match(read(file), /name="robots" content="noindex/, file);
 }
 const sitemap = read("sitemap.xml");
