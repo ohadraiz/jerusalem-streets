@@ -1,5 +1,5 @@
 /**
- * כלי המפה: תלת־ממד, המיקום שלי, תכנון הליכה, כל העיר, קנה מידה, שם רחוב בריחוף,
+ * כלי המפה: תלת־ממד, המיקום שלי, המקומות שלי, תכנון הליכה, כל העיר, קנה מידה, שם רחוב בריחוף,
  * זכירת המקום האחרון, ותוספות לכרטיס הרחוב.
  *
  * נטען אחרי map.js ומתחבר כשהוא מכריז "jlm-map-ready". בלי Leaflet (מפת הגיבוי) הכלים לא מוצגים.
@@ -13,6 +13,7 @@
   var Prefs = window.JLMPrefs;
   var Buildings = window.JLMBuildings;
   var Fog = window.JLMFog;
+  var Places = window.JLMPlaces;
   if (!API || !Geo || !Prefs) return;
 
   var CITY_ZOOM = 12;
@@ -25,6 +26,7 @@
   var ICONS = {
     buildings: '<path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z"/><path d="M3.5 7.4 12 12l8.5-4.6M12 12v9.2"/>',
     locate: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
+    places: '<path d="M12 21.5c4.2-4.8 6.5-8.4 6.5-11.5a6.5 6.5 0 0 0-13 0c0 3.1 2.3 6.7 6.5 11.5z"/><circle cx="12" cy="10" r="2.3"/>',
     walk: '<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M8.6 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.4"/>',
     fog: '<path d="M7 14.5a4 4 0 1 1 .8-7.9 5 5 0 0 1 9.4 1.6 3.2 3.2 0 0 1-.4 6.3zM5 18h9M17 18h2M9 21h8"/>',
     city: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'
@@ -89,6 +91,7 @@
     [
       ["buildings", "מבנים בתלת־ממד", toggleBuildings, "b"],
       ["locate", "המיקום שלי", toggleLocate, "g"],
+      ["places", "המקומות שלי", function () { openPlaces(); }, "h"],
       ["walk", "תכנון הליכה", function () { plan(); }, "w"],
       ["fog", "ערפל: רק מה שגיליתם", toggleFog, "f"],
       ["city", "הצגת כל העיר", showCity, "c"]
@@ -108,7 +111,7 @@
     el.wrap.appendChild(bar);
   }
 
-  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyW: "walk", KeyF: "fog", KeyC: "city" };
+  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyH: "places", KeyW: "walk", KeyF: "fog", KeyC: "city" };
   document.addEventListener("keydown", function (event) {
     var target = event.target;
     if (!map || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -402,6 +405,34 @@
     }).finally(function () { tools.walk.classList.remove("is-busy"); });
   }
 
+  /* ---------- המקומות שלי (places.js, places-panel.js) ---------- */
+
+  var placesPanel = null;
+  var placesLoading = null;
+
+  function openPlaces(id) {
+    if (placesPanel) return placesPanel.open(id);
+    tools.places.classList.add("is-busy");
+    placesLoading = placesLoading || loadScripts("places-scripts").then(function () {
+      placesPanel = window.JLMPlacesPanel({
+        map: map, node: node, say: say, openPanel: function (options) { options.opener = tools.places; openPanel(options); },
+        close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
+        here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel, streets: allStreets
+      });
+    });
+    placesLoading.then(function () { placesPanel.open(id); }, function () {
+      placesLoading = null;
+      openPanel({ kind: "message", title: "המקומות שלי", note: "הכלי לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.", rows: [], opener: tools.places, focus: true });
+    }).finally(function () { tools.places.classList.remove("is-busy"); });
+  }
+
+  /** כל הרחובות, גם אלה שהוסרו מהרשימה: אפשר לגור גם בהם */
+  function allStreets() {
+    var byId = geometryById();
+    return ((window.JLM_DATA && window.JLM_DATA.streets) || []).filter(function (street) { return byId[street.id]; })
+      .map(function (street) { return Object.assign({}, street, { paths: byId[street.id].paths }); });
+  }
+
   /* ---------- ייבוא מסלול מוקלט (gpx-import.js) ---------- */
 
   var gpxImport = null;
@@ -451,7 +482,7 @@
     var side = rail && !rail.classList.contains("is-closed") && rect.width > 900 ? rect.right - rail.getBoundingClientRect().left : 0;
     map.fitBounds(points, {
       animate: !calm(), maxZoom: CLOSE_ZOOM,
-      paddingTopLeft: [wide ? cover.right - rect.left + 24 : 30, wide ? 130 : tools.walk.getBoundingClientRect().bottom - rect.top + 16],
+      paddingTopLeft: [wide ? cover.right - rect.left + 24 : 30, wide ? 130 : tools.walk.parentNode.getBoundingClientRect().bottom - rect.top + 16],
       paddingBottomRight: [side + 40, wide ? 50 : rect.bottom - cover.top + 20]
     });
   }
@@ -590,7 +621,7 @@
     return center ? { lat: center.lat, lng: center.lng, mine: false } : null;
   }
 
-  window.JLMMapTools = { origin: origin, cardExtras: cardExtras, planButton: planButton, hover: hover, picking: function () { return !!planner && planner.picking(); } };
+  window.JLMMapTools = { origin: origin, cardExtras: cardExtras, planButton: planButton, hover: hover, picking: function () { return (!!planner && planner.picking()) || (!!placesPanel && placesPanel.picking()); } };
 
   /* ---------- חיבור ---------- */
 
@@ -609,6 +640,8 @@
     }
     if (Fog && window.JLMBus && Fog.attach(map)) setFog(Prefs.get("fog", false));
     else tools.fog.hidden = true;
+    if (Places) Places.attach(map, openPlaces);
+    else tools.places.hidden = true;
     bindGpxImport();
     if (window.JLMBus) {
       window.JLMBus.addEventListener("visited-change", syncPanelRows);
@@ -617,8 +650,11 @@
     map.on("zoomstart dragstart mouseout", function () { if (hoverLabel) hoverLabel.hidden = true; });
     /* הכלים יושבים מעל המפה כולה, גם מעל הכרטיס. בטלפון אין מקום לשניהם (extras.css). */
     map.on("popupopen popupclose", function (event) { el.wrap.classList.toggle("has-card", event.type === "popupopen"); });
-    /* נגיעה במפה בוחרת נקודה למסלול. הבחירה נדחית לרגע, כדי שגם map.js יספיק לראות שהנגיעה שייכת לה ולא יפתח כרטיס */
-    map.on("click", function (event) { if (planner && planner.picking()) window.setTimeout(function () { planner.pick(event.latlng); }, 0); });
+    /* נגיעה במפה בוחרת נקודה למסלול או למקום. הבחירה נדחית לרגע, כדי שגם map.js יספיק לראות שהנגיעה שייכת לה ולא יפתח כרטיס */
+    map.on("click", function (event) {
+      var picker = [planner, placesPanel].find(function (tool) { return tool && tool.picking(); });
+      if (picker) window.setTimeout(function () { picker.pick(event.latlng); }, 0);
+    });
     openSavedTrip();
   }
 
