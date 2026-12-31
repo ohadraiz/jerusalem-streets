@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#b5601f" />
+    <title>האלבום שלי — ירושלים ברגל</title>
+    <meta name="description" content="התמונות, הסיבובים והמסלולים ששמרתם ביומן ירושלים ברגל. הכול נשמר במכשיר שלכם בלבד." />
+    <script>if (new URLSearchParams(location.search).get("beta") === "1") window.JLM_BETA = true;</script>
+    <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
+    <link rel="stylesheet" href="assets/css/base.css" />
+    <link rel="stylesheet" href="assets/css/photos.css" />
+    <link rel="stylesheet" href="assets/css/gallery.css" />
+    <script src="assets/js/street-geo.js" defer></script>
+    <script src="assets/js/album.js" defer></script>
+    <script src="assets/js/trip-view.js" defer></script>
+    <script src="assets/js/photo-viewer.js" defer></script>
+    <script src="assets/js/gallery.js" defer></script>
+  </head>
+  <body>
+    <a class="g-skip" href="#main">דלגו לאלבומים</a>
+    <header class="g-top">
+      <a class="g-back" id="journal-link" href="app.html">→ חזרה ליומן</a>
+      <h1>האלבום שלי</h1>
+      <nav class="g-tabs" id="tabs" aria-label="סוגי אלבומים">
+        <a href="#streets" data-tab="streets">רחובות</a>
+        <a href="#loops" data-tab="loops">סיבובים</a>
+        <a href="#routes" data-tab="routes">מסלולים</a>
+        <a href="#days" data-tab="days">ימים</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <div id="view"><noscript><p>כדי לראות את האלבום צריך להפעיל JavaScript בדפדפן.</p></noscript></div>
+      <p class="g-status" id="status" role="status"></p>
+      <section class="g-backup" id="backup" aria-labelledby="backup-title">
+        <h2 id="backup-title">גיבוי האלבום</h2>
+        <p>התמונות והמסלולים שמורים רק בדפדפן הזה, ולא נשלחים לשום מקום. מחיקת נתוני הדפדפן מוחקת גם אותם, והייצוא של היומן לא כולל אותם. לכן כדאי להוריד גיבוי מדי פעם.</p>
+        <p id="usage" class="g-usage"></p>
+        <div class="g-actions">
+          <button type="button" class="g-button g-button--main" id="backup-button">הורדת גיבוי</button>
+          <button type="button" class="g-button" id="restore-button">שחזור מקובץ גיבוי</button>
+          <input type="file" id="restore-input" accept=".zip,application/zip" aria-label="קובץ גיבוי של האלבום" hidden />
+        </div>
+      </section>
+    </main>
+    <footer class="g-foot">
+      <p>דרכים: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>, ODbL. גבהים: Copernicus DEM GLO-30.</p>
+    </footer>
+  </body>
+</html>

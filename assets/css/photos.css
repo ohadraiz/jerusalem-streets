@@ -1,0 +1,80 @@
+/* תמונות: השורה הקטנה בכרטיס הרחוב, והתמונה המוגדלת. משותף ליומן (app.html) ולגלריה (gallery.html). */
+
+.photo-card { margin-top: .6rem; }
+.photo-card[hidden], .photo-card [hidden] { display: none; }
+.photo-card__list { display: grid; grid-template-columns: repeat(3, minmax(0, 5.25rem)); gap: .4rem; margin: 0 0 .45rem; padding: 0; list-style: none; }
+.photo-card__thumb {
+  position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; overflow: hidden;
+  border: 0; border-radius: 10px; background: var(--stone-200); cursor: zoom-in;
+}
+.photo-card__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-card__more {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(10, 26, 23, .62); color: #fff; font: 700 1.05rem/1 var(--font); direction: ltr;
+}
+.photo-card__foot { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; }
+.photo-card__add { display: inline-flex; align-items: center; gap: .4rem; }
+.photo-card__add:disabled { opacity: .6; cursor: progress; }
+.photo-card__album { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-size: .88rem; font-weight: 600; text-underline-offset: 3px; }
+.photo-card__status { margin: .25rem 0 0 !important; font-size: .82rem; }
+.photo-card__status:empty { display: none; }
+.photo-card :focus-visible, .photo-view :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- תמונה מוגדלת: תמיד על רקע כהה ---------- */
+.photo-view {
+  --focus: #ffcf9e;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto auto; box-sizing: border-box;
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: max(.5rem, env(safe-area-inset-top)) .75rem max(.6rem, env(safe-area-inset-bottom));
+  background: #0c1a17; color: #f2f7f4; font-family: var(--font);
+}
+.photo-view:not([open]) { display: none; }
+.photo-view [hidden] { display: none; }
+.photo-view__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.photo-view__title { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.photo-view__icon {
+  flex: none; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .12); color: inherit; font: 400 1.7rem/1 var(--font); cursor: pointer;
+}
+.photo-view__icon:hover { background: rgba(255, 255, 255, .24); }
+.photo-view__stage { position: relative; display: grid; place-items: center; min-height: 0; margin-block: .5rem; }
+.photo-view__image { max-width: 100%; max-height: 100%; min-height: 0; border-radius: 6px; object-fit: contain; }
+.photo-view__image:not([src]) { visibility: hidden; }
+.photo-view__turn { position: absolute; top: calc(50% - 24px); direction: ltr; background: rgba(12, 26, 23, .72); }
+.photo-view__turn:first-child { right: 0; }
+.photo-view__turn:last-child { left: 0; }
+.photo-view__note { min-height: 1.4em; margin: 0; color: #c3ddd0; font-size: .88rem; text-align: center; }
+.photo-view__bar, .photo-view__form { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: .5rem; padding-top: .4rem; }
+.photo-view .photo-view__action {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 .95rem; border: 1px solid #6f8f85; border-radius: 12px;
+  background: none; color: inherit; font: 600 .9rem/1.2 var(--font); text-decoration: none; cursor: pointer;
+}
+.photo-view__action:hover, .photo-view__action[aria-expanded="true"] { background: rgba(255, 255, 255, .14); }
+.photo-view .photo-view__action--danger { border-color: #ff9d8f; color: #ffc4ba; }
+.photo-view__field { display: grid; gap: .2rem; font-size: .82rem; }
+.photo-view__field input, .photo-view__field select {
+  min-height: 44px; max-width: min(17rem, 80vw); padding: 0 .6rem; border: 1px solid #6f8f85; border-radius: 10px;
+  background: #19312d; color: #f2f7f4; color-scheme: dark; font: inherit; font-size: 1rem;
+}
+.photo-view__ask { flex-basis: 100%; margin: 0; text-align: center; font-size: .95rem; }
+body:has(.photo-view[open]) { overflow: hidden; }
+
+@media (min-width: 720px) {
+  .photo-view { padding-inline: 1.5rem; }
+}
+
+/* ---------- סיכום של סיבוב או מסלול (trip-view.js) ---------- */
+.trip-facts { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .5rem; }
+.trip-facts div { display: flex; flex-direction: column-reverse; }
+.trip-facts dt { font-size: .75rem; opacity: .8; }
+.trip-facts dd { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.trip-profile { --trip: #0b7a5b; margin: 0 0 .3rem; }
+.trip-profile svg { display: block; width: 100%; height: 62px; touch-action: pan-y; cursor: crosshair; }
+.trip-profile__area { fill: color-mix(in srgb, var(--trip) 18%, transparent); }
+.trip-profile__line { fill: none; stroke: var(--trip); stroke-width: 2; stroke-linejoin: round; }
+.trip-profile__cursor { stroke: currentColor; stroke-width: 1.5; }
+.trip-profile figcaption { font-size: .78rem; }
+.trip-shape path { fill: none; stroke: var(--trip, #0b7a5b); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.trip-shape circle { fill: #8a380c; stroke: #fff; stroke-width: 2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .trip-profile, :root:not([data-theme="light"]) .trip-shape { --trip: #7fd6b4; } }
+:root[data-theme="dark"] .trip-profile, :root[data-theme="dark"] .trip-shape { --trip: #7fd6b4; }

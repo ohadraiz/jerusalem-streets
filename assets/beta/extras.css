@@ -92,8 +92,42 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 .map-panel__mark[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
 .map-panel__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
 .map-panel__actions a, .map-popup__links a { display: inline-flex; align-items: center; text-decoration: none; }
+.map-panel__actions .btn[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
+
+/* ---------- תכנון הליכה ---------- */
+.is-picking { cursor: crosshair; }
+.map-stop--end { z-index: 1000 !important; border-width: 3px; background: #8a380c; }
+.map-here--walk { z-index: 1100 !important; }
+.plan [hidden] { display: none; }
+.plan__group { display: flex; flex-wrap: wrap; gap: .4rem; }
+.plan__group .btn[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
+.plan__kind .btn { flex: 1; }
+.plan__settings { margin-block: .3rem; }
+.plan__settings summary { display: flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600; cursor: pointer; }
+.plan__settings summary::before { content: "+"; width: 1.1rem; font-weight: 700; }
+.plan__settings[open] summary::before { content: "−"; }
+.plan summary:focus-visible, .plan input:focus-visible { outline: 3px solid var(--shell-focus); outline-offset: 2px; }
+.plan__field { margin-bottom: .6rem; }
+.plan__label { margin: 0 0 .25rem; color: var(--shell-muted); font-size: .82rem; }
+.plan__check { display: flex; align-items: center; gap: .5rem; min-height: 44px; font-size: .9rem; cursor: pointer; }
+.plan__check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--shell-primary); }
+.plan__status { margin-block: .3rem .5rem; }
+.plan[aria-busy="true"] .plan__status { animation: map-tool-busy 1.1s ease-in-out infinite alternate; }
+.plan__save { display: contents; }
+.plan__form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; flex-basis: 100%; }
+.plan__form label { flex: 1; min-width: 9rem; font-size: .82rem; }
+.plan__form input {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--shell-line); border-radius: 10px;
+  background: var(--shell-surface); color: var(--shell-ink); font: inherit; font-size: 1rem;
+}
+.plan__source { margin: .7rem 0 0; color: var(--shell-muted); font-size: .75rem; }
+.plan .map-panel__list { margin-top: .7rem; }
+.plan .map-panel__row:not(.is-whole) strong { font-weight: 400; }
 
 /* ---------- כרטיס הרחוב ---------- */
+@media (min-width: 901px) {
+  .app-shell .street-card:has(.photo-card:not([hidden])) { max-height: 62%; } /* שגם כפתור התמונות ייראה בלי לגלול */
+}
 .map-popup__extra { margin-top: .5rem; border-top: 1px solid var(--shell-line); }
 .map-popup__extra summary { display: flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .map-popup__extra summary::before { content: "+"; width: 1.1rem; font-weight: 700; }
@@ -165,5 +199,5 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 }
 @media (prefers-reduced-motion: reduce) {
   .map-buildings { transition: none; }
-  .map-tools__button.is-busy svg { animation: none; }
+  .map-tools__button.is-busy svg, .plan[aria-busy="true"] .plan__status { animation: none; }
 }

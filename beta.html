@@ -12,7 +12,7 @@
     <meta name="apple-mobile-web-app-title" content="ירושלים ברגל" />
     <meta
       name="description"
-      content="יומן ביקורים חינמי ל־2,424 רחובות ב־95 שכונות בירושלים: מסמנים ביקורים, מוסיפים תאריך והערה, ועוקבים אחרי ההתקדמות. הנתונים נשמרים במכשיר."
+      content="יומן ביקורים חינמי ל־2,408 רחובות ב־95 שכונות בירושלים: מסמנים ביקורים, מוסיפים תאריך והערה, ועוקבים אחרי ההתקדמות. הנתונים נשמרים במכשיר."
     />
     <title>סביבת בטא — ירושלים ברגל</title>
     <link rel="canonical" href="https://ohadraiz.github.io/jerusalem-streets/app.html" />
@@ -23,7 +23,7 @@
     <meta property="og:title" content="ירושלים ברגל — יומן ביקורים ברחובות ירושלים" />
     <meta
       property="og:description"
-      content="מסמנים רחובות שביקרתם בהם, מוסיפים תאריך והערה, ועוקבים אחרי ההתקדמות לפי שכונה. 2,424 רחובות, ללא הרשמה, הנתונים במכשיר."
+      content="מסמנים רחובות שביקרתם בהם, מוסיפים תאריך והערה, ועוקבים אחרי ההתקדמות לפי שכונה. 2,408 רחובות, ללא הרשמה, הנתונים במכשיר."
     />
     <meta property="og:url" content="https://ohadraiz.github.io/jerusalem-streets/app.html" />
     <meta
@@ -37,7 +37,7 @@
     <meta name="twitter:title" content="ירושלים ברגל — יומן ביקורים ברחובות ירושלים" />
     <meta
       name="twitter:description"
-      content="יומן ביקורים ל־2,424 רחובות ב־95 שכונות בירושלים. סימון ביקורים, התקדמות לפי שכונה, ללא הרשמה."
+      content="יומן ביקורים ל־2,408 רחובות ב־95 שכונות בירושלים. סימון ביקורים, התקדמות לפי שכונה, ללא הרשמה."
     />
     <meta
       name="twitter:image"
@@ -49,6 +49,7 @@
     <link rel="stylesheet" href="assets/beta/styles.css" />
     <link rel="stylesheet" href="assets/beta/pwa.css" />
     <link rel="stylesheet" href="assets/beta/extras.css" />
+    <link rel="stylesheet" href="assets/beta/photos.css" />
     <link rel="icon" href="assets/icons/icon-192.png" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icons/icon-180.png" />
     <meta name="theme-color" content="#b5601f" />
@@ -59,7 +60,7 @@
         "@id": "https://ohadraiz.github.io/jerusalem-streets/app.html#app",
         "name": "ירושלים ברגל",
         "url": "https://ohadraiz.github.io/jerusalem-streets/app.html",
-        "description": "יומן ביקורים דיגיטלי חינמי ל־2,424 רחובות ב־95 שכונות בירושלים, עם מפה במסך מלא, סימון ביקורים, התקדמות לפי שכונה ורשימת רחובות בסרגל גישה. הנתונים נשמרים מקומית בדפדפן.",
+        "description": "יומן ביקורים דיגיטלי חינמי ל־2,408 רחובות ב־95 שכונות בירושלים, עם מפה במסך מלא, סימון ביקורים, התקדמות לפי שכונה ורשימת רחובות בסרגל גישה. הנתונים נשמרים מקומית בדפדפן.",
         "inLanguage": "he",
         "applicationCategory": "TravelApplication",
         "operatingSystem": "Web browser",
@@ -68,6 +69,8 @@
           "סימון ביקורים עם תאריך והערה",
           "התקדמות לפי שכונה",
           "מפה אינטראקטיבית במסך מלא",
+          "תכנון סיבובים ומסלולי הליכה לפי אורך ועליות",
+          "אלבום תמונות לפי רחובות, הליכות וימים",
           "ייצוא וייבוא גיבוי מקומי"
         ],
         "author": { "@type": "Person", "name": "אהד רייז" },
@@ -346,6 +349,7 @@
 
           <p class="stats__summary" id="stats-summary"></p>
           <a class="btn progress-glow-link" href="constellation.html?beta=1">פתיחת המפה המוארת</a>
+          <a class="btn progress-glow-link" href="gallery.html?beta=1">התמונות והמסלולים שלי</a>
 
           <details class="achievements" id="achievements-details">
             <summary class="achievements__summary">
@@ -384,7 +388,7 @@
           <p class="map-hint">
             המפה ממלאת את המסך והרשימה חיה בסרגל הגישה. בחירת רחוב במפה פותחת כרטיס; סימון הביקור נעשה בפעולה נפרדת. אפשר גם <a href="#street-list">לסמן מסרגל הרשימה ללא שימוש במפה</a>, ולבטל מיד מההודעה שמופיעה בתחתית המסך.
           </p>
-          <p class="info-about__privacy">רישומי הביקורים נשמרים מקומית בדפדפן שלכם בלבד (<code>localStorage</code>), ללא סנכרון לענן. האתר והמפה נטענים בבקשות רשת.</p>
+          <p class="info-about__privacy">רישומי הביקורים נשמרים מקומית בדפדפן שלכם בלבד (<code>localStorage</code>), ללא סנכרון לענן. גם התמונות וההליכות ששמרתם נשארות רק במכשיר. האתר והמפה נטענים בבקשות רשת.</p>
           <nav class="info-about__links" aria-label="מידע על היומן">
             <a href="welcome.html">סקירה קצרה</a>
             <a href="welcome.html#how">איך זה עובד</a>
@@ -398,6 +402,18 @@
             <summary class="faq__question"><h3 class="faq__q">איך נשמרים הביקורים שלי?</h3></summary>
             <div class="faq__answer">
               <p>הביקורים, התאריכים, ההערות וההגדרות נשמרים ב-<code>localStorage</code> של הדפדפן שלכם, תחת המפתח <code>jlm-street-journal-v1</code>, ללא חשבון משתמש או סנכרון לענן. רישומי הביקורים אינם נשלחים לשרת; טעינת האתר ואריחי המפה כרוכה בבקשות רשת. ניקוי נתוני האתר עלול למחוק את היומן, ולכן מומלץ לייצא גיבוי.</p>
+            </div>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__question"><h3 class="faq__q">איך מוסיפים תמונות, ואיפה הן נשמרות?</h3></summary>
+            <div class="faq__answer">
+              <p>בכרטיס של רחוב שביקרתם בו יש כפתור <strong>הוספת תמונה</strong>. התמונות מופיעות בכרטיס ובעמוד <a href="gallery.html?beta=1">האלבום שלי</a>, לפי רחובות, סיבובים, מסלולים וימים. הן מוקטנות ונשמרות רק בדפדפן הזה, בלי פרטי המיקום שהמצלמה שמרה. הייצוא של היומן לא כולל אותן: באלבום יש <strong>הורדת גיבוי</strong> נפרדת.</p>
+            </div>
+          </details>
+          <details class="faq__item">
+            <summary class="faq__question"><h3 class="faq__q">איך עובד תכנון ההליכה?</h3></summary>
+            <div class="faq__answer">
+              <p>בכפתורי המפה בוחרים <strong>תכנון הליכה</strong>: סיבוב באורך שתבחרו שחוזר להתחלה, או מסלול בין שתי נקודות. ההצעה מעדיפה רחובות שלמים, מתחילתם ועד סופם, ורחובות שעוד לא ביקרתם בהם, ומציגה אורך, זמן, עלייה וירידה. לפעמים אין דרך לעבור רחוב כולו, ואז כתוב כמה ממנו נכלל. הדרך מחושבת במכשיר לפי הרחובות שביומן, בלי שבילים ומדרגות, ולכן כדאי להיעזר גם בשילוט ובשיקול דעת.</p>
             </div>
           </details>
           <details class="faq__item">
@@ -439,7 +455,7 @@
           <details class="faq__item">
             <summary class="faq__question"><h3 class="faq__q">האם האפליקציה נגישה לקוראי מסך ולמקלדת?</h3></summary>
             <div class="faq__answer">
-              <p>האפליקציה כוללת קישורי דילוג, תוויות לשדות, הודעות <code>aria-live</code> וקיצורי מקלדת (/, v, r, n, m, s, t, ?). אפשר לחפש רחובות ולסמן ביקורים מהרשימה בלי להשתמש במפה. אלה אמצעי נגישות, לא הבטחה להתאמה מלאה בכל דפדפן או קורא מסך; אם נתקלתם בבעיה, דווחו ונתקן.</p>
+              <p>האפליקציה כוללת קישורי דילוג, תוויות לשדות, הודעות <code>aria-live</code> וקיצורי מקלדת (/, v, r, p, n, m, s, t, ?). אפשר לחפש רחובות ולסמן ביקורים מהרשימה בלי להשתמש במפה. אלה אמצעי נגישות, לא הבטחה להתאמה מלאה בכל דפדפן או קורא מסך; אם נתקלתם בבעיה, דווחו ונתקן.</p>
             </div>
           </details>
         </section>
@@ -459,7 +475,8 @@
               <li><kbd>r</kbd> — רחוב אקראי (מתוך השכונה שנבחרה בסינון)</li>
               <li><kbd>b</kbd> — מבנים בתלת־ממד</li>
               <li><kbd>g</kbd> — המיקום שלי</li>
-              <li><kbd>w</kbd> — הצעה לסיבוב הליכה</li>
+              <li><kbd>w</kbd> — תכנון הליכה: סיבוב שחוזר להתחלה</li>
+              <li><kbd>p</kbd> — תכנון הליכה: מסלול בין שתי נקודות</li>
               <li><kbd>c</kbd> — הצגת כל העיר</li>
               <li><kbd>n</kbd> — ניקוי הסינון</li>
               <li><kbd>m</kbd> / <kbd>s</kbd> — חיווי קולי / צלילים</li>
@@ -472,7 +489,7 @@
           </details>
 
           <p class="info-footer__copyright">© 2026 אהד רייז — <strong>כל הזכויות שמורות</strong> על התוכן המקורי, הקוד והעיצוב של אפליקציה זו.</p>
-          <p class="info-footer__attribution">מאגר הבסיס: 2,424 רחובות ב־95 שכונות. נתוני רחובות, קואורדינטות וגיאומטריה: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> — רישיון <abbr title="Open Database License">ODbL</abbr>, מתוך <a href="https://download.geofabrik.de/asia/israel-and-palestine.html" target="_blank" rel="noopener noreferrer">עותק Geofabrik</a> מ־20 באוקטובר 2026; עודכן ב־21 באוקטובר 2026. שכבת אריחי המפה: OpenStreetMap / OpenStreetMap DE / OpenTopoMap (לפי זמינות).</p>
+          <p class="info-footer__attribution">מאגר הבסיס: 2,408 רחובות ב־95 שכונות. נתוני רחובות, קואורדינטות וגיאומטריה: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> — רישיון <abbr title="Open Database License">ODbL</abbr>, מתוך <a href="https://download.geofabrik.de/asia/israel-and-palestine.html" target="_blank" rel="noopener noreferrer">עותק Geofabrik</a> מ־20 באוקטובר 2026; עודכן ב־30 בדצמבר 2026. שכבת אריחי המפה: OpenStreetMap / OpenStreetMap DE / OpenTopoMap (לפי זמינות). גבהים: מודל Copernicus DEM GLO-30, © DLR e.V. 2010-2014 ו־© Airbus Defence and Space GmbH 2014-2018, במסגרת תוכנית COPERNICUS של האיחוד האירופי וסוכנות החלל האירופית (ESA); כל הזכויות שמורות.</p>
         </section>
         </div>
       </aside>
@@ -482,7 +499,7 @@
     <div class="celebration" id="celebration" aria-hidden="true" hidden></div>
     <button type="button" class="back-to-top" id="back-to-top" aria-label="חזרה לראש העמוד" hidden>↑</button>
 
-    <script src="assets/data.js" defer></script>
+    <script src="assets/beta/data.js" defer></script>
     <script src="assets/beta/store.js" defer></script>
     <script src="assets/beta/street-search.js" defer></script>
     <script src="assets/beta/journal-progress.js" defer></script>
@@ -493,14 +510,23 @@
     <!-- מכאן הרשימה כבר עובדת. קובצי המפה הגדולים מתחילים לרדת רק עכשיו: אם הם יורדים יחד עם
          העיצוב והרשימה, הם מתחלקים איתם ברשת וכל הדף מתעכב. הסדר כאן הוא סדר ההרצה. -->
     <template id="map-scripts">
-    <script src="assets/geo.js" defer></script>
-    <script src="assets/main-streets.js" defer></script>
+    <script src="assets/beta/geo.js" defer></script>
+    <script src="assets/beta/main-streets.js" defer></script>
     <script src="assets/vendor/leaflet/leaflet.js" defer></script>
     <script src="assets/beta/buildings.js" defer></script>
+    <script src="assets/beta/album.js" defer></script>
+    <script src="assets/beta/photo-viewer.js" defer></script>
     <script src="assets/beta/map.js" defer></script>
     <script src="assets/beta/map-tools.js" defer></script>
     <script src="assets/beta/dyk-facts.js" defer></script>
     <script src="assets/beta/journal-extras.js" defer></script>
+    </template>
+    <!-- תכנון הליכה: map-tools.js טוען את הקבצים האלה רק כשפותחים את הכלי -->
+    <template id="planner-scripts">
+    <script src="assets/beta/elev.js" defer></script>
+    <script src="assets/beta/routing.js" defer></script>
+    <script src="assets/beta/trip-view.js" defer></script>
+    <script src="assets/beta/planner.js" defer></script>
     </template>
     <script>
       /* האתר כבר שמור במכשיר: אין רשת להתחלק בה, ולכן מכינים גם את קובצי המפה מיד */

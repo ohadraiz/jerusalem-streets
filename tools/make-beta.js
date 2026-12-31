@@ -31,16 +31,24 @@ const BETA_HEAD =
   '    <script>window.JLM_BETA = true; document.documentElement.classList.add("is-beta");</script>';
 const BETA_SCRIPT = '    <script src="assets/js/beta-tools.js" defer></script>\n';
 
-/* קובצי האפליקציה שמקבלים עותק מבודד. data.js/geo.js/vendor נשארים משותפים (נתונים, לא קוד). */
+/* קובצי האפליקציה והנתונים שמקבלים עותק מבודד. גם נתוני הרחובות, הגיאומטריה,
+   הגבהים ודירוג הרחובות הראשיים מועתקים, כדי שבטא עם מאגר מעודכן לא תשנה
+   את האתר הציבורי (שקורא את אותם קבצים מהשורש). vendor/leaflet וקובצי data/ אחרים נשארים משותפים. */
 const COPIES = [
   "css/base.css",
   "css/styles.css",
   "css/pwa.css",
   "css/extras.css",
+  "css/photos.css",
   "js/store.js",
   "js/street-search.js",
   "js/journal-progress.js",
   "js/street-geo.js",
+  "js/album.js",
+  "js/photo-viewer.js",
+  "js/routing.js",
+  "js/trip-view.js",
+  "js/planner.js",
   "js/prefs.js",
   "js/app.js",
   "js/buildings.js",
@@ -49,7 +57,11 @@ const COPIES = [
   "js/ui.js",
   "js/dyk-facts.js",
   "js/journal-extras.js",
-  "js/sw-register.js"
+  "js/sw-register.js",
+  "data.js",
+  "geo.js",
+  "elev.js",
+  "main-streets.js"
 ];
 
 /* ב-beta אין התקנת PWA: המניפסט מוסר והסקריפט הזה אינו נטען. */
@@ -88,7 +100,10 @@ function build(source) {
     output = output.split(from).join("assets/beta/" + path.basename(name));
   });
 
-  output = output.replaceAll('href="constellation.html"', 'href="constellation.html?beta=1"');
+  /* הדפים הנפרדים משותפים לבטא ולאתר הציבורי, והכתובת קובעת מאיזה אחסון הם קוראים */
+  ["constellation.html", "gallery.html"].forEach((page) => {
+    output = output.replaceAll('href="' + page + '"', 'href="' + page + '?beta=1"');
+  });
 
   if (!output.includes("</body>")) fail("לא נמצא </body> ב-app.html");
   if (output.includes("assets/js/beta-tools.js")) fail("app.html כבר טוען את beta-tools.js — בדוק את המקור");
