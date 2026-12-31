@@ -128,8 +128,8 @@
               film.src = 'walking-hero-silent.mp4';
               film.play().catch(() => {});
             }
-            if (net.saveData || !/^http/.test(location.protocol)) return;
-            /* קובצי היומן יורדים מראש ברקע, כדי שהכניסה אליו מכאן תהיה מיידית יותר */
+            if (light || !/^http/.test(location.protocol)) return;
+            /* קובצי היומן יורדים מראש ברקע, כדי שהכניסה אליו מכאן תהיה מיידית יותר. לא בחיבור איטי: שם זה עולה למבקר זמן וחבילת גלישה */
             fetch('app.html').then((page) => page.text()).then((html) => {
               const journal = new DOMParser().parseFromString(html, 'text/html');
               const later = journal.getElementById('map-scripts');

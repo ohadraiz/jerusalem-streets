@@ -2,12 +2,13 @@
  * בדיקת שפיות אחת לכל הפרויקט.
  * הרצה: npm run verify
  *
- * בודק: תחביר, בדיקות אחסון, ושלמות הנתונים (מזהים, קואורדינטות, קווים, גודל).
+ * בודק: תחביר, אחסון, שלמות הנתונים (מזהים, קואורדינטות, קווים, גודל), טביעות האצבע
+ * של המטמון, וכל בדיקות ה-Node. זה גם מה ש-npm test ו-GitHub Actions מריצים.
+ * בדיקות הדפדפן (Playwright ו-Chrome) רצות בנפרד: ראו README.
  */
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const shellHash = require("./shell-hash.js");
 
@@ -40,6 +41,9 @@ const jsFiles = [
   "assets/js/prefs.js",
   "assets/js/app.js",
   "assets/js/buildings.js",
+  "assets/js/fog.js",
+  "assets/js/gpx.js",
+  "assets/js/gpx-import.js",
   "assets/js/map.js",
   "assets/js/map-tools.js",
   "assets/js/journal-extras.js",
@@ -64,7 +68,7 @@ for (const file of jsFiles) {
 
 try {
   const output = execFileSync(process.execPath, [path.join(root, "tests", "store.test.js")], { encoding: "utf8" });
-  check("בדיקות אחסון", /24\/24 עברו/.test(output), output.trim().split("\n").pop());
+  check("בדיקות אחסון", /(\d+)\/\1 עברו/.test(output), output.trim().split("\n").pop());
 } catch (error) {
   check("בדיקות אחסון", false, String(error.stdout || error.message).slice(-200));
 }
@@ -95,6 +99,7 @@ if (data && geo) {
   const retiredStreetIds = new Set(retiredStreets.map((street) => street.id));
   const presentRetired = [...dataIds].filter((id) => retiredStreetIds.has(id));
 
+  check("data ו-geo מאותו מקור", Boolean(data.source) && data.source === geo.source, data.source + " מול " + geo.source);
   check("כמות רחובות", data.streets.length === 2408, String(data.streets.length));
   check("כמות רחובות ב-geo", geo.streets.length === 2408, String(geo.streets.length));
   check("רחובות שהוצאו אינם פעילים", presentRetired.length === 0, presentRetired.join(", "));
@@ -231,19 +236,34 @@ if (data && geo) {
   const worker = fs.readFileSync(path.join(root, "sw.js"), "utf8");
   const expected = shellHash(root);
   const name = worker.match(/const CACHE_NAME = "([^"]*)"/)[1];
-  check("גרסת המטמון ב-sw.js מתאימה לקבצים", name.endsWith("-" + expected), "הסיומת של CACHE_NAME צריכה להיות " + expected);
+  check("גרסת המטמון ב-sw.js מתאימה לקבצים", name.endsWith("-" + expected), "הסיומת של CACHE_NAME צריכה להיות " + expected + " (npm run stamp)");
 }
 
 // The worker saves the facts in the background; changed facts need a new edition to be saved again.
 {
-  const folder = path.join(root, "data", "didyouknow");
-  const hash = createHash("sha256");
-  for (const id of JSON.parse(fs.readFileSync(path.join(folder, "index.json"), "utf8")).ids) {
-    hash.update(id + "\0").update(fs.readFileSync(path.join(folder, id + ".txt"), "utf8").replace(/\r\n/g, "\n"));
-  }
-  const expected = hash.digest("hex").slice(0, 8);
+  const expected = shellHash.facts(root);
   const edition = fs.readFileSync(path.join(root, "sw.js"), "utf8").match(/const FACTS_EDITION = "([^"]*)"/)[1];
-  check("מהדורת העובדות ב-sw.js מתאימה לקבצים", edition === expected, "FACTS_EDITION צריך להיות " + expected);
+  check("מהדורת העובדות ב-sw.js מתאימה לקבצים", edition === expected, "FACTS_EDITION צריך להיות " + expected + " (npm run stamp)");
+}
+
+/* ---------- 5. קישורי המקור בעובדות ---------- */
+
+// dyk-facts.js מציג כקישור רק כתובת https; מקור אחר היה מופיע בכרטיס כטקסט בלבד.
+{
+  const folder = path.join(root, "data", "didyouknow");
+  const sources = fs.readdirSync(folder).filter((file) => file.endsWith(".txt"))
+    .flatMap((file) => [...fs.readFileSync(path.join(folder, file), "utf8").matchAll(/^source:[ \t]*(.*)$/gm)].map((match) => [file, match[1].trim()]));
+  const rejected = sources.filter(([, source]) => !/^https:\/\//i.test(source));
+  check("מקורות העובדות הם כתובות https", rejected.length === 0, rejected.length + " מתוך " + sources.length + ": " + rejected.slice(0, 3).join(" "));
+}
+
+/* ---------- 6. Leaflet ---------- */
+
+// המפה נשענת על פונקציות פנימיות של Leaflet. מחליפים גרסה רק אחרי בדיקה לפי docs/LEAFLET.md.
+{
+  const version = fs.readFileSync(path.join(root, "assets", "vendor", "leaflet", "leaflet.js"), "utf8").match(/Leaflet (\d+\.\d+\.\d+)/)[1];
+  const recorded = fs.readFileSync(path.join(root, "docs", "LEAFLET.md"), "utf8").match(/Version checked: (\d+\.\d+\.\d+)/)[1];
+  check("גרסת Leaflet היא זו שנבדקה", version === recorded, version + " מול " + recorded + " ב-docs/LEAFLET.md");
 }
 
 /* ---------- סיכום ---------- */
@@ -257,7 +277,10 @@ for (const [name, file] of [
   ["תכנון מסלול", "routing-graph.test.js"],
   ["עדכון Service Worker", "sw-upgrade.test.js"],
   ["בטיחות הכנת פרסום", "prepare-publish.test.js"],
-  ["מעבר לכתובת אחרת", "move-address.test.js"]
+  ["מעבר לכתובת אחרת", "move-address.test.js"],
+  ["אורך, מרחק וחיפוש", "street-geo.test.js"],
+  ["שרת הפיתוח", "serve.test.js"],
+  ["ייבוא מסלול מוקלט", "gpx.test.js"]
 ]) {
   try {
     execFileSync(process.execPath, [path.join(root, "tests", file)], { stdio: "pipe" });

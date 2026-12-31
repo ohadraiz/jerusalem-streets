@@ -31,7 +31,10 @@
   outline: 3px solid var(--shell-focus); outline-offset: 2px;
 }
 
-.map-buildings { position: absolute; pointer-events: none; transition: opacity 180ms ease; }
+.map-buildings, .map-fog { position: absolute; pointer-events: none; transition: opacity 180ms ease; }
+.map-fog { color: rgba(30, 44, 41, .68); } /* fog.js צובע את הערפל בצבע הזה */
+[data-theme="dark"] .map-fog { color: rgba(4, 8, 8, .74); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .map-fog { color: rgba(4, 8, 8, .74); } }
 
 /* ---------- מקרא לחיץ והבהרת הגובה ---------- */
 .app-shell .map-legend { z-index: 450; gap: .15rem; padding: 0 .3rem; }
@@ -72,7 +75,7 @@
 }
 .map-panel__head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .map-panel__title { margin: 0; font-size: 1.05rem; }
-.map-panel__title:focus { outline: none; }
+.map-panel__title:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 2px; border-radius: 6px; }
 .map-panel__close { width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; color: inherit; font-size: 1.4rem; cursor: pointer; }
 .map-panel__note { margin: 0 0 .5rem; color: var(--shell-muted); font-size: .85rem; }
 .map-panel__list { margin: 0; padding: 0; list-style: none; counter-reset: stop; }
@@ -120,6 +123,17 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
   display: block; box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 .6rem; border: 1px solid var(--shell-line); border-radius: 10px;
   background: var(--shell-surface); color: var(--shell-ink); font: inherit; font-size: 1rem;
 }
+/* ---------- ייבוא מסלול מוקלט ---------- */
+.walk-import__group { margin: 0 0 .6rem; padding: 0; border: 0; }
+.walk-import__group legend { padding: 0; font-size: .92rem; font-weight: 700; }
+.walk-import__row { border-top: 1px solid color-mix(in srgb, var(--shell-line) 35%, transparent); padding-block: .25rem; }
+.walk-import__row strong, .walk-import__row small { display: block; overflow-wrap: anywhere; }
+.walk-import__row small { color: var(--shell-muted); font-size: .8rem; }
+.walk-import__date { display: block; font-size: .85rem; }
+.walk-import__date input {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin-top: .2rem; padding: 0 .6rem; border: 1px solid var(--shell-line);
+  border-radius: 10px; background: var(--shell-surface); color: var(--shell-ink); font: inherit; font-size: 1rem;
+}
 .plan__source { margin: .7rem 0 0; color: var(--shell-muted); font-size: .75rem; }
 .plan .map-panel__list { margin-top: .7rem; }
 .plan .map-panel__row:not(.is-whole) strong { font-weight: 400; }
@@ -138,7 +152,7 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 
 /* ---------- חיפוש ורשימה ---------- */
 .search-suggestion__area { color: var(--shell-muted); font-weight: 400; }
-.app-shell .search-suggestions .search-suggestion--area { background: var(--shell-card); font-weight: 600; }
+.app-shell .search-suggestion--area { background: var(--shell-card); font-weight: 600; }
 .empty__guess { display: block; margin-block: .4rem; }
 .facts-filter.is-active { background: var(--btn-primary-bg); color: var(--btn-primary-fg); font-weight: 600; }
 
@@ -161,6 +175,11 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 .extra__fact { margin: 0 0 .6rem; line-height: 1.6; }
 .extra__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .extra__list, .extra__months { margin: 0; padding: 0; list-style: none; }
+.ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: .35rem; margin: 0 0 .7rem; padding: 0; list-style: none; }
+.ladder__step { padding: .5rem .2rem; border: 1px solid var(--line); border-radius: 10px; color: var(--ink-soft); text-align: center; }
+.ladder__step strong, .ladder__step span { display: block; }
+.ladder__step span { font-size: .78rem; }
+.ladder__step.is-reached { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .extra__row {
   display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 44px;
   padding: .2rem 0; border: 0; border-top: 1px solid var(--stone-200); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer;
@@ -199,6 +218,6 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
   .app-shell .leaflet-popup .map-popup { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .map-buildings { transition: none; }
+  .map-buildings, .map-fog { transition: none; }
   .map-tools__button.is-busy svg, .plan[aria-busy="true"] .plan__status { animation: none; }
 }

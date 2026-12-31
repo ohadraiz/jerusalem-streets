@@ -23,7 +23,7 @@ const ROOT = path.resolve(__dirname, "..");
 const OLD_FOLDER = path.join(ROOT, "publish", "old-address");
 const MOVED = path.join(__dirname, "moved");
 
-const MENTIONS = ["app.html", "index.html", "welcome.html", "robots.txt", "sitemap.xml", "README.md", "README.en.md", "AGENTS.md"];
+const MENTIONS = ["app.html", "index.html", "welcome.html", "constellation.html", "robots.txt", "sitemap.xml", "README.md", "README.en.md", "AGENTS.md"];
 /* דף המעבר מוגש בכל אחת מהכתובות האלה; 404.html תופס את כל השאר */
 const OLD_PAGES = ["index.html", "app.html", "welcome.html", "constellation.html", "versions.html", "beta.html", "404.html"];
 

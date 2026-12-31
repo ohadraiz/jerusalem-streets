@@ -33,6 +33,17 @@ try {
   for (const file of ["app.html", "welcome.html", "constellation.html", "gallery.html", "sw.js"]) {
     assert.equal(fs.existsSync(path.join(target, file)), true, "missing " + file);
   }
+  // Every local file that a published page, the manifest or the service worker names must be there.
+  const linked = /(?:href|src)="([^"#?:]+)[^":]*"|(?:src|href) = '([^'#?:]+)'/g;
+  const names = fs.readdirSync(target).filter((file) => file.endsWith(".html"))
+    .flatMap((file) => [...fs.readFileSync(path.join(target, file), "utf8").matchAll(linked)].map((match) => match[1] || match[2]));
+  names.push(...JSON.stringify(JSON.parse(fs.readFileSync(path.join(target, "manifest.webmanifest"), "utf8"))).matchAll(/"src":"([^"]+)"/g).map((match) => match[1]));
+  names.push(...fs.readFileSync(path.join(target, "sw.js"), "utf8").match(/const PRECACHE = \[([\s\S]*?)\n\s*\];/)[1].matchAll(/"\.\/([^"]+)"/g).map((match) => match[1]));
+  names.push("walking-hero-silent.mp4", "robots.txt", "sitemap.xml");
+  assert.ok(names.length > 100, "the pages were read");
+  assert.deepEqual([...new Set(names)].filter((name) => !fs.existsSync(path.join(target, name))), [], "linked files are missing");
+  for (const file of ["beta.html", "assets/beta"]) assert.equal(fs.existsSync(path.join(target, file)), false, file + " stays out");
+
   fs.writeFileSync(path.join(target, "stale.txt"), "old");
   assert.equal(run(target).status, 0, "its own folder can be rebuilt");
   assert.equal(fs.existsSync(path.join(target, "stale.txt")), false);

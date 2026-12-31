@@ -23,6 +23,7 @@
   var PAGE_SIZE = 50;
   var AREA_PAGE_SIZE = 20;
   var HIGHLIGHT_MS = 2600;
+  var NEWER_JOURNAL = "היומן נשמר בגרסה חדשה יותר של האתר. כדי לא לאבד ממנו מידע, שינויים שתעשו כאן לא יישמרו. סגרו את כל הלשוניות של האתר ופתחו אותו מחדש.";
 
   var loaded = Store.load();
   var state = loaded.state;
@@ -791,9 +792,10 @@
    */
   function persist(options) {
     var pulled = !(options && options.replace) && pullStoredChanges();
-    if (!Store.save(state)) {
+    if (!Store.save(state, options)) {
       /* הבאנר הוא role="alert" ולכן מכריז בעצמו — לא מכפילים אותו כאן */
-      showBanner("השמירה נכשלה — ייתכן שהאחסון בדפדפן חסום או מלא. השינויים קיימים בזיכרון בלבד.");
+      showBanner(Store.load().status === "newer" ? NEWER_JOURNAL
+        : "השמירה נכשלה — ייתכן שהאחסון בדפדפן חסום או מלא. השינויים קיימים בזיכרון בלבד.");
       return false;
     }
     savedRaw = Store.readRaw();
@@ -910,8 +912,31 @@
   var STREET_SORTS = {
     recent: function (street) { return isVisited(street.id) ? state.visited[street.id].date || "0" : ""; },
     rating: function (street) { return isVisited(street.id) ? Number(state.visited[street.id].rating) || 0 : -1; },
-    length: function (street) { return streetMeters(street.id); }
+    length: function (street) { return streetMeters(street.id); },
+    near: function (street) { return -nearMeters(street.id); }
   };
+
+  /* המיון "הקרובים" נמדד מנקודה אחת קבועה, כדי שהרשימה לא תקפוץ בזמן שמזיזים את המפה.
+     הנקודה נקבעת מחדש כשבוחרים את המיון או סינון, וכשהמיקום שלי נמצא. לא נשמרת בשום מקום. */
+  var nearFrom = null;
+  var metersFrom = null;
+  function nearMeters(id) {
+    if (!nearFrom) {
+      nearFrom = window.JLMMapTools && window.JLM_GEO ? window.JLMMapTools.origin() : null;
+      metersFrom = Object.create(null);
+      if (nearFrom) window.JLM_GEO.streets.forEach(function (street) {
+        metersFrom[street.id] = Geo.distance(street, nearFrom.lat, nearFrom.lng);
+      });
+    }
+    return id in metersFrom ? metersFrom[id] : 1e9; // רחוב שהוסף ידנית הוא בלי מיקום, ולכן בסוף
+  }
+
+  /** "340 מ׳" לשורה ברשימה, רק במיון לפי קרבה */
+  function nearLabel(id) {
+    if (streetSortMode !== "near" || !isFlatMode() || filters.query.trim()) return "";
+    var meters = nearMeters(id);
+    return !nearFrom || meters === 1e9 ? "" : meters < 15 ? "ממש כאן" : Geo.metersText(meters);
+  }
 
   var metersById = null;
   /** אורך הרחוב במטרים; מחושב פעם אחת לכל הרחובות, כי הגיאומטריה לא משתנה */
@@ -1030,7 +1055,7 @@
             '<button type="button" class="street__name" data-action="goto" aria-label="הצג במפה את ' + name + '">' +
               name +
             "</button>" +
-            '<span class="street__area">' + area + "</span>" +
+            '<span class="street__area">' + area + (nearLabel(street.id) ? " · " + nearLabel(street.id) : "") + "</span>" +
             '<button type="button" class="street__visit' + (visited ? " is-visited" : "") + '"' +
               ' data-action="toggle-visit" aria-pressed="' + (visited ? "true" : "false") + '"' +
               ' aria-label="' + visitLabel + '" title="' + visitLabel + '">' +
@@ -1270,8 +1295,12 @@
   }
 
   var STREET_SORT_TEXT = {
-    asc: "א׳–ת", desc: "ת–א׳", recent: "לפי הביקור האחרון", rating: "לפי הדירוג שלכם", length: "מהארוך לקצר"
+    asc: "א׳–ת", desc: "ת–א׳", recent: "לפי הביקור האחרון", rating: "לפי הדירוג שלכם", length: "מהארוך לקצר", near: "מהקרוב לרחוק"
   };
+  function streetSortText() {
+    if (streetSortMode !== "near" || !nearFrom) return STREET_SORT_TEXT[streetSortMode];
+    return "מהקרוב לרחוק, בקו אווירי " + (nearFrom.mine ? "מהמיקום שלכם" : "ממרכז המפה");
+  }
 
   /** מסתיר את מיון השכונות בתצוגה שטוחה ומעדכן את הרמז שמעל הרשימה */
   function syncListControls() {
@@ -1283,7 +1312,7 @@
     if (isSearchMode()) {
       text = "תוצאות חיפוש מכל השכונות. אפשר לסמן ביקור בכפתור שליד כל רחוב.";
     } else if (listView === "all") {
-      text = "כל הרחובות מסודרים " + STREET_SORT_TEXT[streetSortMode] + ". אפשר לסמן ביקור בכפתור שליד כל רחוב.";
+      text = "כל הרחובות מסודרים " + streetSortText() + ". אפשר לסמן ביקור בכפתור שליד כל רחוב.";
     } else {
       text = "לחיצה על רחוב במפה פותחת את הכרטיס שלו. אפשר לסמן ביקור בכרטיס או בכפתור שליד שם הרחוב.";
     }
@@ -1309,7 +1338,7 @@
     el.list.focus({ preventScroll: true });
     announce(
       view === "all"
-        ? "מוצגים כל הרחובות ברשימה אחת, מסודרים " + STREET_SORT_TEXT[streetSortMode] + "."
+        ? "מוצגים כל הרחובות ברשימה אחת, מסודרים " + streetSortText() + "."
         : "מוצגות השכונות. פתחו שכונה כדי לראות את הרחובות שלה."
     );
   }
@@ -1587,6 +1616,7 @@
   /** סינון לפי שכונה מתוך הפילוח או מתוך קיצורי ההתחלה */
   function filterByArea(area) {
     filters.area = area;
+    nearFrom = null;
     if (el.area) el.area.value = area;
     visibleLimit = PAGE_SIZE;
     flatListPage = 1;
@@ -1742,49 +1772,66 @@
     );
     if (!confirmed) return;
 
-    var before = areaStats(area);
+    markTogether(pending, today(), "רחובות בשכונה " + area, "בטל סימון השכונה");
+    updateAreaUI(area);
+    focusAreaControl(area, "batch-mark");
+    pending.forEach(function (street) { emitVisitedChange(street.id); });
+  }
+
+  /** רחובות ממסלול מוקלט, אחרי שהמשתמש בחר ואישר אותם (gpx-import.js) */
+  function markWalk(ids, date) {
+    var pending = ids.map(findStreet).filter(function (street) { return street && !isVisited(street.id); });
+    if (!pending.length) return;
+    markTogether(pending, parseIso(date) && date <= today() ? date : today(), "רחובות מהמסלול", "ביטול הסימון");
+    renderFilters();
+    pending.forEach(function (street) { emitVisitedChange(street.id); });
+  }
+
+  /** סימון של כמה רחובות: שמירה אחת, הודעה אחת וביטול אחד. from — "רחובות מהמסלול" */
+  function markTogether(pending, date, from, undoLabel) {
+    var areas = [];
+    pending.forEach(function (street) {
+      var area = street.area || "אחר";
+      if (areas.indexOf(area) === -1) areas.push(area);
+    });
+    var before = areas.map(areaStats);
     /* התקדמות כלל-עירית לפני הסימון הגורפי — אבני הדרך נמדדות על כל העיר */
     var cityBefore = cityProgress();
     var batch = [];
     pending.forEach(function (street) {
       batch.push({ id: street.id, prev: null });
-      state.visited[street.id] = Progress.newVisit(today());
+      state.visited[street.id] = Progress.newVisit(date);
     });
 
-    pushUndo({ batch: batch, name: "סימון " + formatNumber(pending.length) + " רחובות בשכונה " + area });
+    var count = formatNumber(pending.length) + " " + from;
+    pushUndo({ batch: batch, name: "סימון " + count });
     persist();
 
-    var after = areaStats(area);
     /* התקדמות כלל-עירית אחרי הסימון הגורפי */
     var cityAfter = cityProgress();
-    var completion = completionMessage(area, before, after);
-    var text = completion ? completion.text : ("סומנו " + formatNumber(pending.length) + " רחובות בשכונה " + area);
+    var completions = areas.map(function (area, i) { return completionMessage(area, before[i], areaStats(area)); }).filter(Boolean);
+    var completion = completions[0];
+    var text = completion ? completions.map(function (done) { return done.text; }).join(" ") : "סומנו " + count;
 
-    showToast(text, "בטל סימון השכונה");
-    if (completion && completion.kind === "done") {
+    showToast(text, undoLabel);
+    if (completion) {
       celebrate(completion.text);
       speak(completion.text);
     } else {
-      speak("סומנו " + formatNumber(pending.length) + " רחובות בשכונה " + area + ".");
+      speak(text + ".");
     }
     checkMilestones(
       cityBefore.visited, cityBefore.total,
       cityAfter.visited, cityAfter.total
     );
-    playSound(completion && completion.kind === "done" ? "complete" : "mark");
-    haptic(completion && completion.kind === "done" ? [40, 60, 40] : 15);
+    playSound(completion ? "complete" : "mark");
+    haptic(completion ? [40, 60, 40] : 15);
     announce(
       text + ". ביקרתם " + formatNumber(cityAfter.visited) + " מתוך " + formatNumber(cityAfter.total) + "."
     );
 
     renderList();
     renderStats();
-    updateAreaUI(area);
-    focusAreaControl(area, "batch-mark");
-
-    batch.forEach(function (item) {
-      emitVisitedChange(item.id);
-    });
   }
 
   /** סיום ידני של שכונה — המשתמש מצהיר שהשכונה הושלמה */
@@ -2554,6 +2601,29 @@
     announce("הטבלה יוצאה: " + streetsLabel(rows.length) + ".");
   }
 
+  /** הרחובות שביקרתם בהם כקווים, לכלי מפות אחרים. בלי הערות ודירוגים: זה קובץ שאנשים משתפים. */
+  function downloadGeoJson() {
+    var lines = Object.create(null);
+    ((window.JLM_GEO && window.JLM_GEO.streets) || []).forEach(function (street) { lines[street.id] = street.paths; });
+    var features = allStreets().filter(function (street) { return isVisited(street.id) && lines[street.id]; }).map(function (street) {
+      return {
+        type: "Feature",
+        properties: { name: street.name, area: street.area || "", visited: state.visited[street.id].date || null },
+        geometry: { type: "MultiLineString", coordinates: lines[street.id].map(function (line) {
+          return line.map(function (point) { return [point[1], point[0]]; });
+        }) }
+      };
+    });
+    if (!features.length) {
+      showToast("אין עדיין ביקורים לייצא.", null);
+      announce("אין עדיין ביקורים לייצא.");
+      return;
+    }
+    saveFile(JSON.stringify({ type: "FeatureCollection", attribution: "© OpenStreetMap contributors (ODbL)", features: features }),
+      "application/geo+json", "jlm-streets-" + today() + ".geojson");
+    announce("קובץ המפה יוצא: " + streetsLabel(features.length) + ".");
+  }
+
   function csvCell(value) {
     var text = String(value).replace(/\s+/g, " ");
     /* הערה שמתחילה בסימן כמו = הייתה רצה בגיליון כנוסחה */
@@ -2576,6 +2646,11 @@
   }
 
   function importFile(file) {
+    var refused = Store.fileError(file);
+    if (refused) {
+      showBanner("הייבוא נכשל: " + refused + " הנתונים הקיימים לא שונו.");
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       var result = Store.fromJSON(String(reader.result || ""));
@@ -2639,11 +2714,35 @@
 
   /* ---------- אירועים ---------- */
 
+  /* הצעות החיפוש הן תבנית combobox: הפוקוס נשאר בשדה, והחצים מסמנים הצעה (aria-activedescendant) */
   var suggestions = document.getElementById("search-suggestions");
+  var activeSuggestion = -1;
   function hideSuggestions() {
     if (!suggestions) return;
     suggestions.hidden = true;
     suggestions.textContent = "";
+    markSuggestion(-1);
+    el.search.setAttribute("aria-expanded", "false");
+  }
+  function addSuggestion(content, className, choose) {
+    var item = document.createElement("li");
+    item.id = "search-option-" + suggestions.children.length;
+    item.className = ("search-suggestion " + className).trim();
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", "false");
+    item.append.apply(item, content);
+    item.addEventListener("click", choose);
+    suggestions.appendChild(item);
+  }
+  /** מסמן את ההצעה במקום index; ‎-1 — שום הצעה, והפוקוס חוזר לטקסט */
+  function markSuggestion(index) {
+    activeSuggestion = index;
+    Array.prototype.forEach.call(suggestions.children, function (item, i) {
+      item.setAttribute("aria-selected", i === index ? "true" : "false");
+      if (i === index) item.scrollIntoView({ block: "nearest" });
+    });
+    if (index < 0) el.search.removeAttribute("aria-activedescendant");
+    else el.search.setAttribute("aria-activedescendant", suggestions.children[index].id);
   }
   /** עד שתי שכונות ששמן מתחיל בטקסט שהוקלד (או שמילה בשמן מתחילה בו) */
   function matchingAreas(text) {
@@ -2683,31 +2782,23 @@
       announce("המפה אינה זמינה כרגע.");
     }
   }
+  function suggestionStatus(text) {
+    var status = document.createElement("span");
+    status.className = "search-suggestion__status";
+    status.textContent = text;
+    return status;
+  }
   function renderSuggestions() {
     if (!suggestions) return;
-    suggestions.textContent = "";
-    if (!filters.query.trim()) { suggestions.hidden = true; return; }
+    hideSuggestions();
+    if (!filters.query.trim()) return;
     matchingAreas(filters.query).forEach(function (row) {
-      var item = document.createElement("li");
-      var open = document.createElement("button");
       var label = document.createElement("span");
-      var left = document.createElement("span");
-      open.type = "button";
-      open.className = "search-suggestion--area";
       label.textContent = "שכונת " + row.area;
-      left.textContent = row.visited + " מתוך " + row.total;
-      left.className = "search-suggestion__status";
-      open.append(label, left);
-      open.addEventListener("click", function () { openAreaFromSearch(row.area); });
-      item.appendChild(open);
-      suggestions.appendChild(item);
+      addSuggestion([label, suggestionStatus(row.visited + " מתוך " + row.total)], "search-suggestion--area", function () { openAreaFromSearch(row.area); });
     });
     flatStreets().slice(0, 8).forEach(function (street) {
-      var li = document.createElement("li");
-      var button = document.createElement("button");
       var name = document.createElement("span");
-      var status = document.createElement("span");
-      button.type = "button";
       name.textContent = street.name;
       if (street.area) {
         var place = document.createElement("small");
@@ -2715,15 +2806,10 @@
         place.textContent = street.area;
         name.append(" ", place);
       }
-      status.textContent = Object.prototype.hasOwnProperty.call(state.visited, street.id) ? "ביקרתם" : "טרם ביקרתם";
-      status.className = "search-suggestion__status";
-      button.appendChild(name);
-      button.appendChild(status);
-      button.addEventListener("click", function () { zoomSearchResult(street); });
-      li.appendChild(button);
-      suggestions.appendChild(li);
+      addSuggestion([name, suggestionStatus(isVisited(street.id) ? "ביקרתם" : "טרם ביקרתם")], "", function () { zoomSearchResult(street); });
     });
     suggestions.hidden = !suggestions.children.length;
+    el.search.setAttribute("aria-expanded", suggestions.hidden ? "false" : "true");
   }
   el.search.addEventListener("input", function (event) {
     filters.query = event.target.value;
@@ -2741,10 +2827,21 @@
     }, SEARCH_DEBOUNCE);
   });
 
-  /* Enter בשדה החיפוש — קפיצה לרחוב הראשון בתוצאות */
+  /* חצים — מעבר בין ההצעות. Enter — ההצעה המסומנת, ובלעדיה הרחוב הראשון בתוצאות */
   el.search.addEventListener("keydown", function (event) {
+    var count = suggestions && !suggestions.hidden ? suggestions.children.length : 0;
+    if (event.key === "Escape") hideSuggestions();
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && count) {
+      event.preventDefault();
+      /* השדה עצמו הוא התחנה שלפני ההצעה הראשונה ואחרי האחרונה */
+      markSuggestion((activeSuggestion + 1 + (event.key === "ArrowDown" ? 1 : count) + count + 1) % (count + 1) - 1);
+    }
     if (event.key !== "Enter") return;
     event.preventDefault();
+    if (count && activeSuggestion >= 0) {
+      suggestions.children[activeSuggestion].click();
+      return;
+    }
 
     /* אותו סדר שמוצג ברשימה — כך Enter קופץ לתוצאה העליונה ולא לראשונה בסדר הנתונים */
     var list = flatStreets();
@@ -2753,24 +2850,6 @@
       return;
     }
     zoomSearchResult(list[0]);
-  });
-  el.search.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") hideSuggestions();
-    if (event.key === "ArrowDown" && suggestions && !suggestions.hidden) {
-      var first = suggestions.querySelector("button");
-      if (first) { event.preventDefault(); first.focus(); }
-    }
-  });
-  if (suggestions) suggestions.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") { hideSuggestions(); el.search.focus(); }
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      var buttons = Array.prototype.slice.call(suggestions.querySelectorAll("button"));
-      var index = buttons.indexOf(document.activeElement);
-      if (index < 0 || !buttons.length) return;
-      event.preventDefault();
-      if (event.key === "ArrowUp" && index === 0) el.search.focus();
-      else buttons[(index + (event.key === "ArrowDown" ? 1 : -1) + buttons.length) % buttons.length].focus();
-    }
   });
   document.addEventListener("click", function (event) {
     if (!event.target.closest(".searchbar")) hideSuggestions();
@@ -2837,6 +2916,7 @@
 
   el.area.addEventListener("change", function (event) {
     filters.area = event.target.value;
+    nearFrom = null;
     visibleLimit = PAGE_SIZE;
     if (filters.area !== "all") {
       openAreas.add(filters.area);
@@ -2864,10 +2944,11 @@
   if (el.streetSort) {
     el.streetSort.addEventListener("change", function () {
       streetSortMode = el.streetSort.value;
+      nearFrom = null;
       flatListPage = 1;
       leaveJournal();
       renderList();
-      announce("הרחובות מסודרים " + STREET_SORT_TEXT[streetSortMode] + ".");
+      announce("הרחובות מסודרים " + streetSortText() + ".");
     });
   }
 
@@ -2880,6 +2961,7 @@
   el.statusButtons.forEach(function (button) {
     button.addEventListener("click", function () {
       filters.status = button.dataset.status;
+      nearFrom = null;
       visibleLimit = PAGE_SIZE;
       flatListPage = 1;
       syncStatusButtons();
@@ -3102,6 +3184,8 @@
 
   el.exportBtn.addEventListener("click", downloadExport);
   document.getElementById("export-csv-btn").addEventListener("click", downloadCsv);
+  document.getElementById("export-geojson-btn").addEventListener("click", downloadGeoJson);
+  document.addEventListener("jlm-mark-walk", function (event) { markWalk(event.detail.ids, event.detail.date); });
 
   el.importBtn.addEventListener("click", function () {
     el.importInput.click();
@@ -4229,7 +4313,11 @@
     document.addEventListener("jlm-scripts-ready", function () {
       scriptsReady = true;
       /* מי שביקש מיון לפי אורך לפני שקובץ הגיאומטריה הגיע — עכשיו האורכים ידועים */
-      if (streetSortMode === "length") renderList();
+      if (streetSortMode === "length" || streetSortMode === "near") renderList();
+    });
+    document.addEventListener("jlm-location", function () {
+      nearFrom = null;
+      if (streetSortMode === "near") renderList();
     });
     function openLinkedStreet(triesLeft) {
       var ready = scriptsReady && window.JLMMap && window.JLMMap.isReady();
@@ -4276,6 +4364,8 @@
         (backupKey ? "עותק של הנתונים הפגומים נשמר תחת המפתח " + backupKey + ". " : "") +
         "שינוי חדש שייעשה כאן יישמר תחת המפתח הרגיל."
     );
+  } else if (storageStatus === "newer") {
+    showBanner(NEWER_JOURNAL);
   } else if (storageStatus === "unavailable") {
     showBanner("אין גישה לאחסון המקומי בדפדפן הזה. הביקורים לא יישמרו בין רענונים.");
   } else if (storageStatus === "empty") {

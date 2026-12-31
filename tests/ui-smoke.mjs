@@ -197,7 +197,7 @@ async function assertMapSelection(page, point) {
 }
 async function runViewport(name, viewport) {
   if (name === 'desktop') await scenario('desktop ranked search', viewport, async page => {
-    const input = page.locator('input[type="search"]');
+    const input = page.locator('#search');
     for (const [query, ids] of [
       ['יפו', ['yafo','jlm-4d8aba63cd','jlm-a7ce72f236','jlm-571c8a3f26','jlm-49d0327d14','jlm-751760881b','jlm-96503193e0','jlm-24c08b61eb']],
       ['בן־יהודה', ['ben-yehuda']], ['בןיהודה', []]

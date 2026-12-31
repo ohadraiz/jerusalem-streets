@@ -8,6 +8,7 @@
   <title>ירושלים מצטיירת — הרחובות שביקרתי בהם</title>
   <meta name="description" content="תצוגת קונסטלציה אינטראקטיבית לכל רחובות ירושלים, המשקפת את הביקורים ביומן ירושלים ברגל." />
   <script>if (new URLSearchParams(location.search).get("beta") === "1") window.JLM_BETA = true;</script>
+  <link rel="canonical" href="https://ohadraiz.github.io/jerusalem-streets/constellation.html" />
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="assets/css/constellation.css" />
   <script src="assets/data.js" defer></script>
@@ -44,7 +45,8 @@
     <button id="light-all" type="button" aria-pressed="false">הצגת כל ירושלים</button>
   </div>
   <main id="main">
-    <section class="map-view" id="constellation-map" aria-label="מפת רחובות ירושלים הזוהרת">
+    <h1 class="visually-hidden">המפה המוארת של רחובות ירושלים</h1>
+    <section class="map-view" id="constellation-map" aria-label="מפת רחובות ירושלים הזוהרת" tabindex="-1">
       <div class="map-ui" hidden>
         <div class="search-box" id="street-search">
           <label for="street-input">חיפוש רחוב או שכונה בעברית</label>

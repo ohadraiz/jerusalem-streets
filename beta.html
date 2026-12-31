@@ -118,13 +118,17 @@
               <input
                 id="search"
                 class="field__input field__input--search"
-                type="search"
+                type="text"
+                role="combobox"
+                aria-expanded="false"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
                 placeholder="חפשו רחוב..."
                 autocomplete="off"
                 spellcheck="false"
                 enterkeyhint="search"
                 aria-keyshortcuts="/"
-                aria-controls="street-list search-suggestions"
+                aria-controls="search-suggestions"
                 aria-describedby="search-hint"
               />
               <button type="button" class="btn btn--quiet btn--small searchbar__clear" id="search-clear" hidden>
@@ -138,7 +142,7 @@
           <button type="button" class="result-count" id="result-count" title="מעבר לרשימת הרחובות">מציג את כל הרחובות</button>
           <span class="searchbar__hint" id="search-hint"></span>
         </p>
-        <ul class="search-suggestions" id="search-suggestions" aria-label="תוצאות חיפוש רחובות" hidden></ul>
+        <ul class="search-suggestions" id="search-suggestions" role="listbox" aria-label="תוצאות חיפוש רחובות" hidden></ul>
 
         <p class="visually-hidden" id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
       </section>
@@ -277,6 +281,7 @@
                 <option value="recent">ביקור אחרון</option>
                 <option value="rating">דירוג</option>
                 <option value="length">מהארוך לקצר</option>
+                <option value="near">הקרובים אליי או למרכז המפה</option>
               </select>
             </div>
             <p class="list-hint" id="list-hint">סימון ביקור או מחיקה — ישירות בכל שורה. מחיקה מסירה את הרחוב גם מהמפה, ואפשר לבטל מיד.</p>
@@ -378,8 +383,11 @@
             <button type="button" class="btn btn--quiet" id="map-network-toggle" aria-pressed="false">מצב ללא רשת</button>
             <button type="button" class="btn" id="export-btn">ייצוא</button>
             <button type="button" class="btn" id="export-csv-btn" title="טבלת הביקורים לקריאה ב-Excel. לגיבוי משתמשים בייצוא הרגיל">טבלה ל-Excel</button>
+            <button type="button" class="btn" id="export-geojson-btn" title="הרחובות שביקרתם בהם כקווים, לפתיחה בכלי מפות. בלי הערות ודירוגים">קובץ מפה (GeoJSON)</button>
             <button type="button" class="btn" id="import-btn">ייבוא</button>
             <input type="file" id="import-input" accept="application/json,.json" aria-label="קובץ גיבוי לייבוא" hidden />
+            <button type="button" class="btn" id="gpx-btn" title="קובץ הליכה משעון או מאפליקציית ריצה. האתר יציע אילו רחובות לסמן" hidden>ייבוא מסלול (GPX)</button>
+            <input type="file" id="gpx-input" accept=".gpx,application/gpx+xml" aria-label="קובץ GPX של הליכה" hidden />
           </div>
         </section>
 
@@ -477,6 +485,7 @@
               <li><kbd>g</kbd> — המיקום שלי</li>
               <li><kbd>w</kbd> — תכנון הליכה: סיבוב שחוזר להתחלה</li>
               <li><kbd>p</kbd> — תכנון הליכה: מסלול בין שתי נקודות</li>
+              <li><kbd>f</kbd> — ערפל: רק סביב הרחובות שביקרתם בהם</li>
               <li><kbd>c</kbd> — הצגת כל העיר</li>
               <li><kbd>n</kbd> — ניקוי הסינון</li>
               <li><kbd>m</kbd> / <kbd>s</kbd> — חיווי קולי / צלילים</li>
@@ -514,6 +523,7 @@
     <script src="assets/beta/main-streets.js" defer></script>
     <script src="assets/vendor/leaflet/leaflet.js" defer></script>
     <script src="assets/beta/buildings.js" defer></script>
+    <script src="assets/beta/fog.js" defer></script>
     <script src="assets/beta/album.js" defer></script>
     <script src="assets/beta/photo-viewer.js" defer></script>
     <script src="assets/beta/map.js" defer></script>
@@ -527,6 +537,11 @@
     <script src="assets/beta/routing.js" defer></script>
     <script src="assets/beta/trip-view.js" defer></script>
     <script src="assets/beta/planner.js" defer></script>
+    </template>
+    <!-- ייבוא מסלול מוקלט: גם הוא נטען רק בשימוש הראשון -->
+    <template id="gpx-scripts">
+    <script src="assets/beta/gpx.js" defer></script>
+    <script src="assets/beta/gpx-import.js" defer></script>
     </template>
     <script>
       /* האתר כבר שמור במכשיר: אין רשת להתחלק בה, ולכן מכינים גם את קובצי המפה מיד */

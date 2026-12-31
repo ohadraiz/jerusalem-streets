@@ -81,9 +81,10 @@
   if (cards) cards.append(kilometers);
 
   var nearly = node("section", "extra");
+  var ladder = node("section", "extra");
   var activity = node("section", "extra");
   var sharing = node("section", "extra");
-  panel.append(nearly, activity, sharing);
+  panel.append(nearly, ladder, activity, sharing);
 
   /* ---------- רחוב היום ---------- */
 
@@ -121,7 +122,7 @@
 
   /* ---------- שכונות שכמעט הושלמו ---------- */
 
-  function renderNearly() {
+  function areaRows() {
     var rows = Object.create(null);
     API.getStreets().forEach(function (street) {
       var area = street.area || "אחר";
@@ -129,24 +130,63 @@
       row.total += 1;
       if (!API.isVisited(street.id)) row.left += 1;
     });
-    var close = Object.keys(rows).map(function (area) { return rows[area]; })
-      .filter(function (row) { return row.left > 0 && row.left < row.total; })
+    return Object.keys(rows).map(function (area) { return rows[area]; });
+  }
+
+  function areaButton(row, text) {
+    var item = node("li");
+    var open = button("extra__row", "", function () {
+      /* אותה פעולה בדיוק כמו לחיצה על השכונה בפירוט */
+      var target = Array.prototype.find.call(document.querySelectorAll("#area-breakdown [data-area]"), function (element) { return element.dataset.area === row.area; });
+      if (target) target.click();
+    });
+    open.append(node("strong", "", row.area), node("span", "", text));
+    item.append(open);
+    return item;
+  }
+
+  function renderNearly(rows) {
+    var close = rows.filter(function (row) { return row.left > 0 && row.left < row.total; })
       .sort(function (a, b) { return a.left - b.left || b.total - a.total; }).slice(0, 3);
     nearly.hidden = !close.length;
     if (!close.length) return;
     var list = node("ul", "extra__list");
     close.forEach(function (row) {
-      var item = node("li");
-      var open = button("extra__row", "", function () {
-        /* אותה פעולה בדיוק כמו לחיצה על השכונה בפירוט */
-        var target = Array.prototype.find.call(document.querySelectorAll("#area-breakdown [data-area]"), function (element) { return element.dataset.area === row.area; });
-        if (target) target.click();
-      });
-      open.append(node("strong", "", row.area), node("span", "", (row.left === 1 ? "נשאר רחוב אחד" : "נשארו " + number.format(row.left)) + " מתוך " + number.format(row.total)));
-      item.append(open);
-      list.append(item);
+      list.append(areaButton(row, (row.left === 1 ? "נשאר רחוב אחד" : "נשארו " + number.format(row.left)) + " מתוך " + number.format(row.total)));
     });
     nearly.replaceChildren(node("h3", "extra__title", "הכי קרובות להשלמה"), list);
+  }
+
+  /* ---------- אבני דרך בשכונות ----------
+     מחושב מהביקורים בלבד ולא נשמר. שכונה שסומנה כגמורה ידנית נספרת לפי הרחובות שביקרתם בה באמת.
+     אין מדרגה של 99%: היא שונה מ-100% רק בשכונה של 100 רחובות ומעלה, ואין כזאת במאגר. */
+
+  var STEPS = [25, 50, 75, 90, 100];
+  function streetsFor(row, step) { return Math.ceil(row.total * step / 100); }
+
+  function renderLadder(rows) {
+    var started = rows.filter(function (row) { return row.left < row.total; });
+    ladder.hidden = !started.length;
+    if (!started.length) return;
+    var steps = node("ol", "ladder");
+    STEPS.forEach(function (step) {
+      var count = started.filter(function (row) { return row.total - row.left >= streetsFor(row, step); }).length;
+      var item = node("li", count ? "ladder__step is-reached" : "ladder__step");
+      item.append(node("strong", "", step + "%"), node("span", "", count === 1 ? "שכונה אחת" : number.format(count) + " שכונות"));
+      steps.append(item);
+    });
+    /* המדרגה הבאה של כל שכונה. ההשלמה עצמה כבר מופיעה ב"הכי קרובות להשלמה". */
+    var next = started.map(function (row) {
+      var step = STEPS.find(function (value) { return row.total - row.left < streetsFor(row, value); });
+      return { row: row, step: step, need: step ? streetsFor(row, step) - (row.total - row.left) : 0 };
+    }).filter(function (item) { return item.step && item.step < 100; })
+      .sort(function (a, b) { return a.need - b.need || b.step - a.step; }).slice(0, 3);
+    var list = node("ul", "extra__list");
+    next.forEach(function (item) {
+      list.append(areaButton(item.row, "עוד " + streetsText(item.need) + " ל־" + item.step + "%"));
+    });
+    ladder.replaceChildren(node("h3", "extra__title", "אבני דרך בשכונות"), node("p", "extra__note", "כמה שכונות הגיעו לכל שלב:"), steps);
+    if (next.length) ladder.append(node("p", "extra__note", "הצעד הבא:"), list);
   }
 
   /* ---------- לוח פעילות ---------- */
@@ -311,7 +351,9 @@
       : "0";
     sharing.hidden = !visited.length;
     renderDaily();
-    renderNearly();
+    var rows = areaRows();
+    renderNearly(rows);
+    renderLadder(rows);
     renderActivity(visited);
   }
 

@@ -1,0 +1,20 @@
+# Runs the project's Node checks on every push and pull request. It does not publish anything:
+# GitHub Pages serves the site from the main branch on its own.
+# The browser tests need Playwright and Chrome and are run by hand (see README.md).
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm test
+      - run: node tools/make-beta.js --check

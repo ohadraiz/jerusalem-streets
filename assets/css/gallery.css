@@ -4,7 +4,7 @@ body { padding: 0 max(1rem, env(safe-area-inset-right)) max(1.5rem, env(safe-are
 .g-top, main, .g-foot { max-width: 66rem; margin-inline: auto; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
-main:focus, #album-title:focus { outline: none; }
+main:focus { outline: none; }
 .g-skip { position: absolute; inset-block-start: -5rem; inset-inline-start: 1rem; z-index: 5; padding: .7rem 1rem; background: var(--ink); color: var(--stone-50); }
 .g-skip:focus { inset-block-start: .5rem; }
 

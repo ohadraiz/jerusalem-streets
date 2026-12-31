@@ -12,6 +12,7 @@
   var Geo = window.JLMStreetGeo;
   var Prefs = window.JLMPrefs;
   var Buildings = window.JLMBuildings;
+  var Fog = window.JLMFog;
   if (!API || !Geo || !Prefs) return;
 
   var CITY_ZOOM = 12;
@@ -25,6 +26,7 @@
     buildings: '<path d="M12 2.8 20.5 7.4v9.2L12 21.2 3.5 16.6V7.4z"/><path d="M3.5 7.4 12 12l8.5-4.6M12 12v9.2"/>',
     locate: '<circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/>',
     walk: '<circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="6" r="2.6"/><path d="M8.6 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.4"/>',
+    fog: '<path d="M7 14.5a4 4 0 1 1 .8-7.9 5 5 0 0 1 9.4 1.6 3.2 3.2 0 0 1-.4 6.3zM5 18h9M17 18h2M9 21h8"/>',
     city: '<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>'
   };
 
@@ -88,6 +90,7 @@
       ["buildings", "מבנים בתלת־ממד", toggleBuildings, "b"],
       ["locate", "המיקום שלי", toggleLocate, "g"],
       ["walk", "תכנון הליכה", function () { plan(); }, "w"],
+      ["fog", "ערפל: רק מה שגיליתם", toggleFog, "f"],
       ["city", "הצגת כל העיר", showCity, "c"]
     ].forEach(function (item) {
       var button = node("button", "map-tools__button");
@@ -105,7 +108,7 @@
     el.wrap.appendChild(bar);
   }
 
-  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyW: "walk", KeyC: "city" };
+  var SHORTCUTS = { KeyB: "buildings", KeyG: "locate", KeyW: "walk", KeyF: "fog", KeyC: "city" };
   document.addEventListener("keydown", function (event) {
     var target = event.target;
     if (!map || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -141,6 +144,20 @@
     Buildings.setEnabled(!state.enabled);
     Prefs.set("buildings", !state.enabled);
     say(state.enabled ? "שכבת המבנים כבויה." : "מוצגים מבנים בתלת־ממד. מבנים ליד רחוב שביקרתם בו צבועים בכחול.");
+  }
+
+  /* ---------- ערפל ---------- */
+
+  function setFog(on) {
+    Fog.setEnabled(on);
+    tools.fog.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  function toggleFog() {
+    var on = !Fog.state().enabled;
+    setFog(on);
+    Prefs.set("fog", on);
+    say(on ? "ערפל מכסה את המפה, חוץ מסביב לרחובות שביקרתם בהם." : "הערפל כבוי.");
   }
 
   /** מרכז החלק הגלוי של המפה — בלי מה שהרשימה מכסה */
@@ -316,6 +333,7 @@
         if (layer.setRadius) layer.setRadius(here.accuracy);
       });
     }
+    if (first) document.dispatchEvent(new CustomEvent("jlm-location")); // מיון "הקרובים אליי" מתחיל מכאן
     if (first) map.flyTo(point, Math.max(CLOSE_ZOOM, map.getZoom()), { animate: !calm(), duration: 0.9 });
     /* הרשימה מתחלפת רק אחרי הליכה של ממש, כדי ששורות לא יקפצו מתחת לאצבע */
     if (first || (panel && panel.kind === "near" && listedAt && Geo.distance({ lat: listedAt.lat, lng: listedAt.lng }, here.lat, here.lng) > MOVED_M)) listNearby(first);
@@ -338,11 +356,10 @@
   var planner = null;
   var plannerLoading = null;
 
-  /** הקבצים של התכנון יורדים רק בפתיחה הראשונה שלו (הרשימה ב-app.html) */
-  function loadPlanner() {
-    if (plannerLoading) return plannerLoading;
-    var list = document.getElementById("planner-scripts");
-    plannerLoading = Promise.all(Array.prototype.map.call(list ? list.content.querySelectorAll("script") : [], function (source) {
+  /** כלי שיורד רק בשימוש הראשון בו: הקבצים רשומים ב-<template> ב-app.html */
+  function loadScripts(templateId) {
+    var list = document.getElementById(templateId);
+    return Promise.all(Array.prototype.map.call(list ? list.content.querySelectorAll("script") : [], function (source) {
       return new Promise(function (resolve, reject) {
         var script = document.createElement("script");
         script.src = source.getAttribute("src");
@@ -351,7 +368,12 @@
         script.onerror = reject;
         document.body.append(script);
       });
-    })).then(function () {
+    }));
+  }
+
+  function loadPlanner() {
+    if (plannerLoading) return plannerLoading;
+    plannerLoading = loadScripts("planner-scripts").then(function () {
       planner = window.JLMPlanner({
         map: map, node: node, say: say, openPanel: function (options) { options.opener = options.opener || tools.walk; openPanel(options); },
         close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
@@ -378,6 +400,34 @@
     loadPlanner().then(work, function () {
       openPanel({ kind: "message", title: "תכנון הליכה", note: "הכלי לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.", rows: [], opener: tools.walk, focus: true });
     }).finally(function () { tools.walk.classList.remove("is-busy"); });
+  }
+
+  /* ---------- ייבוא מסלול מוקלט (gpx-import.js) ---------- */
+
+  var gpxImport = null;
+  function bindGpxImport() {
+    var button = document.getElementById("gpx-btn");
+    var input = document.getElementById("gpx-input");
+    if (!button || !input) return;
+    button.hidden = false;
+    button.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      input.value = "";
+      if (!file) return;
+      document.dispatchEvent(new CustomEvent("jlm-map-navigation")); // סוגר את ההגדרות, שמכסות את המפה
+      gpxImport = gpxImport || loadScripts("gpx-scripts").then(function () {
+        return window.JLMGpxImport({
+          map: map, node: node, say: say, openPanel: function (options) { options.opener = tools.walk; openPanel(options); }, // הכפתור עצמו בחלונית המידע, שנסגרת
+          close: closePanel, fit: fitAbovePanel, streets: locatedStreets, isVisited: API.isVisited,
+          today: function () { var now = new Date(); return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+        });
+      });
+      gpxImport.then(function (tool) { tool.open(file); }, function () {
+        gpxImport = null;
+        openPanel({ kind: "message", title: "ייבוא מסלול", note: "הכלי לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.", rows: [], opener: tools.walk, focus: true });
+      });
+    });
   }
 
   function plan(kind) { withPlanner(function () { planner.open(kind); }); }
@@ -533,7 +583,14 @@
     return box;
   }
 
-  window.JLMMapTools = { cardExtras: cardExtras, planButton: planButton, hover: hover, picking: function () { return !!planner && planner.picking(); } };
+  /** מאיפה מודדים "קרוב": המיקום שלי אם הוא מוצג עכשיו, ואחרת מרכז המפה */
+  function origin() {
+    if (here) return { lat: here.lat, lng: here.lng, mine: true };
+    var center = map && visibleCenter();
+    return center ? { lat: center.lat, lng: center.lng, mine: false } : null;
+  }
+
+  window.JLMMapTools = { origin: origin, cardExtras: cardExtras, planButton: planButton, hover: hover, picking: function () { return !!planner && planner.picking(); } };
 
   /* ---------- חיבור ---------- */
 
@@ -550,6 +607,9 @@
     } else {
       tools.buildings.hidden = true;
     }
+    if (Fog && window.JLMBus && Fog.attach(map)) setFog(Prefs.get("fog", false));
+    else tools.fog.hidden = true;
+    bindGpxImport();
     if (window.JLMBus) {
       window.JLMBus.addEventListener("visited-change", syncPanelRows);
       window.JLMBus.addEventListener("visited-replace", syncPanelRows);

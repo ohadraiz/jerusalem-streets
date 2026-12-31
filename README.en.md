@@ -15,23 +15,26 @@ You can also open `app.html` directly in a browser. There is no install, build s
 
 ```bash
 npm start          # http://localhost:8787
-npm test           # storage-layer tests
-npm run verify     # structure and integrity checks
+npm test           # all automatic checks (same as npm run verify)
+npm run stamp      # after changing files: the version fingerprint in sw.js
 ```
 
 ## Features
 
 - **2,408 streets across 95 neighborhoods**, with coordinates and geometry.
-- Hebrew search, neighborhood/status filters, and list sorting.
+- Search in Hebrew and English, also by keyboard only, neighborhood/status filters, and list sorting, including by distance from you or from the map center.
 - Visit records with date, note, 1–5 rating, and mood.
 - An interactive map showing streets and visit state, with links to Google Maps.
 - Walk planning: a loop of a chosen length that returns to its start, or a route between two points. Suggestions prefer whole streets and streets you have not visited, and show distance, time, climb, descent, and an elevation line.
+- Import of a recorded track (GPX) from a watch or running app: the site suggests which streets to mark and marks only what you approve. The file is read on the device and is not sent.
+- Fog mode: the map is covered and opens only around streets you have visited. A 3D building layer when zoomed in.
 - Photo album (`gallery.html`) by street, loop, route, and day, with small photos on each street card. Stored only on the device, with ZIP backup and restore.
-- Statistics, neighborhood progress, achievements, and manual neighborhood completion.
+- Statistics, neighborhood progress and milestones, achievements, and manual neighborhood completion.
 - Random street, custom streets, undoable deletion, and paginated lists.
-- JSON export/import for backup or moving the journal to another device.
+- JSON export/import for backup or moving the journal to another device, an Excel table, and a map file (GeoJSON) of visited streets without notes or ratings.
 - Light/dark theme, voice feedback, sound/vibration feedback, keyboard shortcuts, and screen-reader support.
-- A “Did you know?” fact-card collection about streets and neighborhoods.
+- “Did you know?” cards with sources for 1,553 of the 2,408 streets.
+- A glowing map (`constellation.html`): every visited street on a dark background.
 - PWA support: after the first visit, the app and data work offline; map background tiles require a network connection.
 
 ## Street data
@@ -60,25 +63,51 @@ node tools/make-beta.js --check
 
 Decision history, task history, and research material are kept locally and are not part of the public repository.
 
+## Tests
+
+`npm test` needs no installation and runs automatically on GitHub for every pushed change (`.github/workflows/checks.yml`), together with the check that the beta files match the code. The browser tests are run by hand and need Playwright and Chrome:
+
+```bash
+node tests/ui-smoke.mjs                    # opening, list, map, accessibility
+node tests/ui-features.mjs                 # search, 3D, fog, GPX, exports, journal safety
+node tests/walks-and-album.mjs             # walk planning and album
+node tests/sw-upgrade-browser.test.cjs     # moving between releases and offline use
+node tests/move-browser.test.cjs           # moving a journal to another address
+```
+
 ## Project structure
 
 ```
-welcome.html          landing page and explanation
-app.html              the journal
-assets/data.js        street dataset
-assets/js/app.js         journal, search, filter, and statistics logic
-assets/js/map.js         map and tile layers
-assets/js/routing.js     loops and routes on the street network
-assets/js/planner.js     the walk planning panel
-assets/js/album.js       photo and walk storage (IndexedDB) and its backup
-gallery.html          the album page
-assets/js/store.js       storage, sanitization, backup, and import/export
-assets/geo.js         street geometry
-assets/elev.js        point elevations for route climbs
-assets/js/dyk-facts.js   “Did you know?” cards
-sw.js                 service worker and offline support
-tests/store.test.js   storage-layer tests
-tools/verify.js       project checks
+welcome.html              landing page and explanation
+app.html                  the journal
+gallery.html              the album page
+constellation.html        the glowing map
+beta.html, assets/beta/   the beta copy, generated automatically
+versions.html             release history
+receive.html              receives a journal from a former address (prepared, not in use)
+assets/data.js            street dataset
+assets/geo.js             street geometry
+assets/elev.js            point elevations for route climbs
+assets/main-streets.js    main streets, for emphasis on the map
+assets/js/app.js          journal, search, filter, and statistics logic
+assets/js/store.js        storage, sanitization, backup, and import/export
+assets/js/map.js          map and tile layers
+assets/js/map-tools.js    map buttons: 3D, location, walk, fog
+assets/js/buildings.js    3D buildings
+assets/js/fog.js          fog mode
+assets/js/routing.js      loops and routes on the street network
+assets/js/planner.js      the walk planning panel
+assets/js/gpx.js          reads a recorded track and matches it to streets
+assets/js/gpx-import.js   the track import panel
+assets/js/journal-extras.js  additions to the progress tab
+assets/js/album.js        photo and walk storage (IndexedDB) and its backup
+assets/js/dyk-facts.js    “Did you know?” cards
+data/didyouknow/          facts and sources, one file per street
+data/buildings/           building data, one file per map square
+sw.js                     service worker and offline support
+tests/                    tests
+tools/                    build and check tools
+docs/                     architecture, data origin, Leaflet use
 ```
 
 ## License and sources

@@ -1,8 +1,20 @@
 # פייפליין הנתונים — מה נמדד ומה הוחלט
 
-מסמך זה מתעד בדיקות בפועל (לא הערכות) ואת ההחלטות שנגזרו מהן. תאריך: 2026-10-21.
+מסמך זה מתעד בדיקות בפועל (לא הערכות) ואת ההחלטות שנגזרו מהן.
 
-## השאלה
+| חלק | מצב |
+|---|---|
+| "המצב היום", "קבצים גדולים", "בנייה מחדש" | עדכני ל־31 בדצמבר 2026 |
+| "מקורות שנבדקו" עד "גוגל מפות" | היסטורי, 21 באוקטובר 2026. ההחלטות בתוקף, המספרים הם מאותו יום |
+
+## המצב היום
+
+- במאגר 2,408 רחובות ב־95 שכונות, לכולם גיאומטריה. המקור בפועל הוא קובץ Geofabrik מ־20 באוקטובר 2026, ולא Overpass שנבדק בהתחלה.
+- `assets/data.js` ו־`assets/geo.js` הם עותק העבודה, ושניהם נושאים אותו `source`. `npm test` בודק את זה, את המזהים ואת הגיאומטריה.
+- רחוב שיורד מהמאגר נרשם ב־`tools/retired-streets.json`, כדי שלא יחזור בבנייה הבאה.
+- לכל 2,408 הרחובות יש שכונה. אין רחוב שמסומן "אחר" או "לא משויך".
+
+## השאלה (היסטורי, 21 באוקטובר 2026)
 
 להביא את כל הרחובות בירושלים, מקובצים לפי שכונה, עם קואורדינטות — בלי להמציא נתונים ובלי תלות בשירות בתשלום.
 
@@ -79,14 +91,38 @@ https://www.google.com/maps/search/?api=1&query=<lat>,<lng>
 
 **החלטה 6:** זו הדרך המוגדרת כברירת מחדל. Places/Geocoding API רק אם יסופק מפתח במפורש — ואז יש עלות ומכסה.
 
-## מה עדיין פתוח
+## קבצים גדולים
 
-- מספר הרחובות הייחודיים אחרי מיזוג מקטעים (9,828 מקטעים ≠ 9,828 רחובות).
-- כמה מ-75 רחובות הזרע נמצאים ב-OSM לפי שם.
-- כמה פוליגוני שכונות יש בפועל, ומה אחוז הרחובות שנופלים בהם.
+לא נכנסים למאגר, כי הוא ציבורי וכל מי שמוריד אותו יוריד גם אותם. שומרים אותם בתיקייה מחוץ לפרויקט, עם קובץ רשימה: שם, כתובת, תאריך הורדה, גודל וטביעת אצבע (SHA-256).
 
-## Reproducibility and retained inputs
+| קובץ | משמש את | מאיפה | נשמר? |
+|---|---|---|---|
+| `israel-and-palestine-latest.osm.pbf` | הפקת שלושת קובצי הקלט | [Geofabrik](https://download.geofabrik.de/asia/israel-and-palestine.html) | לא. רק התאריך ידוע |
+| `jlm_streets_v2.json`, `jlm_seed_map.json`, `osm-paths.json` | `tools/build-app-data.js` | הופקו מהקובץ שלמעלה | לא |
+| תשובות Overpass של מבנים | `tools/build-buildings.js` | השאילתה כתובה בראש הכלי | לא |
+| אריח גבהים N31/E035 | `tools/build-elevation.js` | הכתובת כתובה בראש הכלי | לא |
 
-`tools/build-app-data.js` requires three command-line input files: `jlm_streets_v2.json`, `jlm_seed_map.json`, and `osm-paths.json`; it also reads the tracked `tools/retired-seed-ids.json`. A filename search of the current repository, local backup snapshots, and Git objects found none of the three command-line inputs. `data/research/official-streets-jerusalem.json` (data.gov.il) and `tools/seed-ids.json` (seed IDs only) do not establish substitutes for them.
+הורדה ובדיקה של קובץ המפה:
 
-`assets/data.js` and `assets/geo.js` remain tracked recovery artifacts. Their metadata identifies a Geofabrik Israel-and-Palestine extract dated 2026-10-20, but the exact download URL, source-file checksums, and three input files are not retained. The generator also stamps `updatedAt` with the run date, so output is not byte-for-byte reproducible across dates. Until the original inputs and provenance are preserved, treat regeneration as blocked; restore a known release artifact from Git instead of attempting to reconstruct inputs by guesswork.
+```bash
+curl -LO https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf
+curl -LO https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf.md5
+md5sum -c israel-and-palestine-latest.osm.pbf.md5
+sha256sum israel-and-palestine-latest.osm.pbf
+```
+
+הקובץ "latest" מתחלף כל יום, ולכן צריך לרשום ברשימה גם את תאריך הנתונים שמופיע בעמוד ההורדה.
+
+## בנייה מחדש
+
+**חסומה כרגע.** `tools/build-app-data.js` צריך שלושה קבצים שלא נשמרו, וגם הכלי שהפיק אותם מקובץ המפה לא נשמר. חיפוש במאגר, בגיבויים ובהיסטוריה של Git לא מצא אותם. `data/research/official-streets-jerusalem.json` ו־`tools/seed-ids.json` אינם תחליף. כדי לחזור לנתונים קודמים משחזרים את `assets/data.js` ו־`assets/geo.js` מ־Git, ולא מנחשים קלט.
+
+כדי לפתוח את החסימה צריך כלי שמפיק מקובץ המפה את שלושת הקבצים, בצורה שהקוד קורא היום:
+
+| קובץ | מבנה |
+|---|---|
+| `jlm_streets_v2.json` | מערך, או `{ "streets": [...] }`, של `{ id, name, area, lat, lng, nameEn? }`. אפשר `lon` במקום `lng`. בלי `area` נרשם "אחר" |
+| `jlm_seed_map.json` | מערך של `{ seedId, seedName, seedArea, status, osmId }`. כש־`status` הוא `"matched"`, הרחוב שמזהה שלו `osmId` מקבל את `seedId` הישן |
+| `osm-paths.json` | אובייקט: שם רחוב מנורמל ← מערך קווים, וכל קו הוא מערך נקודות `[lat, lng]`. הנרמול הוא הפונקציה `normalize` שבכלי |
+
+לפני שמחליפים את הנתונים: שומרים את הקבצים הקיימים, משווים את רשימת המזהים (מזהה שנעלם הוא ביקור שנעלם מהרשימה של המשתמש), מריצים `node tools/build-elevation.js` ו־`node tools/build-buildings.js` על הגיאומטריה החדשה, ואז `npm run stamp` ו־`npm test`. הכלי רושם ב־`updatedAt` את יום ההרצה, ולכן שתי בנייות בימים שונים אינן זהות בית בבית.

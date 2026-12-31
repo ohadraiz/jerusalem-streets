@@ -166,7 +166,7 @@ scenario('search in Hebrew, English and with a typo', DESKTOP, async page => {
 scenario('open a street from search and from a link', DESKTOP, async page => {
   await page.locator('#street-card .map-popup__title', { hasText: 'בן יהודה' }).waitFor({ state: 'visible' }); // the shared link opens its street
   await page.fill('#search', 'emek refaim');
-  await page.locator('#search-suggestions button', { hasText: 'עמק רפאים' }).first().click();
+  await page.locator('#search-suggestions [role="option"]', { hasText: 'עמק רפאים' }).first().click();
   // A search result only moves the map; the card opens from the list row (or a map click).
   await page.locator('#street-list .street', { hasText: 'עמק רפאים' }).first().locator('[data-action="goto"]').click();
   await page.waitForFunction(() => document.querySelector('#street-card .map-popup__title')?.textContent.trim() === 'עמק רפאים');
@@ -243,12 +243,15 @@ for (const width of [390, 320]) {
   scenario(`narrow window ${width}px`, { width, height: 740 }, async page => {
     const fits = async when => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no sideways scroll ${when}`);
     await fits('at start');
-    for (const tool of ['buildings', 'locate', 'walk', 'city']) {
+    for (const tool of ['buildings', 'locate', 'walk', 'fog', 'city']) {
       const box = await page.locator(`#map-tool-${tool}`).boundingBox();
       assert.ok(box.width >= 44 && box.height >= 44 && box.x >= 0 && box.x + box.width <= width, `${tool} is a full touch target on screen`);
       assert.ok(await reachable(page, `#map-tool-${tool}`), `${tool} is not covered`);
     }
-    await goTo(page, REHAVIA, 17);
+    // The backup reminder opens shortly after the page and would cover the street that is clicked below.
+    await page.locator('#toast-close').click();
+    await page.locator('#toast').waitFor({ state: 'hidden' });
+    await goTo(page, [31.7762, 35.2122], 17); // a lone street below the row of map buttons, on both widths
     await waitPainted(page);
     const note = await page.locator('#map-heights-note').boundingBox();
     assert.ok(note.x >= 0 && note.x + note.width <= width, 'estimate note is on screen');
@@ -280,11 +283,12 @@ scenario('journal: looking around never changes saved data', DESKTOP, async page
   await page.click('[data-legend="visited"]');
   await page.click('[data-legend="visited"]');
   await page.click('#map-tool-city');
+  await page.click('#map-tool-fog');
   await page.click('#tab-progress');
   await page.selectOption('#daily-goal-size', '5');
   await page.click('#tab-streets');
   await page.click('.list-options__summary');
-  for (const sort of ['recent', 'rating', 'length', 'desc', 'asc']) await page.selectOption('#street-sort', sort);
+  for (const sort of ['recent', 'rating', 'length', 'near', 'desc', 'asc']) await page.selectOption('#street-sort', sort);
   await page.reload();
   await page.waitForFunction(() => window.JLMMap?.leaflet());
   assert.equal(await journal(page), JOURNAL, 'byte for byte the same journal');
@@ -357,6 +361,189 @@ scenario('location: nearby streets, nothing stored', DESKTOP, async (page, conte
   await page.waitForTimeout(1000);
   assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage))).includes('31.77'), 'the location is not stored, not even as the last map position');
 }, { journal: JOURNAL });
+
+scenario('streets and scale are drawn', DESKTOP, async page => {
+  // The street layer and the scale use internal Leaflet functions (docs/LEAFLET.md): after an upgrade, this is what fails.
+  const inked = () => page.evaluate(() => {
+    const canvas = document.querySelector('.leaflet-overlay-pane canvas');
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let sum = 0, on = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i]) { on++; sum = (sum * 31 + data[i - 3] + data[i - 1]) % 1000003; }
+    return { on, sum };
+  });
+  await goTo(page, REHAVIA, 16);
+  let before;
+  for (let i = 0; i < 50; i++) { before = await inked(); if (before.on > 5000) break; await page.waitForTimeout(100); }
+  assert.ok(before.on > 5000, `street lines are on the canvas: ${before.on} pixels`);
+  await page.evaluate(() => {
+    const center = window.JLMMap.leaflet().getCenter();
+    JLMAPI.toggle(JLMStreetGeo.nearest(JLM_GEO.streets, center.lat, center.lng, { limit: 1 })[0].street.id);
+  });
+  for (let i = 0; i < 30 && (await inked()).sum === before.sum; i++) await page.waitForTimeout(100);
+  assert.notEqual((await inked()).sum, before.sum, 'marking a visit redraws its line');
+  assert.match(await page.locator('.leaflet-control-scale-line').textContent(), /^\d+ (מ׳|ק״מ)$/);
+});
+
+scenario('search suggestions by keyboard only', DESKTOP, async page => {
+  const input = page.locator('#search');
+  const active = () => page.evaluate(() => { const node = document.getElementById(document.getElementById('search').getAttribute('aria-activedescendant')); return node && node.getAttribute('aria-selected') === 'true' ? node.textContent : null; });
+  assert.equal(await input.getAttribute('aria-expanded'), 'false');
+  await input.focus();
+  await page.keyboard.type('עמק רפ');
+  await page.locator('#search-suggestions [role="option"]').first().waitFor();
+  assert.equal(await input.getAttribute('aria-expanded'), 'true');
+  assert.equal(await active(), null, 'typing selects nothing yet');
+  await page.keyboard.press('ArrowDown');
+  assert.match(await active(), /עמק רפאים/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'search', 'focus stays in the field');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await active(), null, 'up from the first option returns to the text');
+  await page.keyboard.press('ArrowUp');
+  assert.ok(await active(), 'up again goes to the last option');
+  await page.keyboard.press('Escape');
+  assert.equal(await input.getAttribute('aria-expanded'), 'false');
+  await input.fill('רחביה');
+  await page.locator('.search-suggestion--area').first().waitFor();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#area-filter').inputValue(), 'רחביה', 'Enter opens the marked option');
+});
+
+scenario('near: what is left, sorted from the map centre or from my location', DESKTOP, async (page, context) => {
+  await page.click('#list-toggle');
+  await page.click('#tab-filters');
+  await page.click('[data-status="pending"]');
+  await page.click('#tab-streets');
+  await page.click('.list-options__summary');
+  const rows = () => page.locator('#street-list .street__area').allTextContents();
+  await goTo(page, REHAVIA, 17);
+  await page.selectOption('#street-sort', 'near');
+  const first = await names(page);
+  assert.match((await rows())[0], / · (ממש כאן|\d+ מ׳)$/);
+  assert.match(await page.locator('#list-hint').textContent(), /בקו אווירי ממרכז המפה/);
+  await page.evaluate(() => { window.JLMMap.leaflet().panBy([400, 0], { animate: false }); });
+  await page.waitForTimeout(300);
+  assert.deepEqual(await names(page), first, 'moving the map does not shuffle the list');
+  await context.grantPermissions(['geolocation'], { origin: base });
+  await context.setGeolocation({ latitude: 31.7655, longitude: 35.2205, accuracy: 10 });
+  await page.click('#map-tool-locate');
+  await page.waitForFunction(() => /מהמיקום שלכם/.test(document.getElementById('list-hint').textContent));
+  assert.notDeepEqual(await names(page), first);
+}, { journal: JOURNAL });
+
+scenario('fog: opens around visited streets only, remembered, off again', DESKTOP, async page => {
+  const share = () => page.evaluate(() => {
+    const canvas = document.querySelector('.map-fog');
+    if (canvas.style.opacity !== '1') return -1;
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let open = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] < 20) open++;
+    return open / (data.length / 4);
+  });
+  const settled = async test => { for (let i = 0; i < 40; i++) { const now = await share(); if (test(now)) return now; await page.waitForTimeout(50); } throw new Error('fog: ' + await share()); };
+  assert.equal(await share(), -1, 'off by default');
+  await goTo(page, REHAVIA, 16);
+  await page.keyboard.press('f');
+  assert.equal(await page.locator('#map-tool-fog').getAttribute('aria-pressed'), 'true');
+  assert.equal(await settled(value => value >= 0), 0, 'nothing visited here, all covered');
+  await page.evaluate(() => JLM_GEO.streets.filter(street => street.area === 'רחביה').forEach(street => JLMAPI.toggle(street.id)));
+  const open = await settled(value => value > 0.05);
+  assert.ok(open < 0.8, `only the streets are open: ${open}`);
+  await page.waitForTimeout(900); // the last map position is saved after a short pause
+  await page.reload();
+  await page.waitForFunction(() => window.JLMMap?.leaflet());
+  await settled(value => value > 0.05);
+  await page.click('#map-tool-fog');
+  await settled(value => value === -1);
+});
+
+scenario('GPX: suggests the streets that were walked, marks only what was approved', DESKTOP, async page => {
+  const track = await page.evaluate(() => {
+    const line = name => JLM_GEO.streets.find(street => street.name === name).paths.flat();
+    const points = [];
+    line('בצלאל').forEach((p, i, all) => { if (i) for (let k = 0; k < 20; k++) points.push([0, 1].map(axis => all[i - 1][axis] + (p[axis] - all[i - 1][axis]) * k / 20)); });
+    return points;
+  });
+  const file = points => ({ name: 'walk.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('<gpx><trk><trkseg>' + points.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}"><time>2026-12-28T08:00:00Z</time></trkpt>`).join('') + '</trkseg></trk></gpx>') });
+  const sent = [];
+  page.on('request', request => { if (request.method() !== 'GET') sent.push(request.url()); });
+  await page.click('#info-toggle');
+  assert.ok(await page.locator('#gpx-btn').isVisible());
+  await page.setInputFiles('#gpx-input', { name: 'broken.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('hello') });
+  await page.locator('.map-panel__note', { hasText: 'לא מצאנו בקובץ מסלול' }).waitFor();
+  await page.locator('#info-drawer').waitFor({ state: 'hidden' }); // the map is in view
+  assert.equal(await page.evaluate(() => Boolean(document.activeElement.closest('.map-panel'))), true, 'focus is in the panel, not back on the settings button');
+  await page.setInputFiles('#gpx-input', file(track));
+  await page.locator('.walk-import__row', { hasText: 'בצלאל' }).waitFor();
+  assert.equal(await page.locator('.walk-import__row', { hasText: 'בצלאל' }).locator('input').isChecked(), true);
+  assert.equal(await page.locator('.walk-import__date input').inputValue(), '2026-12-28');
+  assert.equal(await journal(page), JOURNAL, 'nothing is marked before the button');
+  while (await page.locator('.walk-import__row input:checked').count()) await page.locator('.walk-import__row input:checked').first().click();
+  assert.equal(await page.locator('.walk-import button[type="submit"]').isDisabled(), true);
+  await page.locator('.walk-import__row', { hasText: 'בצלאל' }).locator('input').check();
+  await page.click('.walk-import button[type="submit"]');
+  await page.waitForFunction(() => JLMAPI.isVisited('bezalel'));
+  assert.equal(await page.evaluate(() => JLMAPI.getVisit('bezalel').date), '2026-12-28');
+  assert.equal(await page.locator('.map-panel').count(), 0);
+  assert.equal(Object.keys(JSON.parse(await journal(page)).visited).length, 4, 'one street was added');
+  await page.click('#toast-undo');
+  assert.deepEqual(JSON.parse(await journal(page)).visited, JSON.parse(JOURNAL).visited, 'one undo removes it');
+  assert.deepEqual(sent, [], 'the file was not sent anywhere');
+}, { journal: JOURNAL });
+
+scenario('map file: visited streets as lines, without notes', DESKTOP, async page => {
+  await page.click('#info-toggle');
+  const [file] = await Promise.all([page.waitForEvent('download'), page.click('#export-geojson-btn')]);
+  assert.match(file.suggestedFilename(), /\.geojson$/);
+  const chunks = []; for await (const chunk of await file.createReadStream()) chunks.push(chunk);
+  const text = Buffer.concat(chunks).toString('utf8');
+  const map = JSON.parse(text);
+  assert.equal(map.type, 'FeatureCollection');
+  assert.deepEqual(map.features.map(f => [f.properties.name, f.properties.visited]).sort(), [['בן יהודה', '2026-11-02'], ['יפו', '2026-10-20']]);
+  for (const feature of map.features) {
+    assert.equal(feature.geometry.type, 'MultiLineString');
+    assert.ok(feature.geometry.coordinates.flat().every(([lng, lat]) => lng > 35 && lng < 35.4 && lat > 31.5 && lat < 32), 'longitude first');
+  }
+  assert.ok(!text.includes('מרכאות') && !text.includes('=1+1') && !text.includes('rating'), 'notes and ratings stay private');
+}, { journal: JOURNAL });
+
+scenario('milestones: neighbourhoods at each step and the next step', DESKTOP, async page => {
+  await page.click('#list-toggle');
+  await page.evaluate(() => {
+    const area = name => JLM_DATA.streets.filter(street => street.area === name);
+    area('רחביה').slice(0, 12).forEach(street => JLMAPI.toggle(street.id)); // 12 of 26: past 25%, one short of 50%
+  });
+  await page.click('#tab-progress');
+  const steps = await page.locator('.ladder__step').allTextContents();
+  assert.deepEqual(steps, ['25%שכונה אחת', '50%0 שכונות', '75%0 שכונות', '90%0 שכונות', '100%0 שכונות']);
+  await page.locator('.extra__row', { hasText: 'עוד רחוב אחד ל־50%' }).filter({ hasText: 'רחביה' }).waitFor();
+});
+
+const NEWER = JSON.stringify({ ...JSON.parse(JOURNAL), schema: 2, future: ['keep me'] });
+scenario('journal from a newer version is shown and never overwritten', DESKTOP, async page => {
+  assert.match(await page.locator('#storage-banner').textContent(), /גרסה חדשה יותר/);
+  assert.equal(await page.evaluate(() => JLMAPI.isVisited('ben-yehuda')), true, 'its visits are shown');
+  await page.evaluate(() => JLMAPI.toggle('bezalel'));
+  assert.equal(await journal(page), NEWER);
+  assert.match(await page.locator('#storage-banner').textContent(), /גרסה חדשה יותר/);
+}, { journal: NEWER });
+
+scenario('glowing map: heading and a skip link that works', DESKTOP, async page => {
+  await page.goto(`${base}/constellation.html`, { waitUntil: 'load' });
+  assert.equal(await page.locator('h1').count(), 1);
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'constellation-map');
+});
+
+for (const [type, expected] of [['4g', true], ['3g', false]]) {
+  scenario(`landing page on ${type}: ${expected ? 'prepares' : 'does not fetch'} the journal's files`, DESKTOP, async (page, context) => {
+    await context.addInitScript(value => Object.defineProperty(navigator, 'connection', { value: { effectiveType: value, saveData: false } }), type);
+    await page.goto(`${base}/welcome.html`, { waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    assert.equal(await page.locator('link[rel="prefetch"]').count() > 0, expected);
+  });
+}
 
 try {
   for (let i = 0; ; i++) {

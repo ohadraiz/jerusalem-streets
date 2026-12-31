@@ -158,7 +158,7 @@
         setStatus("הייבוא נכשל: " + parsed.error);
         return;
       }
-      if (!window.JLMStore.save(parsed.state)) {
+      if (!window.JLMStore.save(parsed.state, { replace: true })) {
         setStatus("שמירת המצב המיובא נכשלה.");
         return;
       }

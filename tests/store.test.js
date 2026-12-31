@@ -270,6 +270,41 @@ test("גיבוי ישן בלי הגדרות נטען עם ברירת מחדל (�
   assert.equal(loaded.state.settings.voice, true);
 });
 
+test("תאריך שלא קיים בלוח השנה נמחק, והביקור נשאר", () => {
+  reset();
+  const dates = { a: "2026-99-99", b: "2026-02-30", c: "2028-02-29", d: "2026-12-31" };
+  const visited = Object.fromEntries(Object.entries(dates).map(([id, date]) => [id, { date, note: id }]));
+  const clean = Store.sanitize({ visited }).visited;
+  assert.deepEqual(Object.keys(clean).map((id) => clean[id].date), ["", "", "2028-02-29", "2026-12-31"]);
+  assert.equal(clean.a.note, "a");
+});
+
+test("יומן מגרסה חדשה יותר נטען לצפייה, ושמירה לא דורסת אותו", () => {
+  reset();
+  const newer = JSON.stringify({ schema: 2, visited: { yafo: { date: "2026-01-02", note: "ok", weather: "חם" } }, trips: [1] });
+  storage.setItem(Store.KEY, newer);
+  const loaded = Store.load();
+  assert.equal(loaded.status, "newer");
+  assert.equal(loaded.state.visited.yafo.note, "ok");
+  assert.equal(Store.save(loaded.state), false);
+  assert.equal(storage.getItem(Store.KEY), newer);
+  assert.equal(Store.sync(Store.emptyState(), "", newer).changed, false);
+
+  // החלפה שהמשתמש אישר (ייבוא גיבוי) מותרת, ועותק של היומן החדש נשמר
+  assert.equal(Store.save(loaded.state, { replace: true }), true);
+  assert.equal(Store.load().status, "ok");
+  assert.equal(storage.getItem(Store.KEY + ":corrupt:last"), newer);
+});
+
+test("ייבוא דוחה קובץ מגרסה חדשה יותר וקובץ גדול מדי", () => {
+  reset();
+  const file = Store.fromJSON(JSON.stringify({ schema: 2, visited: { yafo: { date: "2026-01-02" } } }));
+  assert.equal(file.ok, false);
+  assert.match(file.error, /גרסה חדשה יותר/);
+  assert.equal(Store.fileError({ size: 400 * 1024 }), "");
+  assert.match(Store.fileError({ size: 6 * 1024 * 1024 }), /גדול/);
+});
+
 let failed = 0;
 for (const { name, fn } of tests) {
   try {

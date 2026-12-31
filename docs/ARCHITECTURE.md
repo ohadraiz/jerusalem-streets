@@ -15,6 +15,7 @@ data/buildings/          Generated 3D building tiles (tools/build-buildings.js)
 data/research/           Fact research inputs, candidates, reviews, and progress (local only)
 tools/                   Validation, data/fact builders, and beta tools
 tests/                   Read-only automated tests
+.github/workflows/        Automatic checks on GitHub (checks.yml)
 docs/                    Guides; agent workflow, research, and historical records are local only
 .opencode/               Active build, review, and gabbai agent configuration (local only)
 internal/                Internal dashboards and their entry page (local only)
@@ -28,17 +29,21 @@ The application is deliberately static and dependency-light. `package.json` has 
 - `/` serves `index.html`. Normal visitors go to `welcome.html`; installed standalone PWA launches go to `app.html`. Query strings and fragments are retained.
 - `welcome.html` is the public landing page. `app.html` is the interactive journal and remains the installed-app URL.
 - `beta.html` is generated from `app.html`; its code copies live under `assets/beta/`, and its storage key is `jlm-street-journal-beta-v1`.
-- The service worker rejects an update if the application shell cannot be cached completely. The previous worker and shell remain available. Installation waits only for the shell: Chrome cancels an installation that takes over 5 minutes, and the ~1,550 fact files can take longer. After activation, `sw-register.js` asks the worker to save the facts in short runs; progress is kept in the facts cache, so a later visit continues, and a changed `FACTS_EDITION` in `sw.js` downloads them again (`tools/verify.js` prints the expected value). Activation removes only old `jlm-shell-*` caches.
+- The service worker rejects an update if the application shell cannot be cached completely. The previous worker and shell remain available. Installation waits only for the shell: Chrome cancels an installation that takes over 5 minutes, and the ~1,550 fact files can take longer. After activation, `sw-register.js` asks the worker to save the facts in short runs; progress is kept in the facts cache, so a later visit continues, and a changed `FACTS_EDITION` in `sw.js` downloads them again (`npm run stamp` writes it). Activation removes only old `jlm-shell-*` caches.
 - On the public site, every file listed in `PRECACHE` is served from the installed version, never one by one from the server, so a visit cannot mix two releases. A new release downloads in the background and appears on the next visit. `beta.html`, `constellation.html?beta=1`, and localhost always ask the server first.
-- `CACHE_NAME` in `sw.js` ends with a fingerprint of the `PRECACHE` files. After changing any of them, run `node tools/verify.js` and copy the suffix it prints; without a new name, returning visitors stay on the old version.
+- `CACHE_NAME` in `sw.js` ends with a fingerprint of the `PRECACHE` files. After changing any of them, run `npm run stamp`, which writes this fingerprint and `FACTS_EDITION`; `npm test` fails until it is done. Without a new name, returning visitors stay on the old version.
 - `assets/js/buildings.js` draws the 3D building layer on its own canvas between the map tiles and the street lines, from zoom 16. It reads `data/buildings/<x>_<y>.json` (zoom-15 tiles built from OpenStreetMap by `tools/build-buildings.js`). Only about 2% of the buildings have a height in OpenStreetMap; the rest are estimated, and the map says so whenever buildings are shown. Viewed tiles are kept in the `jlm-buildings-v1` cache.
 - `assets/js/map-tools.js` holds the map buttons, location, the entry to walk planning, and street-card extras; `assets/js/journal-extras.js` holds the progress-tab additions. Both reach the journal only through `JLMAPI` and `JLMBus`. The user's location stays in page memory and is never stored, not even as the last map position.
+- `assets/js/fog.js` covers the map with a dark layer that is cut open around visited streets. It is display only, sits between the buildings and the street lines, and is off by default (`fog` in the display preferences). `JLMMapTools.origin()` gives the "nearby" sort its starting point: the user's location while it is shown, otherwise the center of the visible map. It is measured once per choice, so the list does not move while the map is dragged.
+- Importing a recorded walk (GPX) loads on first use from `<template id="gpx-scripts">`. `gpx.js` is a pure module: it reads the track and returns the part of each street that was walked, counting only points within 25 m that also move in the street's direction. `gpx-import.js` shows the suggestions. Marking goes through the event `jlm-mark-walk` to `app.js`, as one save with one undo. The file is never stored or sent.
+- `assets/js/dyk-facts.js` turns a source into a link only when it starts with `https://`; `tools/verify.js` checks this in the fact files too.
 - Walk planning loads only when the tool is first opened: the files in `<template id="planner-scripts">` in `app.html`. `routing.js` is a pure module (no DOM): it builds the network from `geo.js` and `elev.js`, finds each street's longest end-to-end line ("spine"), and assembles loops and routes from whole streets. `planner.js` is the panel and the map drawing; `trip-view.js` shows a planned or saved walk and is shared with the gallery.
 - `assets/js/album.js` keeps photos and saved walks in IndexedDB `jlm-album-v1` (`jlm-album-beta-v1` in beta), apart from the journal, which it never changes. Photos are redrawn smaller, which also removes the camera's location details. The journal's export does not include them; the album has its own ZIP backup. `photo-viewer.js` shows photos in the street card and the enlarged view. `gallery.html` is the album page, and `gallery.html?beta=1` reads the beta album. Moving the site to another address (`tools/move-address.js`) does not carry the album over.
 - `assets/js/prefs.js` keeps small display preferences under `jlm-street-journal-prefs-v1` (`jlm-street-journal-beta-prefs-v1` in beta), apart from the journal and its backup file.
 - `versions.html` is a manually maintained history page. `internal/` contains local-only dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
 - `assets/js/store.js` owns browser persistence and backup import/export. Production storage is `jlm-street-journal-v1`; do not change its schema, key, or stable street IDs without explicit approval.
+- `store.js` shows a journal whose `schema` is newer than the page knows (an old tab after an update) but never writes over it. Only an import or a reset approved by the user replaces it, after a safety copy.
 - Beside the journal, `store.js` keeps `jlm-street-journal-changes-v1` (`jlm-street-journal-beta-changes-v1` in beta): when each visit, custom street, deleted street and manual completion last changed, or was removed. It prepares for syncing two devices; nothing reads it yet and nothing is sent anywhere. Each entry is `[time, fingerprint]`, or `[time]` once removed; time `0` means the item was there before the record began. Every save compares the whole journal with the record, so changes made by an older version are found too. A missing or damaged journal restarts the record instead of marking everything as removed. The journal from before the first record is kept once under `jlm-street-journal-v1:before-changes`. If storage is full, both are dropped so the journal can be saved. Neither is part of the exported backup file.
 
 ## Loading order
@@ -47,8 +52,8 @@ Opening speed depends on these; keep them when adding files or styles.
 
 - `app.html` loads the list's files first. The map's files wait in `<template id="map-scripts">` and start downloading only after the list's files arrived, in the order written there; `jlm-scripts-ready` fires on `document` when the last one ran. When the service worker already controls the page they are preloaded at once.
 - `ui.js` fires `jlm-ui-ready`, and `app.js` then draws the list. The closed tabs' content and the search index are built in the first idle moment.
-- `assets/css/base.css` holds the colors and basic rules shared by the landing page and the journal. The landing page does not load `styles.css`. After its own load it prefetches the journal's files, unless data saving is on.
-- `map.js` draws streets with its own light `StreetLine` on Leaflet's canvas instead of one `L.polyline` each. It uses Leaflet's private canvas methods (`_initPath`, `_addPath`, `_removePath`, `_requestRedraw`, `_fillStroke`), so check it when updating Leaflet.
+- `assets/css/base.css` holds the colors and basic rules shared by the landing page and the journal. The landing page does not load `styles.css`. After its own load it prefetches the journal's files, unless data saving is on or the connection is 3G or slower.
+- `map.js` draws streets with its own light `StreetLine` on Leaflet's canvas instead of one `L.polyline` each. It uses Leaflet's private canvas methods; `LEAFLET.md` lists every private name in use and how to upgrade safely.
 - List rows use `content-visibility: auto`: `innerText` is empty for rows off screen, so read `textContent`.
 
 ## Data ownership
@@ -68,7 +73,7 @@ Research flow: source and manual inputs â†’ per-street candidates and reviews â†
 ## Storage and privacy boundaries
 
 - **Public Git repository:** tracked source, documentation, and runtime files are publicly readable. Internal material is excluded through `.gitignore`. Selective website publishing would not make repository content private.
-- **GitHub Pages:** the repository contains no checked-in Pages workflow or deployment manifest. With the current root-style Pages setup, files in the published source can be addressed by URL; `robots.txt` and `noindex` are discovery controls, not access controls. Confirm the exact source branch/folder in GitHub settings before changing deployment assumptions.
+- **GitHub Pages:** the repository contains no checked-in Pages workflow or deployment manifest (`checks.yml` only runs tests). With the current root-style Pages setup, files in the published source can be addressed by URL; `robots.txt` and `noindex` are discovery controls, not access controls. Confirm the exact source branch/folder in GitHub settings before changing deployment assumptions.
 - **Local development:** the working tree includes ignored local files and uncommitted work. `backups/` is excluded by `.gitignore`; preserve all existing recovery copies.
 - **Browser storage:** `localStorage` is device/browser-local. It is not in Git, the website, or the Service Worker cache. Exported journal JSON is user data.
 - **Offline/PWA storage:** the Service Worker caches application files and fact content, not the user's visit records. Cache names and lifecycle are runtime contracts; preserve them unless a tested PWA migration is approved.
@@ -78,23 +83,17 @@ Research flow: source and manual inputs â†’ per-street candidates and reviews â†
 
 ```sh
 npm start
-npm test
-npm run verify
-node tests/street-geo.test.js
-node tests/routing.test.js
+npm test          # everything that needs only Node; also runs on GitHub
+npm run stamp     # after changing application files
 node tests/ui-smoke.mjs
 node tests/ui-features.mjs
 node tests/walks-and-album.mjs
-node tests/routing-graph.test.js
-node tests/store-changes.test.js
-node tests/sw-upgrade.test.js
 node tests/sw-upgrade-browser.test.cjs
-node tests/move-address.test.js
 node tests/move-browser.test.cjs
 node tools/make-beta.js --check
 ```
 
-`ui-smoke.mjs` and `ui-features.mjs` need Playwright and Chrome; set `JLM_PAGE=beta.html` to run them on the beta. `serve.js` is the local static development server. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
+`ui-smoke.mjs` and `ui-features.mjs` need Playwright and Chrome; set `JLM_PAGE=beta.html` to run them on the beta. `serve.js` is the local static development server; it listens on this computer only and does not serve hidden files, tools, tests, or backups. `tools/verify.js` checks JavaScript syntax, storage tests, street/geometry invariants, and expected data sizes. The routing regression test covers root routing, PWA identity, beta storage isolation, and offline/503 navigation. Run `node --check <changed-js>` for changed JavaScript files.
 
 The browser upgrade test needs Playwright, Chrome, and Git history containing commit `0dcf7e3`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It reads the old cache name from that revision. It uses an isolated browser profile and an ephemeral localhost server.
 
@@ -104,7 +103,7 @@ After an application-source change, beta is generated only with `node tools/make
 
 The public site is GitHub Pages at the existing project URL. This repository does not declare a GitHub Actions Pages workflow, so the actual Pages source configuration must be confirmed in the repository settings. No deployment, publishing, or hosting change is implied by this guide.
 
-`tools/prepare-publish.js` is a separate static-copy helper documented for manual Netlify Drop. It is not the current Pages configuration and empties its target directory before copying. It refuses any non-empty directory it did not create itself (marker file `.jlm-publish`), except the project's own `publish/`. Its explicit file list is a useful starting point for evaluating a reproducible minimal deploy artifact, not an approved replacement publishing pipeline.
+`tools/prepare-publish.js` is a separate static-copy helper documented for manual Netlify Drop. It is not the current Pages configuration and empties its target directory before copying. It refuses any non-empty directory it did not create itself (marker file `.jlm-publish`), except the project's own `publish/`. It copies everything the site uses, including the video, `robots.txt`, and `sitemap.xml`, and leaves the beta out; `tests/prepare-publish.test.js` checks that every linked file is in the copy. Its explicit file list is a useful starting point for evaluating a reproducible minimal deploy artifact, not an approved replacement publishing pipeline.
 
 Before a release: run project checks, check generated beta consistency, verify the exact change locally/in beta, inspect the complete diff and public files, preserve a rollback reference, then obtain explicit user approval for the specific publication. No commit, push, publication, or deployment is authorized by these instructions.
 

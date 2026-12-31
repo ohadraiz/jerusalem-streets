@@ -25,8 +25,11 @@ const MARKER = ".jlm-publish";
 const target = path.resolve(process.argv[2] || DEFAULT_TARGET);
 
 /* מה נכנס לפריסה: רק מה שהדפדפן צריך כדי להריץ את האפליקציה */
-const FILES = ["index.html", "app.html", "welcome.html", "constellation.html", "gallery.html", "receive.html", "manifest.webmanifest", "sw.js"];
+const FILES = ["index.html", "app.html", "welcome.html", "constellation.html", "gallery.html", "receive.html", "manifest.webmanifest", "sw.js",
+  "walking-hero-silent.mp4", "robots.txt", "sitemap.xml"];
 const DIRS = ["assets", "data/didyouknow", "data/buildings"];
+/* עותקי הבטא: beta.html לא נכנס לפריסה, ולכן גם הם לא */
+const SKIP = new Set([path.join(ROOT, "assets", "beta")]);
 
 function copyFile(from, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -40,6 +43,7 @@ function copyDir(from, to) {
   for (const entry of fs.readdirSync(from, { withFileTypes: true })) {
     const src = path.join(from, entry.name);
     const dst = path.join(to, entry.name);
+    if (SKIP.has(src)) continue;
     if (entry.isDirectory()) copyDir(src, dst);
     else if (entry.isFile()) copyFile(src, dst);
   }

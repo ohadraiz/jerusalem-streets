@@ -4,7 +4,8 @@
   "description": "יומן ביקורים ברחובות ירושלים — אפליקציית דפדפן ללא תלויות",
   "scripts": {
     "start": "node serve.js",
-    "test": "node tests/store.test.js",
-    "verify": "node tools/verify.js"
+    "test": "node tools/verify.js",
+    "verify": "node tools/verify.js",
+    "stamp": "node tools/shell-hash.js"
   }
 }
