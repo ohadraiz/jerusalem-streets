@@ -584,6 +584,18 @@ scenario('places: a touch on the map on a phone, a name is needed, no street car
   assert.equal(await page.evaluate(() => JLMMapTools.picking()), false);
 });
 
+if (BETA) scenario('beta tools: do not cover the buttons of a map panel on a phone', { width: 390, height: 740 }, async page => {
+  await page.evaluate(() => [...document.querySelectorAll('style')].filter(style => style.textContent.startsWith('.beta-panel, .beta-badge')).forEach(style => style.remove()));
+  const close = page.locator('.beta-panel h2 button');
+  if (await close.isVisible()) await close.click();
+  await page.locator('.beta-toggle').waitFor();
+  await page.click('#map-tool-places');
+  await page.getByRole('button', { name: 'הוספת הבית' }).click();
+  assert.ok(await reachable(page, '.places__save .btn--primary'), 'saving is not covered');
+  await page.click('.map-panel__close');
+  await page.locator('.beta-toggle').waitFor();
+});
+
 scenario('places: without the house numbers the street is still found, and the panel says so', DESKTOP, async page => {
   await page.route('**/data/addresses.json', route => route.abort());
   await page.click('#map-tool-places');

@@ -45,7 +45,9 @@
     ".beta-toggle{position:fixed;inset-block-end:14px;inset-inline-start:14px;z-index:9999;",
     "width:46px;height:46px;border-radius:50%;border:1px solid #6b5241;background:#221b16;color:#f7efe6;",
     "font:700 1rem/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35)}",
-    ".beta-toggle:hover{background:#3a2d24}"
+    ".beta-toggle:hover{background:#3a2d24}",
+    /* בטלפון חלונית המפה מגיעה לתחתית המסך, והעיגול כיסה את הכפתורים שלה */
+    "@media(max-width:620px){body:has(.map-panel) .beta-toggle{display:none}}"
   ].join("");
 
   function addStyles() {
