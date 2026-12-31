@@ -1,0 +1,10 @@
+street_id: jlm-df653b635c
+street_name: אבידע
+area: מחנה ישראל
+fact: העירייה מציגה את רחוב אבידע על שם יהודה ליב אבידע, ומביאה במערכת שמות הרחובות פרטים על דמותו ופועלו.
+source: https://www.jerusalem.muni.il/he/city/streetnames/streets?street=463
+source: https://data.gov.il/dataset/321
+date_researched: 2026-12-30
+researcher: החוקר
+confidence: high
+method: municipal-street-name

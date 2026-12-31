@@ -18,7 +18,7 @@ const modulePath = process.env.PLAYWRIGHT_MODULE || path.join(process.env.APPDAT
 const { chromium } = require(modulePath);
 
 const copy = fs.mkdtempSync(path.join(os.tmpdir(), "jlm-move-"));
-for (const name of ["app.html", "index.html", "welcome.html", "constellation.html", "receive.html", "beta.html", "manifest.webmanifest",
+for (const name of ["app.html", "index.html", "welcome.html", "constellation.html", "gallery.html", "receive.html", "beta.html", "manifest.webmanifest",
   "robots.txt", "sitemap.xml", "README.md", "README.en.md", "AGENTS.md", "sw.js", "tools", "assets", "data/didyouknow/index.json"]) {
   fs.cpSync(path.join(root, name), path.join(copy, name), { recursive: true });
 }

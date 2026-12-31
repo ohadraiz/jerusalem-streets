@@ -1,12 +1,10 @@
-/* Pure street geometry: metres, distances, nearby streets and walk ordering. No DOM, no storage. */
+/* Pure street geometry: metres, distances, nearby streets. No DOM, no storage. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.JLMStreetGeo = factory();
 })(globalThis, function () {
   "use strict";
   var M_PER_DEG = 111320;
-  var WALK_KMH = 4.5;
-  var DETOUR = 1.3; // הליכה ברחובות ארוכה מקו אווירי
   var TWIN_M = 30; // המרחק המרבי בין שני מסלולים של אותה שדרה
 
   /** הופך קואורדינטות למטרים סביב נקודת ייחוס (מדויק דיו לגודל של עיר) */
@@ -94,27 +92,6 @@
       .slice(0, limit);
   }
 
-  /**
-   * סיבוב הליכה: מתחילים מהנקודה, ובכל פעם ממשיכים לרחוב הקרוב ביותר שנשאר.
-   * minutes היא הערכה: אורך הרחובות ועוד המעברים ביניהם בקו אווירי מתוקן.
-   */
-  function walk(streets, lat, lng, options) {
-    var count = (options && options.count) || 5;
-    var within = (options && options.within) || 900;
-    var pool = nearest(streets, lat, lng, { limit: 60, within: within }).map(function (row) { return row.street; });
-    var stops = [];
-    var here = [lat, lng];
-    var meters = 0;
-    while (pool.length && stops.length < count) {
-      var next = nearest(pool, here[0], here[1], { limit: 1 })[0];
-      pool.splice(pool.indexOf(next.street), 1);
-      meters += next.distance * DETOUR + length(next.street);
-      stops.push(next.street);
-      here = [next.street.lat, next.street.lng];
-    }
-    return { stops: stops, meters: meters, minutes: Math.round(meters / 1000 / WALK_KMH * 60) };
-  }
-
   /** "340 מ׳" / "1.2 ק״מ" */
   function metersText(meters) {
     if (!(meters > 0)) return "";
@@ -123,5 +100,5 @@
   }
 
   return { projector: projector, pointToSegment: pointToSegment, length: length, distance: distance,
-    nearest: nearest, walk: walk, metersText: metersText };
+    nearest: nearest, metersText: metersText };
 });

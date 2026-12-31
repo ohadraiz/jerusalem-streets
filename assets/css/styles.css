@@ -4217,7 +4217,7 @@ body.app-shell {
    would only scroll to that row, so it is left out of the rail card. */
 .app-shell .street-card .map-popup__find { display: none; }
 
-/* Desktop progress pill holds one short line: "0 מתוך 2,424 · נשארו 2,424". */
+/* Desktop progress pill holds one short line: "0 מתוך 2,408 · נשארו 2,408". */
 @media (min-width: 901px) {
   .app-shell .topbar__progress { max-width: min(19rem, calc(100vw - 2rem)); }
   .app-shell .topbar__progress .progress__text { white-space: nowrap; }

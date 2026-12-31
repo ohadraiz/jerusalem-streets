@@ -1,4 +1,4 @@
-/* הרצה: node tests/street-geo.test.js — חישובי מרחק, אורך, סיבוב, וחיפוש באנגלית ועם שגיאות כתיב. */
+/* הרצה: node tests/street-geo.test.js — חישובי מרחק, אורך וחיפוש באנגלית ועם שגיאות כתיב. */
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -28,9 +28,6 @@ assert.equal(Geo.length({ id: "none", paths: [] }), 0);
 const rows = [street("far", [at(0.6, 0), at(0.7, 0)]), street("close", [at(0.1, 0), at(0.2, 0)]), street("mid", [at(0.3, 0), at(0.4, 0)])];
 near(Geo.distance(rows[1], ...at(0, 0)), 100, 1);
 assert.deepEqual(Geo.nearest(rows, ...at(0, 0), { limit: 2, within: 500 }).map((row) => row.street.id), ["close", "mid"]);
-const walk = Geo.walk(rows, ...at(0, 0), { count: 3, within: 900 });
-assert.deepEqual(walk.stops.map((stop) => stop.id), ["close", "mid", "far"]);
-assert.ok(walk.meters > 700 && walk.minutes > 8);
 assert.equal(Geo.metersText(344), "340 מ׳");
 assert.equal(Geo.metersText(1234), "1.2 ק״מ");
 assert.equal(Geo.metersText(0), "");

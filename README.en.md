@@ -21,10 +21,12 @@ npm run verify     # structure and integrity checks
 
 ## Features
 
-- **2,424 streets across 95 neighborhoods**, with coordinates and geometry.
+- **2,408 streets across 95 neighborhoods**, with coordinates and geometry.
 - Hebrew search, neighborhood/status filters, and list sorting.
 - Visit records with date, note, 1–5 rating, and mood.
 - An interactive map showing streets and visit state, with links to Google Maps.
+- Walk planning: a loop of a chosen length that returns to its start, or a route between two points. Suggestions prefer whole streets and streets you have not visited, and show distance, time, climb, descent, and an elevation line.
+- Photo album (`gallery.html`) by street, loop, route, and day, with small photos on each street card. Stored only on the device, with ZIP backup and restore.
 - Statistics, neighborhood progress, achievements, and manual neighborhood completion.
 - Random street, custom streets, undoable deletion, and paginated lists.
 - JSON export/import for backup or moving the journal to another device.
@@ -34,7 +36,7 @@ npm run verify     # structure and integrity checks
 
 ## Street data
 
-The dataset is in `assets/data.js` and is updated from OpenStreetMap data under the ODbL license. The current dataset is version 3, updated on October 21, 2026, based on a Geofabrik extract from October 20, 2026. Map tiles use OpenStreetMap, OpenStreetMap DE, or OpenTopoMap depending on availability.
+The dataset is in `assets/data.js` and is updated from OpenStreetMap data under the ODbL license. The current dataset is version 3, updated on December 30, 2026, based on a Geofabrik extract from October 20, 2026. Map tiles use OpenStreetMap, OpenStreetMap DE, or OpenTopoMap depending on availability. Point elevations (`assets/elev.js`), sampled on December 30, 2026 from the Copernicus DEM GLO-30 tile N31/E035, are used to compute climbs and descents in route planning.
 
 ## Privacy and backups
 
@@ -66,8 +68,13 @@ app.html              the journal
 assets/data.js        street dataset
 assets/js/app.js         journal, search, filter, and statistics logic
 assets/js/map.js         map and tile layers
+assets/js/routing.js     loops and routes on the street network
+assets/js/planner.js     the walk planning panel
+assets/js/album.js       photo and walk storage (IndexedDB) and its backup
+gallery.html          the album page
 assets/js/store.js       storage, sanitization, backup, and import/export
 assets/geo.js         street geometry
+assets/elev.js        point elevations for route climbs
 assets/js/dyk-facts.js   “Did you know?” cards
 sw.js                 service worker and offline support
 tests/store.test.js   storage-layer tests
@@ -76,4 +83,4 @@ tools/verify.js       project checks
 
 ## License and sources
 
-Street data and geometry: © OpenStreetMap contributors, ODbL. Leaflet 1.9.4 is vendored locally under the BSD-2-Clause license.
+Street data and geometry: © OpenStreetMap contributors, ODbL. Leaflet 1.9.4 is vendored locally under the BSD-2-Clause license. Elevations: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.

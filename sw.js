@@ -19,7 +19,7 @@
 
 /* הסיומת היא טביעת אצבע של קובצי PRECACHE: כל שינוי בהם מחייב שם חדש, אחרת מבקרים
    יישארו עם הגרסה הישנה. tools/verify.js בודק אותה וכותב מה הערך הנכון. */
-const CACHE_NAME = "jlm-shell-v9-67c67205";
+const CACHE_NAME = "jlm-shell-v9-88891d24";
 
 /* מעטפת האפליקציה + נתוני הרחובות והגיאומטריה — מטמונים כבר בהתקנה,
    כדי שביקור ראשון יספיק לפתיחה מלאה במצב לא מקוון */
@@ -29,6 +29,7 @@ const PRECACHE = [
   "./app.html",
   "./welcome.html",
   "./constellation.html",
+  "./gallery.html",
   "./assets/screenshots/rehavia-walk.webp",
   "./manifest.webmanifest",
   "./assets/css/base.css",
@@ -36,16 +37,25 @@ const PRECACHE = [
   "./assets/css/landing.css",
   "./assets/css/pwa.css",
   "./assets/css/extras.css",
+  "./assets/css/photos.css",
+  "./assets/css/gallery.css",
   "./assets/css/constellation.css",
   "./assets/js/pwa.js",
   "./assets/data.js",
   "./assets/geo.js",
+  "./assets/elev.js",
   "./assets/main-streets.js",
   "./assets/js/app.js",
   "./assets/js/street-search.js",
   "./assets/js/journal-progress.js",
   "./assets/js/store.js",
   "./assets/js/street-geo.js",
+  "./assets/js/routing.js",
+  "./assets/js/planner.js",
+  "./assets/js/trip-view.js",
+  "./assets/js/album.js",
+  "./assets/js/photo-viewer.js",
+  "./assets/js/gallery.js",
   "./assets/js/prefs.js",
   "./assets/js/buildings.js",
   "./assets/js/map.js",
@@ -66,7 +76,7 @@ const PRECACHE = [
 /* קבצי העובדות עצמם (data/didyouknow/<id>.txt) — נשמרים ברקע, וגם כשפותחים אותם */
 const FACT_CACHE = "jlm-facts-v1";
 /* טביעת אצבע של כל קובצי העובדות: שינוי בהם מוריד אותם מחדש. tools/verify.js בודק וכותב את הערך הנכון. */
-const FACTS_EDITION = "7b1bce63";
+const FACTS_EDITION = "46e3ec65";
 const FACT_INDEX = "./data/didyouknow/index.json";
 /* מה עוד לא ירד במהדורה הזאת, כדי שביקור הבא ימשיך מאותו מקום */
 const FACT_PROGRESS = "./data/didyouknow/progress.json";

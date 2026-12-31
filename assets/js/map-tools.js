@@ -1,5 +1,5 @@
 /**
- * כלי המפה: תלת־ממד, המיקום שלי, סיבוב מוצע, כל העיר, קנה מידה, שם רחוב בריחוף,
+ * כלי המפה: תלת־ממד, המיקום שלי, תכנון הליכה, כל העיר, קנה מידה, שם רחוב בריחוף,
  * זכירת המקום האחרון, ותוספות לכרטיס הרחוב.
  *
  * נטען אחרי map.js ומתחבר כשהוא מכריז "jlm-map-ready". בלי Leaflet (מפת הגיבוי) הכלים לא מוצגים.
@@ -17,8 +17,6 @@
   var CITY_ZOOM = 12;
   var CLOSE_ZOOM = 17;
   var NEAR_M = 400;
-  var WALK_STOPS = 5;
-  var WALK_STREET_M = 1500; // רחוב ארוך מזה הוא טיול בפני עצמו
   var AWAY_M = 25000; // רחוק מזה ממרכז העיר — המיקום לא רלוונטי למפה
   var MOVED_M = 25;
   var PRIVATE_M = 500; // מפה שמרכזה קרוב כל כך למיקום המשתמש לא נזכרת, כי היא מגלה אותו
@@ -89,7 +87,7 @@
     [
       ["buildings", "מבנים בתלת־ממד", toggleBuildings, "b"],
       ["locate", "המיקום שלי", toggleLocate, "g"],
-      ["walk", "הצעה לסיבוב הליכה", suggestWalk, "w"],
+      ["walk", "תכנון הליכה", function () { plan(); }, "w"],
       ["city", "הצגת כל העיר", showCity, "c"]
     ].forEach(function (item) {
       var button = node("button", "map-tools__button");
@@ -112,11 +110,11 @@
     var target = event.target;
     if (!map || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
     if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
-    if (document.querySelector('.map-review-backdrop, .dyk-modal:not([hidden]), #info-drawer:not([hidden])')) return;
+    if (document.querySelector('.map-review-backdrop, .dyk-modal:not([hidden]), #info-drawer:not([hidden]), dialog[open]')) return;
     var tool = tools[SHORTCUTS[event.code]];
-    if (!tool) return;
+    if (!tool && event.code !== "KeyP") return;
     event.preventDefault();
-    tool.click();
+    if (tool) tool.click(); else plan("route");
   });
 
   /* ---------- תלת־ממד ---------- */
@@ -175,7 +173,7 @@
     say("מוצגת כל ירושלים.");
   }
 
-  /* ---------- חלונית על המפה: רחובות קרובים או סיבוב ---------- */
+  /* ---------- חלונית על המפה: רחובות קרובים או תכנון הליכה ---------- */
 
   function closePanel(restoreFocus) {
     if (!panel) return;
@@ -206,13 +204,11 @@
     root.append(head);
     if (options.note) root.append(node("p", "map-panel__note", options.note));
 
-    var list = node(options.ordered ? "ol" : "ul", "map-panel__list");
-    options.rows.forEach(function (row) { list.append(streetRow(row)); });
-    root.append(list);
-    if (options.actions && options.actions.length) {
-      var actions = node("div", "map-panel__actions");
-      options.actions.forEach(function (action) { actions.append(action); });
-      root.append(actions);
+    if (options.body) root.append(options.body);
+    if (options.rows && options.rows.length) {
+      var list = node("ul", "map-panel__list");
+      options.rows.forEach(function (row) { list.append(streetRow(row)); });
+      root.append(list);
     }
     if (!reuse) {
       root.addEventListener("keydown", function (event) {
@@ -336,69 +332,66 @@
     say(rows.length ? "הרחוב הקרוב ביותר: " + rows[0].street.name + "." : "אין רחוב מהרשימה קרוב אליכם.");
   }
 
-  /* ---------- סיבוב מוצע ---------- */
+  /* ---------- תכנון הליכה (planner.js) ---------- */
 
-  var walkLayers = null;
-  var skipped = Object.create(null);
+  var planner = null;
+  var plannerLoading = null;
 
-  function clearWalk() {
-    if (walkLayers) walkLayers.remove();
-    walkLayers = null;
-  }
-
-  function suggestWalk() {
-    var start = here ? { lat: here.lat, lng: here.lng } : visibleCenter();
-    var options = pending(locatedStreets()).filter(function (street) { return Geo.length(street) <= WALK_STREET_M; });
-    var fresh = options.filter(function (street) { return !skipped[street.id]; });
-    var walk = Geo.walk(fresh, start.lat, start.lng, { count: WALK_STOPS, within: 900 });
-    if (walk.stops.length < 2) walk = Geo.walk(fresh, start.lat, start.lng, { count: WALK_STOPS, within: 4000 });
-    if (!walk.stops.length) { // כל האפשרויות כבר הוצעו — מתחילים מחדש
-      skipped = Object.create(null);
-      walk = Geo.walk(options, start.lat, start.lng, { count: WALK_STOPS, within: 4000 });
-    }
-    if (!walk.stops.length) {
-      openPanel({ kind: "message", title: "סיבוב הליכה", note: "לא נשארו באזור הזה רחובות שעוד לא ביקרתם בהם. הזיזו את המפה ונסו שוב.", rows: [], opener: tools.walk, focus: true });
-      return;
-    }
-
-    clearWalk();
-    walkLayers = window.L.layerGroup().addTo(map);
-    var points = here ? [[here.lat, here.lng]] : [];
-    walk.stops.forEach(function (street, i) {
-      (street.paths || []).forEach(function (line) {
-        walkLayers.addLayer(window.L.polyline(line, { color: "#fff", weight: 11, opacity: 0.85, interactive: false }));
-        walkLayers.addLayer(window.L.polyline(line, { color: "#0b7a5b", weight: 6, opacity: 1, interactive: false }));
-        points = points.concat(line);
+  /** הקבצים של התכנון יורדים רק בפתיחה הראשונה שלו (הרשימה ב-app.html) */
+  function loadPlanner() {
+    if (plannerLoading) return plannerLoading;
+    var list = document.getElementById("planner-scripts");
+    plannerLoading = Promise.all(Array.prototype.map.call(list ? list.content.querySelectorAll("script") : [], function (source) {
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = source.getAttribute("src");
+        script.async = false;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.body.append(script);
       });
-      points.push([street.lat, street.lng]);
-      walkLayers.addLayer(window.L.marker([street.lat, street.lng], {
-        interactive: false, keyboard: false,
-        icon: window.L.divIcon({ className: "map-stop", html: String(i + 1), iconSize: [28, 28] })
-      }));
+    })).then(function () {
+      planner = window.JLMPlanner({
+        map: map, node: node, say: say, openPanel: function (options) { options.opener = tools.walk; openPanel(options); },
+        close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
+        here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel,
+        street: streetById, isVisited: API.isVisited, streetRow: streetRow
+      });
     });
-
-    var another = node("button", "btn btn--small", "סיבוב אחר");
-    another.type = "button";
-    another.addEventListener("click", function () {
-      walk.stops.forEach(function (street) { skipped[street.id] = true; });
-      suggestWalk();
-    });
-    var directions = node("a", "btn btn--small", "ניווט ב-Google Maps ↗");
-    directions.href = directionsUrl(walk.stops);
-    directions.target = "_blank";
-    directions.rel = "noopener noreferrer";
-
-    openPanel({
-      kind: "walk", title: "סיבוב מוצע", ordered: true, opener: tools.walk, onClose: clearWalk, focus: true,
-      note: "בערך " + Geo.metersText(walk.meters) + ", כ־" + walk.minutes + " דקות הליכה (הערכה). רק רחובות שעוד לא ביקרתם בהם.",
-      rows: walk.stops.map(function (street) { return { street: street, detail: Geo.metersText(Geo.length(street)) }; }),
-      actions: [another, directions]
-    });
-    fitAbovePanel(points);
-    say("סיבוב מוצע: " + walk.stops.map(function (street) { return street.name; }).join(", ") + ".");
+    plannerLoading.catch(function () { plannerLoading = null; });
+    return plannerLoading;
   }
 
-  /** ממקם את הסיבוב בחלק המפה שהחלונית לא מכסה */
+  var listed = null;
+  function streetById(id) {
+    if (!listed) {
+      listed = new Map(locatedStreets().map(function (street) { return [street.id, street]; }));
+      window.setTimeout(function () { listed = null; }, 0); // הרשימה יכולה להשתנות: רחוב שהוסר או שוחזר
+    }
+    return listed.get(id);
+  }
+
+  function withPlanner(work) {
+    if (planner) return work();
+    tools.walk.classList.add("is-busy");
+    loadPlanner().then(work, function () {
+      openPanel({ kind: "message", title: "תכנון הליכה", note: "הכלי לא נטען. בדקו את החיבור לאינטרנט ונסו שוב.", rows: [], opener: tools.walk, focus: true });
+    }).finally(function () { tools.walk.classList.remove("is-busy"); });
+  }
+
+  function plan(kind) { withPlanner(function () { planner.open(kind); }); }
+
+  /** כניסה מהגלריה: app.html?trip=<מזהה> */
+  function openSavedTrip() {
+    var id = new URLSearchParams(window.location.search).get("trip");
+    if (!id || !window.JLMAlbum) return;
+    window.JLMAlbum.trip(id).catch(function () { return null; }).then(function (trip) {
+      if (trip) return withPlanner(function () { planner.showSaved(trip); });
+      openPanel({ kind: "message", title: "תכנון הליכה", note: "המסלול הזה לא נמצא באלבום שבמכשיר הזה.", rows: [], opener: tools.walk, focus: true });
+    });
+  }
+
+  /** ממקם את הדרך בחלק המפה שהחלונית לא מכסה */
   function fitAbovePanel(points) {
     var rect = el.canvas.getBoundingClientRect();
     var cover = panel.root.getBoundingClientRect();
@@ -527,7 +520,7 @@
     return box;
   }
 
-  window.JLMMapTools = { cardExtras: cardExtras, hover: hover };
+  window.JLMMapTools = { cardExtras: cardExtras, hover: hover, picking: function () { return !!planner && planner.picking(); } };
 
   /* ---------- חיבור ---------- */
 
@@ -551,6 +544,9 @@
     map.on("zoomstart dragstart mouseout", function () { if (hoverLabel) hoverLabel.hidden = true; });
     /* הכלים יושבים מעל המפה כולה, גם מעל הכרטיס. בטלפון אין מקום לשניהם (extras.css). */
     map.on("popupopen popupclose", function (event) { el.wrap.classList.toggle("has-card", event.type === "popupopen"); });
+    /* נגיעה במפה בוחרת נקודה למסלול. הבחירה נדחית לרגע, כדי שגם map.js יספיק לראות שהנגיעה שייכת לה ולא יפתח כרטיס */
+    map.on("click", function (event) { if (planner && planner.picking()) window.setTimeout(function () { planner.pick(event.latlng); }, 0); });
+    openSavedTrip();
   }
 
   document.addEventListener("jlm-map-ready", function (event) { start(event.detail && event.detail.map); });

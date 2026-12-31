@@ -18,7 +18,7 @@ const path = require("node:path");
 
 const ROOT = path.join(__dirname, "..");
 const FILE = path.join(ROOT, "assets", "geo.js");
-const FIELDS = ["name", "area", "lat", "lng"];
+const FIELDS = ["name", "area", "lat", "lng", "len"];
 
 function packLine(line) {
   const short = line.every((point) => point.every((value) => value === Math.round(value * 1e5) / 1e5));

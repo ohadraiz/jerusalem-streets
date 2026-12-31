@@ -11,6 +11,7 @@
  */
 const fs = require("node:fs");
 const path = require("node:path");
+const StreetGeo = require("../assets/js/street-geo.js");
 const { packGeo } = require("./pack-geo.js");
 
 const root = path.resolve(__dirname, "..");
@@ -67,6 +68,14 @@ const retiredSeedIds = new Set(
   JSON.parse(fs.readFileSync(path.join(__dirname, "retired-seed-ids.json"), "utf8"))
 );
 
+/* ---------- רחובות שהוצאו מהאפליקציה (ארכיון ההסרה) ---------- */
+
+const retiredStreetIds = new Set(
+  JSON.parse(fs.readFileSync(path.join(__dirname, "retired-streets.json"), "utf8")).streets.map(
+    (street) => street.id
+  )
+);
+
 /* ---------- נרמול שמות (זהה לחילוץ) ---------- */
 
 function normalize(text) {
@@ -108,6 +117,10 @@ const CLIP_RADIUS_KM = 4;
 let clippedStreets = 0;
 let removedPoints = 0;
 
+function streetLengthM(paths) {
+  return Math.round(StreetGeo.length({ paths }));
+}
+
 function distanceKm(lat1, lng1, lat2, lng2) {
   const rad = Math.PI / 180;
   const dLat = (lat2 - lat1) * rad;
@@ -147,6 +160,7 @@ const byId = new Map();
 let streets = [];
 let dropped = 0;
 let droppedGeneric = 0;
+let droppedRetired = 0;
 let duplicates = 0;
 
 for (const street of incoming) {
@@ -162,6 +176,10 @@ for (const street of incoming) {
   }
 
   const id = seedIdByOsmId.get(street.id) || street.id;
+  if (retiredStreetIds.has(id)) {
+    droppedRetired += 1;
+    continue;
+  }
   if (byId.has(id)) {
     duplicates += 1;
     console.log("אזהרה: מזהה כפול", id, "—", street.name);
@@ -205,6 +223,7 @@ const missingSeeds = [];
 for (const seed of seedMap) {
   if (byId.has(seed.seedId)) continue;
   if (isExcluded(seed.seedArea)) continue;
+  if (retiredStreetIds.has(seed.seedId)) continue;
 
   const entry = {
     id: seed.seedId,
@@ -272,7 +291,8 @@ const lostSeeds = seedMap
     (seed) =>
       !finalIds.has(seed.seedId) &&
       !isExcluded(seed.seedArea) &&
-      !retiredSeedIds.has(seed.seedId)
+      !retiredSeedIds.has(seed.seedId) &&
+      !retiredStreetIds.has(seed.seedId)
   )
   .map((seed) => seed.seedId);
 
@@ -323,6 +343,7 @@ const listStreets = streets.map((street) => {
     lng: street.lng
   };
   if (street.nameEn) copy.nameEn = street.nameEn;
+  copy.len = streetLengthM(street.paths);
   return copy;
 });
 
@@ -332,6 +353,7 @@ const dataJs =
   " * id — מזהה יציב; הוא המפתח ב-localStorage ואסור שישתנה.\n" +
   " * מקור: " + meta.source + "\n" +
   " * ייחוס: " + meta.attribution + "\n" +
+  " * len — אורך הרחוב במטרים. שדרה עם שני מסלולים נספרת פעם אחת (street-geo.js).\n" +
   " */\n" +
   "window.JLM_DATA = " +
   JSON.stringify({ ...meta, streets: listStreets }, null, 0) +
@@ -349,6 +371,7 @@ const geoJs = packGeo(
         lat: street.lat,
         lng: street.lng
       };
+      copy.len = streetLengthM(street.paths);
       if (street.paths) copy.paths = street.paths;
       return copy;
     })
@@ -386,6 +409,7 @@ const lengthsKm = withPaths
 console.log("סה\"כ רחובות:", streets.length);
 console.log("הוסרו (שכונות מוחרגות):", dropped);
 console.log("הוסרו (שמות גנריים):", droppedGeneric);
+if (droppedRetired > 0) console.log("הוסרו (ארכיון הסרה):", droppedRetired);
 console.log("הוסרו (בלי גיאומטריה):", droppedNoGeometry);
 if (duplicates > 0) console.log("מזהים כפולים שדולגו:", duplicates);
 console.log("עם קואורדינטות:", withCoords.length);

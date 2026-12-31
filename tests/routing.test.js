@@ -123,6 +123,8 @@ async function main() {
     ["https://test", "constellation.html", "installed"],
     ["https://test", "beta.html", "server"],
     ["https://test", "constellation.html?beta=1", "server"],
+    ["https://test", "gallery.html", "installed"],
+    ["https://test", "gallery.html?beta=1", "server"],
     ["http://localhost:8787", "app.html", "server"]
   ]) {
     const listeners = {};

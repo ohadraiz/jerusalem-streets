@@ -14,7 +14,7 @@ const run = (...args) => spawnSync(process.execPath, args, { cwd: copy, encoding
 const read = (file) => fs.readFileSync(path.join(copy, file), "utf8");
 
 try {
-  for (const name of ["app.html", "index.html", "welcome.html", "constellation.html", "beta.html", "manifest.webmanifest",
+  for (const name of ["app.html", "index.html", "welcome.html", "constellation.html", "gallery.html", "beta.html", "manifest.webmanifest",
     "robots.txt", "sitemap.xml", "README.md", "README.en.md", "AGENTS.md", "sw.js", "tools", "assets", "data/didyouknow/index.json"]) {
     fs.cpSync(path.join(root, name), path.join(copy, name), { recursive: true });
   }

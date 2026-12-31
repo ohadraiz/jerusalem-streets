@@ -105,10 +105,10 @@ const server = http.createServer(async (req, res) => {
     await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
     await waitForShell(newShell);
     await page.goto(`${base}/app.html`, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2424 && window.JLMStore, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2408 && window.JLMStore, null, { timeout: 30000 });
     await context.setOffline(true);
     await page.reload({ waitUntil: "commit", timeout: 15000 });
-    await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2424 && window.JLMStore, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.JLM_DATA && window.JLM_DATA.streets.length === 2408 && window.JLMStore, null, { timeout: 30000 });
     await page.locator('input[type="search"]').fill("יפו");
     await page.waitForFunction(() => document.querySelector("#street-list li.street .street__name")?.textContent.trim() === "יפו");
     console.log("PASS successful update: offline ranked search, without waiting for the facts");

@@ -26,10 +26,17 @@ const jsFiles = [
   "serve.js",
   "assets/data.js",
   "assets/geo.js",
+  "assets/elev.js",
   "assets/js/store.js",
   "assets/js/street-search.js",
   "assets/js/journal-progress.js",
   "assets/js/street-geo.js",
+  "assets/js/routing.js",
+  "assets/js/planner.js",
+  "assets/js/trip-view.js",
+  "assets/js/album.js",
+  "assets/js/photo-viewer.js",
+  "assets/js/gallery.js",
   "assets/js/prefs.js",
   "assets/js/app.js",
   "assets/js/buildings.js",
@@ -66,7 +73,7 @@ try {
 
 /* באותו סדר כמו בדפים: geo.js לוקח שמות ומיקומים מ-data.js */
 const sandbox = { window: {} };
-for (const file of ["assets/data.js", "assets/geo.js"]) {
+for (const file of ["assets/data.js", "assets/geo.js", "assets/elev.js"]) {
   vm.runInNewContext(fs.readFileSync(path.join(root, file), "utf8"), sandbox, { filename: file, timeout: 20000 });
 }
 const data = sandbox.window.JLM_DATA;
@@ -88,10 +95,10 @@ if (data && geo) {
   const retiredStreetIds = new Set(retiredStreets.map((street) => street.id));
   const presentRetired = [...dataIds].filter((id) => retiredStreetIds.has(id));
 
-  check("כמות רחובות", data.streets.length === 2424, String(data.streets.length));
-  check("כמות רחובות ב-geo", geo.streets.length === 2424, String(geo.streets.length));
+  check("כמות רחובות", data.streets.length === 2408, String(data.streets.length));
+  check("כמות רחובות ב-geo", geo.streets.length === 2408, String(geo.streets.length));
   check("רחובות שהוצאו אינם פעילים", presentRetired.length === 0, presentRetired.join(", "));
-  check("ארכיון ההסרה מלא", retiredStreets.length === 118, String(retiredStreets.length));
+  check("ארכיון ההסרה מלא", retiredStreets.length === 134, String(retiredStreets.length));
   check("מזהים ייחודיים", dataIds.size === data.streets.length, dataIds.size + " מול " + data.streets.length);
   check("geo ⊆ data", [...geoIds].every((id) => dataIds.has(id)));
 
@@ -152,6 +159,32 @@ if (data && geo) {
   const withPaths = geo.streets.filter((street) => Array.isArray(street.paths) && street.paths.length > 0);
   check("כל הרחובות עם קו", withPaths.length === geo.streets.length, withPaths.length + "/" + geo.streets.length);
   check("data ו-geo באותו גודל", data.streets.length === geo.streets.length, data.streets.length + " מול " + geo.streets.length);
+
+  const badLen = data.streets.filter((street) => !Number.isInteger(street.len) || street.len <= 0 || street.len > 30000);
+  check("אורך תקין לכל רחוב", badLen.length === 0, badLen.slice(0, 3).map((s) => s.name).join(", "));
+  const dataLenById = new Map(data.streets.map((street) => [street.id, street.len]));
+  const lenMismatch = geo.streets.filter((street) => street.len !== dataLenById.get(street.id));
+  check("אורך ב-geo תואם data", lenMismatch.length === 0, lenMismatch.slice(0, 3).map((s) => s.id).join(", "));
+
+  const elev = sandbox.window.JLM_ELEV;
+  check("JLM_ELEV קיים", Boolean(elev && elev.elev && typeof elev.elev === "object"), elev ? String(elev.source || "") : "חסר");
+  if (elev && elev.elev) {
+    const elevIds = Object.keys(elev.elev);
+    check("גבהים לכל רחוב", elevIds.length === data.streets.length && elevIds.every((id) => dataLenById.has(id)), elevIds.length + " רחובות");
+    let badElev = 0, elevPoints = 0;
+    for (const street of geo.streets) {
+      const eLines = elev.elev[street.id];
+      const gLines = street.paths || [];
+      if (!Array.isArray(eLines) || eLines.length !== gLines.length) { badElev += 1; continue; }
+      for (let i = 0; i < gLines.length; i++) {
+        if (!Array.isArray(eLines[i]) || eLines[i].length !== gLines[i].length) { badElev += 1; break; }
+        elevPoints += eLines[i].length;
+        if (eLines[i].some((v) => !Number.isFinite(v) || v < -100 || v > 2000)) badElev += 1;
+      }
+    }
+    check("גבהים מקבילים לגיאומטריה", badElev === 0, badElev + " רחובות לא תואמים");
+    check("נקודות גובה", elevPoints > 20000, elevPoints.toLocaleString());
+  }
 
   const genericLeft = data.streets.filter((street) =>
     /^(כביש שירות|כביש גישה|דרך שירות|דרך גישה|כביש פנימי)/.test(street.name)
@@ -221,6 +254,7 @@ for (const [name, file] of [
   ["מתי כל פריט ביומן השתנה", "store-changes.test.js"],
   ["SEO ומספרים בדף הבית", "seo.test.js"],
   ["ניווט ועבודה בלי רשת", "routing.test.js"],
+  ["תכנון מסלול", "routing-graph.test.js"],
   ["עדכון Service Worker", "sw-upgrade.test.js"],
   ["בטיחות הכנת פרסום", "prepare-publish.test.js"],
   ["מעבר לכתובת אחרת", "move-address.test.js"]

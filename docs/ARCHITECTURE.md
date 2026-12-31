@@ -32,7 +32,9 @@ The application is deliberately static and dependency-light. `package.json` has 
 - On the public site, every file listed in `PRECACHE` is served from the installed version, never one by one from the server, so a visit cannot mix two releases. A new release downloads in the background and appears on the next visit. `beta.html`, `constellation.html?beta=1`, and localhost always ask the server first.
 - `CACHE_NAME` in `sw.js` ends with a fingerprint of the `PRECACHE` files. After changing any of them, run `node tools/verify.js` and copy the suffix it prints; without a new name, returning visitors stay on the old version.
 - `assets/js/buildings.js` draws the 3D building layer on its own canvas between the map tiles and the street lines, from zoom 16. It reads `data/buildings/<x>_<y>.json` (zoom-15 tiles built from OpenStreetMap by `tools/build-buildings.js`). Only about 2% of the buildings have a height in OpenStreetMap; the rest are estimated, and the map says so whenever buildings are shown. Viewed tiles are kept in the `jlm-buildings-v1` cache.
-- `assets/js/map-tools.js` holds the map buttons, location, walk suggestion and street-card extras; `assets/js/journal-extras.js` holds the progress-tab additions. Both reach the journal only through `JLMAPI` and `JLMBus`. The user's location stays in page memory and is never stored, not even as the last map position.
+- `assets/js/map-tools.js` holds the map buttons, location, the entry to walk planning, and street-card extras; `assets/js/journal-extras.js` holds the progress-tab additions. Both reach the journal only through `JLMAPI` and `JLMBus`. The user's location stays in page memory and is never stored, not even as the last map position.
+- Walk planning loads only when the tool is first opened: the files in `<template id="planner-scripts">` in `app.html`. `routing.js` is a pure module (no DOM): it builds the network from `geo.js` and `elev.js`, finds each street's longest end-to-end line ("spine"), and assembles loops and routes from whole streets. `planner.js` is the panel and the map drawing; `trip-view.js` shows a planned or saved walk and is shared with the gallery.
+- `assets/js/album.js` keeps photos and saved walks in IndexedDB `jlm-album-v1` (`jlm-album-beta-v1` in beta), apart from the journal, which it never changes. Photos are redrawn smaller, which also removes the camera's location details. The journal's export does not include them; the album has its own ZIP backup. `photo-viewer.js` shows photos in the street card and the enlarged view. `gallery.html` is the album page, and `gallery.html?beta=1` reads the beta album. Moving the site to another address (`tools/move-address.js`) does not carry the album over.
 - `assets/js/prefs.js` keeps small display preferences under `jlm-street-journal-prefs-v1` (`jlm-street-journal-beta-prefs-v1` in beta), apart from the journal and its backup file.
 - `versions.html` is a manually maintained history page. `internal/` contains local-only dashboards, not application runtime.
 - The manifest retains `id` and `scope` `./`, with `start_url` `./app.html`. `sw.js` precaches the application shell and runtime data, handles offline navigation, and keeps facts in a separate cache. Map tiles are network-fetched and are not part of the application cache. Note: `assets/js/map.js` currently defines OpenStreetMap, OpenStreetMap DE, and OpenTopoMap endpoints, while `AGENTS.md` approves OpenStreetMap as the only tile/data source. Resolve that policy mismatch separately; this audit does not change tile behavior.
@@ -59,6 +61,7 @@ Opening speed depends on these; keep them when adding files or styles.
 | Accepted “Did You Know?” content | `data/didyouknow/<street-id>.txt` carries runtime fact text and citations; `index.json` selects which IDs are displayed | `tools/research-didyouknow.js` creates/reviews candidates and promotes approved material to text files plus an index. Promotion and research can update many files; inspect the exact status/diff and coordinate with active fact research before running it. |
 | Research evidence | `data/research/` contains inputs, candidate records, reviews, batches, progress, and logs. These are not browser user data. | Cache files may be reproducible, but candidates, review decisions, and evidence are not automatically disposable. Keep them unless individually assessed and explicitly approved for archival/removal. |
 | User journal | Browser `localStorage`, owned by `assets/js/store.js`; export/import JSON is the user's portable backup | Not generated from repository data. Never copy, migrate, or publish user records as part of data or research work. |
+| Photos and saved walks | Browser IndexedDB, owned by `assets/js/album.js`; the album's ZIP backup is the user's portable copy | Not generated from repository data. The same privacy rule as the journal applies. |
 
 Research flow: source and manual inputs → per-street candidates and reviews → human-approved facts with citations → `data/didyouknow/*.txt` and `index.json` → on-demand browser display and offline cache. Research files and browser visit records have different owners and lifecycles.
 
@@ -81,6 +84,8 @@ node tests/street-geo.test.js
 node tests/routing.test.js
 node tests/ui-smoke.mjs
 node tests/ui-features.mjs
+node tests/walks-and-album.mjs
+node tests/routing-graph.test.js
 node tests/store-changes.test.js
 node tests/sw-upgrade.test.js
 node tests/sw-upgrade-browser.test.cjs

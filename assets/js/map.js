@@ -972,6 +972,8 @@
     area.textContent = street.area ? "שכונה · " + street.area : "";
     area.hidden = !street.area;
 
+    var photos = window.JLMPhotos ? window.JLMPhotos.card(street) : null;
+
     var state = document.createElement("span");
     state.className = "map-popup__state";
     state.textContent = "";
@@ -979,6 +981,7 @@
     wrap.appendChild(title);
     wrap.appendChild(area);
     wrap.appendChild(state);
+    if (photos) wrap.appendChild(photos.root);
 
     if (canToggle()) {
       var toggle = document.createElement("button");
@@ -992,6 +995,7 @@
         state.textContent = visited ? "ביקור מסומן ביומן ✓" : "טרם סומן ביקור";
         toggle.textContent = visited ? "בטל סימון ביקור" : "הייתי ברחוב הזה";
         details.hidden = true;
+        if (photos) photos.sync(visited);
         reviewButton.hidden = !visited;
         if (visited && API && typeof API.getVisit === "function") {
           var visit = API.getVisit(street.id) || {};
@@ -1604,6 +1608,8 @@
 
   function onLeafletStreetClick(event) {
     if (mode !== "leaflet" || !map || !event || !event.latlng) return;
+    /* בזמן בחירת נקודה למסלול ההקשה שייכת לה, ולא פותחת כרטיס */
+    if (window.JLMMapTools && window.JLMMapTools.picking()) return;
 
     var street = streetAtContainerPoint(map.latLngToContainerPoint(event.latlng));
     if (!street) return;

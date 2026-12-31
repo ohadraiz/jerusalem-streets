@@ -30,7 +30,7 @@ try {
 
   const target = path.join(sandbox, "publish");
   assert.equal(run(target).status, 0);
-  for (const file of ["app.html", "welcome.html", "constellation.html", "sw.js"]) {
+  for (const file of ["app.html", "welcome.html", "constellation.html", "gallery.html", "sw.js"]) {
     assert.equal(fs.existsSync(path.join(target, file)), true, "missing " + file);
   }
   fs.writeFileSync(path.join(target, "stale.txt"), "old");
