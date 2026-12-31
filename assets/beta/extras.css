@@ -128,6 +128,7 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 @media (min-width: 901px) {
   .app-shell .street-card:has(.photo-card:not([hidden])) { max-height: 62%; } /* שגם כפתור התמונות ייראה בלי לגלול */
 }
+.map-popup .map-popup__plan { display: block; width: 100%; min-height: 44px; margin-top: .5rem; border-radius: 10px; }
 .map-popup__extra { margin-top: .5rem; border-top: 1px solid var(--shell-line); }
 .map-popup__extra summary { display: flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .map-popup__extra summary::before { content: "+"; width: 1.1rem; font-weight: 700; }

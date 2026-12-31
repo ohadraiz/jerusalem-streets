@@ -26,6 +26,8 @@ window.JLMPlanner = function (kit) {
   var stretch = STRETCH.some(function (item) { return item[0] === saved.stretch; }) ? saved.stretch : 1.3;
   var gentle = saved.gentle === true;
   var ends = { from: null, to: null }; // { lat, lng, label }
+  var anchor = null; // { id, name }: רחוב שההליכה מתחילה בו, כשנכנסים מהכרטיס שלו
+  var remark = ""; // מה כדאי לדעת על ההצעה, נוסף על הנתונים שלה
   var picking = null; // "from" | "to": הנגיעה הבאה במפה בוחרת את הנקודה הזאת
   var trip = null;
   var offered = Object.create(null); // רחובות שכבר הוצעו, ל"הצעה אחרת"
@@ -131,21 +133,31 @@ window.JLMPlanner = function (kit) {
 
   function el() { return map.getContainer(); }
 
-  function open(wanted) {
-    if (kit.isOpen("walk")) {
+  /** street: רחוב שמתחילים ממנו (מכרטיס הרחוב), opener: הכפתור שהפוקוס חוזר אליו */
+  function open(wanted, street, opener) {
+    var shown = kit.isOpen("walk");
+    if (street) {
+      anchor = street;
+      kind = wanted;
+      if (!shown) show(opener);
+      return start();
+    }
+    if (shown) {
       if (!wanted || wanted === kind) return kit.close(true);
       kind = wanted;
+      anchor = null;
       ui.kind.sync();
       return start();
     }
+    anchor = null;
     kind = wanted || "loop";
     show();
     start();
   }
 
-  function show() {
+  function show(opener) {
     build();
-    kit.openPanel({ kind: "walk", title: "תכנון הליכה", body: ui.root, focus: true, onClose: stop });
+    kit.openPanel({ kind: "walk", title: "תכנון הליכה", body: ui.root, focus: true, onClose: stop, opener: opener });
   }
 
   function start() {
@@ -153,7 +165,9 @@ window.JLMPlanner = function (kit) {
     trip = null;
     picking = null;
     var here = kit.here();
-    ends.from = here ? { lat: here.lat, lng: here.lng, label: "המיקום שלי" } : null;
+    var first = anchor && kit.street(anchor.id);
+    if (!first) anchor = null;
+    ends.from = first ? Object.assign({ label: streetLabel(first.name) }, plain(first)) : here ? { lat: here.lat, lng: here.lng, label: "המיקום שלי" } : null;
     ends.to = null;
     if (kind === "loop" && !ends.from) ends.from = Object.assign({ label: "מרכז המפה", auto: true }, plain(kit.visibleCenter()));
     if (kind === "route") picking = ends.from ? "to" : "from";
@@ -170,9 +184,15 @@ window.JLMPlanner = function (kit) {
     ui = null;
   }
 
+  /** "רחוב יפו", אבל "דרך חברון" ו"כיכר ציון" */
+  function streetLabel(name) {
+    return /^(רחוב|דרך|כיכר|שדרות|שד'|סמטת|מבוא|מעלות|מעלה|שביל|משעול|מדרגות|טיילת|רחבת|שער|שערי|גשר|נתיב|פארק|גן|גני)[ -]/.test(name) ? name : "רחוב " + name;
+  }
+
   function plain(point) { return { lat: point.lat, lng: point.lng }; }
 
   function setEnd(which, point, label) {
+    if (which === "from") anchor = null;
     ends[which] = Object.assign({ label: label }, plain(point));
     picking = kind === "route" && !ends.from ? "from" : kind === "route" && !ends.to ? "to" : null;
     again();
@@ -233,12 +253,44 @@ window.JLMPlanner = function (kit) {
       from: ends.from, gentle: gentle, budget: BUDGET_MS, seen: kit.isVisited,
       avoid: function (id) { return offered[id] || !kit.street(id); }
     };
-    if (kind === "loop") return loopFrom(options);
+    remark = "";
+    var spine = anchor && Routing.spines(graph).get(anchor.id);
+    if (kind === "loop") return spine ? loopThrough(spine, options) : loopFrom(options);
+    if (spine) { // מתחילים בקצה הרחוק מהיעד, כדי שהרחוב יהיה בדרך
+      var a = plain(graph.nodes[spine.a]), b = plain(graph.nodes[spine.b]);
+      options.from = ends.from = Object.assign({ label: ends.from.label }, map.distance(a, ends.to) >= map.distance(b, ends.to) ? a : b);
+    }
     var direct = Routing.route(graph, ends.from, ends.to, gentle ? "gentle" : "short");
     if (!direct || stretch === 1) return direct;
     var short = gentle ? Routing.route(graph, ends.from, ends.to, "short") : direct;
-    var full = Routing.plan(graph, Object.assign(options, { to: ends.to, meters: Math.max(short.meters * stretch, short.meters + 250) }));
+    Object.assign(options, { to: ends.to, meters: Math.max(short.meters * stretch, short.meters + 250) });
+    var full = (spine && Routing.plan(graph, Object.assign({ first: spine.id }, options))) || Routing.plan(graph, options);
     return full && full.wholeMeters > direct.wholeMeters ? full : direct;
+  }
+
+  /** סיבוב שמתחיל ברחוב ועובר אותו כולו. כשהוא לא נכנס באורך שנבחר, מאריכים */
+  function loopThrough(spine, options) {
+    var label = ends.from.label;
+    options.from = plain(graph.nodes[spine.a]);
+    ends.from = Object.assign({ label: label }, options.from);
+    var longer = LOOP_KM.filter(function (value) { return value >= km; });
+    for (var i = 0; i < longer.length; i += 1) {
+      var found = Routing.plan(graph, Object.assign({ first: spine.id, meters: longer[i] * 1000 }, options));
+      if (!found) continue;
+      if (i) remark = " הארכנו ל־" + longer[i] + " ק״מ כדי לעבור את " + label + " מקצה לקצה.";
+      km = longer[i];
+      refresh();
+      return found;
+    }
+    remark = " " + label + " לא נכנס כולו בסיבוב כזה, לכן רק מתחילים בו.";
+    var starts = [kit.street(anchor.id), graph.nodes[spine.b], graph.nodes[spine.a]]; // עדיף מאמצע הרחוב, ולא מקצה מרוחק שלו
+    for (var j = 0; j < starts.length; j += 1) {
+      var part = Routing.plan(graph, Object.assign({}, options, { from: starts[j], meters: km * 1000 }));
+      if (!part) continue;
+      ends.from = Object.assign({ label: label }, plain(starts[j]));
+      return part;
+    }
+    return null;
   }
 
   /** התחלה שלא נבחרה ביד: כשכל העיר על המסך, המרכז הגלוי עלול ליפול מחוץ לה. אז מתחילים ממרכז המפה או מהעיר */
@@ -256,12 +308,11 @@ window.JLMPlanner = function (kit) {
   }
 
   function finish() {
-    if (!trip) {
-      var tried = Object.keys(offered).length > 0;
-      if (tried) { // כל האפשרויות כבר הוצעו, מתחילים מחדש
-        offered = Object.create(null);
-        trip = find();
-      }
+    var tried = Object.keys(offered).length > 0;
+    var bare = trip && anchor && !trip.streets.some(function (row) { return row.whole && row.id !== anchor.id; });
+    if (tried && (!trip || bare)) { // כל האפשרויות כבר הוצעו, מתחילים מחדש
+      offered = Object.create(null);
+      trip = find();
     }
     if (!trip) {
       ui.settings.open = true;
@@ -293,8 +344,9 @@ window.JLMPlanner = function (kit) {
     var whole = list.filter(function (row) { return row.whole; }).length;
     var fresh = list.filter(function (row) { return row.whole && !kit.isVisited(row.street.id); }).length;
     var text = View.wholeText(trip) + (!fresh ? "" : fresh === whole ? (whole === 1 ? ", חדש לכם" : ", כולם חדשים לכם") : ", " + (fresh === 1 ? "אחד מהם חדש" : fresh + " מהם חדשים") + " לכם");
-    ui.status.textContent = text + ".";
-    kit.say((kind === "loop" ? "סיבוב של " : "מסלול של ") + View.facts(trip).map(function (fact) { return fact[1] + " " + fact[0]; }).join(", ") + ". " + text + ".");
+    text += "." + remark;
+    ui.status.textContent = text;
+    kit.say((kind === "loop" ? "סיבוב של " : "מסלול של ") + View.facts(trip).map(function (fact) { return fact[1] + " " + fact[0]; }).join(", ") + ". " + text);
 
     var facts = node("dl", "trip-facts");
     View.facts(trip).forEach(function (fact) {
@@ -413,6 +465,8 @@ window.JLMPlanner = function (kit) {
   /** מסלול שנשמר באלבום, כשנכנסים מהגלריה */
   function showSaved(stored) {
     kind = stored.kind;
+    anchor = null;
+    remark = "";
     show();
     trip = stored;
     ends.from = { lat: stored.points[0][0], lng: stored.points[0][1], label: "ההתחלה השמורה" };
