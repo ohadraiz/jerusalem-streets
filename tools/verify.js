@@ -284,6 +284,7 @@ for (const [name, file] of [
   ["עדכון Service Worker", "sw-upgrade.test.js"],
   ["בטיחות הכנת פרסום", "prepare-publish.test.js"],
   ["מעבר לכתובת אחרת", "move-address.test.js"],
+  ["בטא שמקדימה את האתר", "beta-ahead.test.js"],
   ["אורך, מרחק וחיפוש", "street-geo.test.js"],
   ["שרת הפיתוח", "serve.test.js"],
   ["ייבוא מסלול מוקלט", "gpx.test.js"],

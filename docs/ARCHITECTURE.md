@@ -101,7 +101,7 @@ node tools/make-beta.js --check
 
 The browser upgrade test needs Playwright, Chrome, and Git history containing commit `0dcf7e3`; `PLAYWRIGHT_MODULE`, `CHROME_PATH`, and `JLM_TEST_OLD_REV` can override their locations or old revision. It reads the old cache name from that revision. It uses an isolated browser profile and an ephemeral localhost server.
 
-After an application-source change, beta is generated only with `node tools/make-beta.js`; then require `node tools/make-beta.js --check` and localhost/beta verification. Never edit `beta*.html` or `assets/beta/*` by hand. Do not run fact/data generators during concurrent research or without the exact intended inputs and reviewed output scope.
+After an application-source change, beta is generated only with `node tools/make-beta.js`; then require `node tools/make-beta.js --check` and localhost/beta verification. Never edit `beta*.html` or `assets/beta/*` by hand. GitHub runs the check with `--allow-ahead`: during a release the beta is published before the public site, and a beta that is newer than its sources passes. Sources that changed without rebuilding the beta still fail. Do not run fact/data generators during concurrent research or without the exact intended inputs and reviewed output scope.
 
 ## Release, deployment, and recovery
 

@@ -11,6 +11,8 @@
  *   node tools/make-beta.js                    # בונה מ-app.html ומעותק את קובצי העבודה
  *   node tools/make-beta.js --source=<file>    # בונה את beta.html מקובץ מקור אחר (העותקים מהעץ)
  *   node tools/make-beta.js --check            # נכשל אם אחד הדפים או העותקים לא מעודכן
+ *   node tools/make-beta.js --check --allow-ahead
+ *                                              # כמו --check, אבל מתיר בטא חדשה מהאתר הציבורי (GitHub Actions)
  *
  * אין לערוך את beta*.html או את assets/beta/ ביד.
  */
@@ -18,6 +20,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const { spawnSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const SOURCE = path.join(ROOT, "app.html");
@@ -167,6 +170,29 @@ function staleCopies() {
   });
 }
 
+/**
+ * האם עותק הבטא חדש מהמקור שלו, לפי היסטוריית Git. כך נראה שחרור: הבטא עולה קודם, והאתר הציבורי
+ * אחריה. אם המקור השתנה אחרי הבטא, או יחד איתה ובכל זאת הם שונים, הבטא לא נבנתה מחדש וזו תקלה.
+ */
+function isAhead(beta, sources, cwd) {
+  const git = (...args) => spawnSync("git", args, { cwd, encoding: "utf8" });
+  const last = (files) => {
+    const log = git("log", "-1", "--format=%H", "--", ...files);
+    return log.status === 0 ? log.stdout.trim() : "";
+  };
+  if (git("status", "--porcelain", "--", beta, ...sources).stdout) return false; // עוד לא נשמר ב-Git
+  const betaCommit = last([beta]);
+  const sourceCommit = last(sources);
+  if (!betaCommit || !sourceCommit || betaCommit === sourceCommit) return false;
+  return git("merge-base", "--is-ancestor", sourceCommit, betaCommit).status === 0;
+}
+
+/** שם ברשימת הלא מעודכנים -> הקובץ בבטא והקבצים שממנו הוא נבנה */
+function origin(name) {
+  if (COPIES.includes(name)) return { beta: "assets/beta/" + path.basename(name), sources: ["assets/" + name] };
+  return { beta: name, sources: [name === "beta.html" ? "app.html" : name.replace("beta-", ""), "tools/make-beta.js"] };
+}
+
 function main() {
   const sourceArg = argValue("--source=");
   const sourcePath = sourceArg ? path.resolve(ROOT, sourceArg) : SOURCE;
@@ -184,12 +210,17 @@ function main() {
       const file = path.join(ROOT, name);
       return !fs.existsSync(file) || fs.readFileSync(file, "utf8") !== built.get(name);
     });
-    const stale = stalePages.concat(staleCopies());
+    const different = stalePages.concat(staleCopies());
+    const ahead = process.argv.includes("--allow-ahead")
+      ? different.filter((name) => isAhead(origin(name).beta, origin(name).sources, ROOT)) : [];
+    const stale = different.filter((name) => !ahead.includes(name));
     if (stale.length) {
       console.error("make-beta: עותקי הבטא לא מעודכנים (" + stale.join(", ") + "). הרץ node tools/make-beta.js");
       process.exit(1);
     }
-    console.log("make-beta: דפי הבטא והעותקים מעודכנים");
+    console.log(ahead.length
+      ? "make-beta: הבטא חדשה מהאתר הציבורי ומחכה לשחרור (" + ahead.join(", ") + ")"
+      : "make-beta: דפי הבטא והעותקים מעודכנים");
     return;
   }
 
@@ -198,4 +229,5 @@ function main() {
   console.log("make-beta: נכתבו " + [...built.keys()].join(", ") + ", והועתקו " + COPIES.length + " קבצים ל-assets/beta/");
 }
 
-main();
+if (require.main === module) main();
+module.exports = { isAhead };

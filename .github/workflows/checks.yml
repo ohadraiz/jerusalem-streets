@@ -16,5 +16,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the beta check compares when files last changed
       - run: npm test
-      - run: node tools/make-beta.js --check
+      # A release reaches the beta first and the public site after it, so a beta that is newer than the
+      # public files is fine here. Public files that changed without rebuilding the beta still fail.
+      - run: node tools/make-beta.js --check --allow-ahead
