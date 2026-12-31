@@ -25,7 +25,7 @@ npm run stamp      # after changing files: the version fingerprint in sw.js
 - Search in Hebrew and English, also by keyboard only, neighborhood/status filters, and list sorting, including by distance from you or from the map center.
 - Visit records with date, note, 1–5 rating, and mood.
 - An interactive map showing streets and visit state, with links to Google Maps.
-- Walk planning: a loop of a chosen length that returns to its start, or a route between two points. Suggestions prefer whole streets and streets you have not visited, and show distance, time, climb, descent, and an elevation line.
+- Walk planning: a loop of a chosen length that returns to its start, or a route between two points. Suggestions prefer whole streets and streets you have not visited, and show distance, time, climb, descent, and an elevation line. A walk can start or end at home, at work or at any other place you saved.
 - Import of a recorded track (GPX) from a watch or running app: the site suggests which streets to mark and marks only what you approve. The file is read on the device and is not sent.
 - My places: mark your home, work and other places on the map, by address or by touch. The address is looked up on the device and never sent, and places are not part of the backup file.
 - Fog mode: the map is covered and opens only around streets you have visited. A 3D building layer when zoomed in.

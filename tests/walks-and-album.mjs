@@ -223,6 +223,93 @@ scenario('walk: from a street card on a phone', PHONE, async page => {
   assert.ok(await wide(page));
 });
 
+const PLACES = [
+  ['work', 'העבודה', 31.7853, 35.2126], ['home', 'הבית', 31.78049, 35.21369], ['fun', 'Gym', 31.776, 35.218], ['people', 'סבתא', 31.7702, 35.2205],
+  ['study', 'לימודים', 31.7745, 35.197], ['other', 'הבריכה', 31.7625, 35.22], ['other', 'הספרייה', 31.776, 35.196]
+];
+const savePlaces = (page, places) => page.evaluate(list => { for (const [kind, name, lat, lng] of list) JLMPlaces.save({ kind, name, address: '', lat, lng }); }, places);
+const walkFrom = async (page, name) => {
+  await page.click('#map-tool-places');
+  await page.locator('.places__row', { hasText: name }).getByText('הליכה', { exact: true }).click();
+  await planned(page);
+};
+const labels = page => page.locator('.plan__settings .plan__label').allTextContents();
+/** The start, a few points on the way and the end, as the Google link has them */
+const way = page => page.getByRole('link', { name: /Google Maps/ }).evaluate(link => {
+  const query = new URL(link.href).searchParams;
+  return [query.get('origin'), ...query.get('waypoints').split('|'), query.get('destination')].map(text => text.split(',').map(Number));
+});
+const metersFrom = (page, at, place) => page.evaluate(([a, b]) => JLMMap.leaflet().distance(a, b), [at, place.slice(2)]);
+
+scenario('walk: from home, and from home to work', DESKTOP, async page => {
+  await page.click('#map-tool-walk');
+  await planned(page);
+  assert.equal(await page.locator('.plan__place').count(), 0, 'nothing is added for someone who has no places');
+  await page.keyboard.press('Escape');
+  await savePlaces(page, PLACES);
+  const [work, home] = PLACES;
+
+  await walkFrom(page, 'הבית');
+  assert.match(await page.locator('.plan__settings summary').innerText(), /3 ק״מ, מהבית$/);
+  let points = await way(page);
+  assert.ok(await metersFrom(page, points[0], home) < 100 && await metersFrom(page, points.at(-1), home) < 100, 'the loop starts and ends at home');
+  assert.match(await page.locator('.plan__source').innerText(), /כוללת נקודה ליד הבית\.$/);
+  assert.equal(await page.locator('.map-stop--end').count(), 0, 'the pin of the place already marks the start');
+
+  await page.getByRole('button', { name: 'מנקודה לנקודה' }).click();
+  await page.waitForFunction(() => /לאן מגיעים.*מקום ששמרתם/.test(document.querySelector('.plan__status').textContent));
+  await page.getByRole('group', { name: 'יעד' }).getByRole('button', { name: 'העבודה' }).click();
+  await planned(page);
+  points = await way(page);
+  assert.ok(await metersFrom(page, points[0], home) < 100 && await metersFrom(page, points.at(-1), work) < 100, 'from home to work');
+  assert.match(await page.locator('.plan__source').innerText(), /ליד הבית וליד העבודה\.$/);
+  await shot(page, 'home-to-work-desktop');
+
+  await page.locator('.plan__settings summary').click();
+  await page.getByRole('group', { name: 'התחלה' }).getByRole('button', { name: 'העבודה' }).click();
+  await planned(page);
+  assert.deepEqual((await labels(page)).slice(1, 3), ['התחלה: העבודה', 'יעד: הבית'], 'choosing the destination as the start turns the walk around');
+
+  await page.locator('.plan__settings summary').click();
+  const start = page.getByRole('group', { name: 'התחלה' });
+  assert.deepEqual(await start.locator('.plan__place').allTextContents(), ['הבית', 'העבודה', 'Gym', 'סבתא']);
+  await start.getByRole('button', { name: 'עוד 3 מקומות' }).press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'לימודים', 'the focus moves to the first place that was added');
+  await start.getByRole('button', { name: 'Gym' }).click();
+  await planned(page);
+  await page.getByRole('button', { name: 'סיבוב', exact: true }).click();
+  await planned(page);
+  assert.match(await page.locator('.plan__settings summary').innerText(), /מ־Gym$/, 'the place stays when the kind of walk changes');
+
+  await page.getByRole('button', { name: 'שמירה לאלבום' }).click();
+  await page.locator('.plan__form button[type=submit]').click();
+  await page.getByRole('link', { name: /לאלבום/ }).waitFor();
+  const stored = await page.evaluate(async () => JSON.stringify([await JLMAlbum.trips(), JLMPlaces.list().map(place => place.id)]));
+  const [trips, ids] = JSON.parse(stored);
+  assert.equal(trips.length, 1);
+  assert.ok(!/Gym|הבית|העבודה/.test(JSON.stringify(trips)) && !ids.some(id => JSON.stringify(trips).includes(id)), 'the saved walk does not say which place it started from');
+
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'map-tool-walk');
+  await page.click('#map-tool-walk');
+  await planned(page);
+  assert.doesNotMatch(await page.locator('.plan__settings summary').innerText(), /Gym/, 'the map button starts afresh');
+});
+
+scenario('walk: from home on a very small phone, the whole way is on the visible part of the map', { width: 320, height: 640 }, async page => {
+  await savePlaces(page, PLACES.slice(0, 2));
+  await walkFrom(page, 'הבית');
+  await page.waitForTimeout(400);
+  await shot(page, 'home-walk-small');
+  const outside = await page.evaluate(points => {
+    const map = JLMMap.leaflet(), box = map.getContainer().getBoundingClientRect();
+    const top = document.querySelector('.topbar').getBoundingClientRect().bottom, bottom = document.querySelector('.map-panel').getBoundingClientRect().top;
+    return points.map(point => map.latLngToContainerPoint(point)).filter(at => at.x < 0 || at.x > innerWidth || at.y + box.top < top || at.y + box.top > bottom).length;
+  }, await way(page));
+  assert.equal(outside, 0);
+  assert.ok(await wide(page), 'no sideways scroll');
+}, { hasTouch: true, isMobile: true });
+
 scenario('walk: first use on a phone, with the whole city on the map', PHONE, async page => {
   await page.click('#map-tool-walk');
   await planned(page);

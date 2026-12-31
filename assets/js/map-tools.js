@@ -381,7 +381,7 @@
         map: map, node: node, say: say, openPanel: function (options) { options.opener = options.opener || tools.walk; openPanel(options); },
         close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
         here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel,
-        street: streetById, isVisited: API.isVisited, streetRow: streetRow
+        street: streetById, isVisited: API.isVisited, streetRow: streetRow, places: function () { return Places ? Places.list() : []; }
       });
     });
     plannerLoading.catch(function () { plannerLoading = null; });
@@ -417,7 +417,8 @@
       placesPanel = window.JLMPlacesPanel({
         map: map, node: node, say: say, openPanel: function (options) { options.opener = tools.places; openPanel(options); },
         close: closePanel, isOpen: function (kind) { return !!panel && panel.kind === kind; },
-        here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel, streets: allStreets
+        here: function () { return here; }, visibleCenter: visibleCenter, fit: fitAbovePanel, streets: allStreets,
+        walkFrom: function (place) { withPlanner(function () { planner.openFrom(place); }); }
       });
     });
     placesLoading.then(function () { placesPanel.open(id); }, function () {
@@ -473,16 +474,20 @@
     });
   }
 
-  /** ממקם את הדרך בחלק המפה שהחלונית לא מכסה */
-  function fitAbovePanel(points) {
+  /** ממקם את הדרך בחלק המפה שהחלונית לא מכסה. pins: יש בקצות הדרך סימנים שבולטים מעליה */
+  function fitAbovePanel(points, pins) {
     var rect = el.canvas.getBoundingClientRect();
     var cover = panel.root.getBoundingClientRect();
     var wide = cover.width < rect.width * 0.6;
     var rail = document.getElementById("rail");
     var side = rail && !rail.classList.contains("is-closed") && rect.width > 900 ? rect.right - rail.getBoundingClientRect().left : 0;
+    var lift = pins ? 26 : 0;
+    var row = tools.walk.parentNode.getBoundingClientRect();
+    /* בטלפון קטן כמעט לא נשארת מפה מתחת לכפתורים. אז הדרך עוברת גם מאחוריהם, ורואים את כולה */
+    var under = cover.top - row.bottom - 36 - lift >= 80 ? row.bottom : row.top;
     map.fitBounds(points, {
       animate: !calm(), maxZoom: CLOSE_ZOOM,
-      paddingTopLeft: [wide ? cover.right - rect.left + 24 : 30, wide ? 130 : tools.walk.parentNode.getBoundingClientRect().bottom - rect.top + 16],
+      paddingTopLeft: [wide ? cover.right - rect.left + 24 : 30, lift + (wide ? 130 : under - rect.top + 16)],
       paddingBottomRight: [side + 40, wide ? 50 : rect.bottom - cover.top + 20]
     });
   }

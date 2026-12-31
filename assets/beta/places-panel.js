@@ -57,7 +57,9 @@ window.JLMPlacesPanel = function (kit) {
       show.setAttribute("aria-label", "הצגת " + place.name + " במפה" + (place.address ? ": " + place.address : ""));
       var edit = button("map-panel__mark", "עריכה", function () { showForm(place); });
       edit.setAttribute("aria-label", "עריכת " + place.name);
-      item.append(withIcon(node("span", "places__icon"), place.kind), show, edit);
+      var walk = button("map-panel__mark", "הליכה", function () { kit.walkFrom(place); });
+      walk.setAttribute("aria-label", "הליכה שמתחילה כאן: " + place.name);
+      item.append(withIcon(node("span", "places__icon"), place.kind), show, walk, edit);
       list.append(item);
     });
     if (places.length) body.append(list);
