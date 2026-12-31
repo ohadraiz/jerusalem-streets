@@ -109,6 +109,9 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
 .plan__group { display: flex; flex-wrap: wrap; gap: .4rem; }
 .plan__group .btn[aria-pressed="true"] { background: var(--shell-primary); border-color: var(--shell-primary); color: #fff; }
 .plan__kind .btn { flex: 1; }
+.plan__place { display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; }
+.plan__place svg { flex: none; }
+.plan__place span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .plan__settings { margin-block: .3rem; }
 .plan__settings summary { display: flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 600; cursor: pointer; }
 .plan__settings summary::before { content: "+"; width: 1.1rem; font-weight: 700; }
