@@ -186,6 +186,12 @@ scenario('walk: between two points picked on the map', DESKTOP, async page => {
   assert.equal(await page.locator('.map-stop').count(), 0, 'closing clears the map');
 });
 
+scenario('walk: first use on a phone, with the whole city on the map', PHONE, async page => {
+  await page.click('#map-tool-walk');
+  await planned(page);
+  assert.ok(await page.locator('.plan .is-whole').count() >= 2);
+});
+
 scenario('walk: narrow screen', PHONE, async page => {
   await center(page);
   await page.click('#map-tool-walk');

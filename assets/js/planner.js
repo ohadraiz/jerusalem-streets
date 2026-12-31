@@ -15,6 +15,7 @@ window.JLMPlanner = function (kit) {
   var map = kit.map;
 
   var LOOP_KM = [2, 3, 5, 8];
+  var CITY = { label: "מרכז העיר", lat: 31.7817, lng: 35.2189 };
   var STRETCH = [[1, "בכלל לא"], [1.3, "קצת"], [1.7, "הרבה"]];
   var BUDGET_MS = 900;
 
@@ -154,7 +155,7 @@ window.JLMPlanner = function (kit) {
     var here = kit.here();
     ends.from = here ? { lat: here.lat, lng: here.lng, label: "המיקום שלי" } : null;
     ends.to = null;
-    if (kind === "loop" && !ends.from) ends.from = Object.assign({ label: "מרכז המפה" }, plain(kit.visibleCenter()));
+    if (kind === "loop" && !ends.from) ends.from = Object.assign({ label: "מרכז המפה", auto: true }, plain(kit.visibleCenter()));
     if (kind === "route") picking = ends.from ? "to" : "from";
     ui.settings.open = kind === "route";
     compute();
@@ -232,12 +233,26 @@ window.JLMPlanner = function (kit) {
       from: ends.from, gentle: gentle, budget: BUDGET_MS, seen: kit.isVisited,
       avoid: function (id) { return offered[id] || !kit.street(id); }
     };
-    if (kind === "loop") return Routing.plan(graph, Object.assign(options, { meters: km * 1000 }));
+    if (kind === "loop") return loopFrom(options);
     var direct = Routing.route(graph, ends.from, ends.to, gentle ? "gentle" : "short");
     if (!direct || stretch === 1) return direct;
     var short = gentle ? Routing.route(graph, ends.from, ends.to, "short") : direct;
     var full = Routing.plan(graph, Object.assign(options, { to: ends.to, meters: Math.max(short.meters * stretch, short.meters + 250) }));
     return full && full.wholeMeters > direct.wholeMeters ? full : direct;
+  }
+
+  /** התחלה שלא נבחרה ביד: כשכל העיר על המסך, המרכז הגלוי עלול ליפול מחוץ לה. אז מתחילים ממרכז המפה או מהעיר */
+  function loopFrom(options) {
+    var starts = [ends.from];
+    if (ends.from.auto) starts.push(Object.assign({ label: "מרכז המפה" }, plain(kit.map.getCenter())), CITY);
+    for (var i = 0; i < starts.length; i += 1) {
+      var found = Routing.plan(graph, Object.assign(options, { from: starts[i], meters: km * 1000 }));
+      if (!found) continue;
+      ends.from = Object.assign({ label: starts[i].label }, plain(starts[i]));
+      refresh();
+      return found;
+    }
+    return null;
   }
 
   function finish() {
