@@ -254,6 +254,8 @@ ol.map-panel__list .map-panel__row::before { content: counter(stop); min-width: 
     left: 0; right: 0; top: auto; bottom: 0; width: auto; height: min(50dvh, 32rem); max-height: none;
     padding-bottom: max(12px, env(safe-area-inset-bottom)); border-radius: 23px 23px 0 0;
   }
+  .map-panel.is-typing { height: auto; border-radius: 16px; } /* המקלדת פתוחה: places-panel.js קובע מאיפה עד איפה */
+  .is-typing .places__save { position: static; }
   .has-card .map-tools { display: none; }
   /* המקרא מוסתר מאחורי הרשימה, ולכן הבהרת הגובה עוברת לרווח שבין הסרגל לכלים */
   .map-heights-note { inset: calc(var(--toolbar-bottom, 112px) + 8px) auto auto 12px; }
