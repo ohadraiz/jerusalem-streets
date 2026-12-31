@@ -13,6 +13,8 @@ window.JLMPlacesPanel = function (kit) {
   var node = kit.node;
   var TITLE = "המקומות שלי";
   var NEAR_M = 150;
+  var PHONE_WIDTH = 620; // כמו ב-extras.css
+  var KEYBOARD_ROOM = 520; // פחות מזה בגובה: המקלדת פתוחה
 
   var finder = null;
   var form = null; // { id, kind, name, named, point, address, marker, ... } כל עוד הטופס פתוח
@@ -150,6 +152,8 @@ window.JLMPlacesPanel = function (kit) {
     body.addEventListener("submit", function (event) { event.preventDefault(); submit(); });
 
     kit.openPanel({ kind: "places", title: mine.id ? "עריכת " + place.name : "מקום חדש", body: body, rows: [], focus: true, onClose: closed });
+    mine.root = body.closest(".map-panel");
+    watchKeyboard(true);
     setKind(form.kind);
     if (mine.id) {
       Places.hide(mine.id);
@@ -159,6 +163,54 @@ window.JLMPlacesPanel = function (kit) {
     }
     kit.map.getContainer().classList.add("is-picking");
     loadFinder();
+  }
+
+  /* ---------- מקלדת בטלפון ---------- */
+
+  /**
+   * המקלדת מכסה בערך חצי מסך, והכתובות המוצעות נדחקו אל מחוץ לחלונית. כל עוד היא פתוחה החלונית
+   * תופסת את כל מה שנשאר. באנדרואיד הדף עצמו מתקצר, ובאייפון רק החלק הנראה שלו (visualViewport).
+   * נקרא רק כשהגובה משתנה ולא כשהפוקוס זז, כדי שהכתובת לא תברח מתחת לאצבע באמצע נגיעה.
+   */
+  function fitKeyboard() {
+    var view = window.visualViewport;
+    var root = form && form.root;
+    if (!view || !root) return;
+    var typing = view.width <= PHONE_WIDTH && view.height < KEYBOARD_ROOM && view.scale < 1.05 && root.contains(document.activeElement);
+    root.classList.toggle("is-typing", typing);
+    root.style.top = typing ? Math.round(view.offsetTop) + 6 + "px" : "";
+    root.style.bottom = typing ? Math.max(0, Math.round(window.innerHeight - view.offsetTop - view.height)) + "px" : "";
+  }
+
+  function watchKeyboard(on) {
+    if (!window.visualViewport) return;
+    ["resize", "scroll"].forEach(function (type) { window.visualViewport[on ? "addEventListener" : "removeEventListener"](type, fitKeyboard); });
+  }
+
+  /** מראה את הנקודה שנבחרה. במגע סוגרים קודם את המקלדת, וממקמים שוב אחרי שהמפה חזרה לגודלה */
+  function reveal() {
+    var mine = form;
+    function show() { if (mine === form && form.point) kit.fit([[form.point.lat, form.point.lng]]); }
+    if (!mine.root.classList.contains("is-typing")) {
+      show();
+      if (mine.root.contains(document.activeElement)) return;
+      return mine.search.focus({ preventScroll: true }); // הכפתור של הכתובת כבר לא קיים
+    }
+    var timer = 0;
+    function later() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        window.removeEventListener("resize", later);
+        window.visualViewport.removeEventListener("resize", later);
+        fitKeyboard();
+        show();
+      }, 250);
+    }
+    window.addEventListener("resize", later);
+    window.visualViewport.addEventListener("resize", later);
+    mine.root.scrollTop = 0;
+    mine.root.querySelector(".map-panel__title").focus({ preventScroll: true });
+    window.setTimeout(later, 400); // גם אם הגובה לא השתנה
   }
 
   function setKind(kind) {
@@ -248,8 +300,7 @@ window.JLMPlacesPanel = function (kit) {
         form.results.replaceChildren();
         choose(hit, title, hit.quality === "exact" ? "" : hit.quality === "near" ? "הסימן ליד מספר " + hit.near + ", כי " + hit.number + " לא רשום. "
           : hit.number ? "הסימן באמצע הרחוב, כי מספר " + hit.number + " לא רשום. " : "הסימן באמצע הרחוב. ");
-        kit.fit([[hit.lat, hit.lng]]);
-        form.search.focus({ preventScroll: true });
+        reveal();
       });
       pick.append(node("strong", "", title), node("span", "", detail(hit)));
       var item = node("li");
@@ -287,6 +338,11 @@ window.JLMPlacesPanel = function (kit) {
   function endForm() {
     if (!form) return;
     if (form.marker) form.marker.remove();
+    watchKeyboard(false);
+    if (form.root) {
+      form.root.classList.remove("is-typing");
+      form.root.style.top = form.root.style.bottom = "";
+    }
     form = null;
     Places.hide("");
     kit.map.getContainer().classList.remove("is-picking");

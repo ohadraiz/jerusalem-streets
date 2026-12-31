@@ -596,6 +596,52 @@ if (BETA) scenario('beta tools: do not cover the buttons of a map panel on a pho
   await page.locator('.beta-toggle').waitFor();
 });
 
+scenario('places: with the keyboard open on an Android phone every suggested address is in view', { width: 390, height: 780 }, async page => {
+  await page.click('#map-tool-places');
+  await page.getByRole('button', { name: 'הוספת הבית' }).click();
+  await page.locator('.places input[type=search]').tap();
+  await page.setViewportSize({ width: 390, height: 440 }); // what Chrome does to the page, because of interactive-widget=resizes-content
+  await page.locator('.map-panel.is-typing').waitFor();
+  await page.keyboard.type('בצלאל 7');
+  await page.locator('.places__results button').nth(3).waitFor();
+  for (let i = 1; i <= 4; i++) assert.ok(await reachable(page, `.places__results li:nth-child(${i}) button`), `address ${i} is in view`);
+  await page.locator('.places__results button').first().tap();
+  assert.equal(await page.evaluate(() => /INPUT/.test(document.activeElement.tagName)), false, 'the keyboard closes');
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.locator('.map-panel:not(.is-typing)').waitFor();
+  await page.waitForFunction(() => {
+    const pin = document.querySelector('.map-place--draft').getBoundingClientRect(), panel = document.querySelector('.map-panel').getBoundingClientRect(), tools = document.querySelector('.map-tools').getBoundingClientRect();
+    return pin.top > tools.bottom && pin.bottom < panel.top && pin.left > 0 && pin.right < innerWidth;
+  });
+  await page.click('.places__save .btn--primary');
+  await page.locator('.places__row', { hasText: 'בצלאל 7' }).waitFor();
+}, { context: { hasTouch: true, isMobile: true } });
+
+scenario('places: on an iPhone, where the keyboard covers the page, the panel moves to the part that is seen', { width: 390, height: 740 }, async page => {
+  await page.evaluate(() => { // only this part of the browser is imitated here
+    window.seen = Object.assign(new EventTarget(), { width: 390, height: 740, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: window.seen, configurable: true });
+  });
+  const look = part => page.evaluate(async part => {
+    Object.assign(window.seen, part);
+    window.seen.dispatchEvent(new Event('resize'));
+    const panel = document.querySelector('.map-panel');
+    await Promise.all(panel.getAnimations().map(move => move.finished)); // the reduced-motion rule gives every change a 0.01 ms transition
+    const r = panel.getBoundingClientRect();
+    return [Math.round(r.top), Math.round(r.bottom)];
+  }, part);
+  await page.click('#map-tool-places');
+  await page.getByRole('button', { name: 'הוספת הבית' }).click();
+  const before = await look({});
+  await page.locator('.places input[type=search]').focus();
+  assert.deepEqual(await look({ height: 390, offsetTop: 110 }), [116, 500]);
+  assert.deepEqual(await look({ height: 370, offsetTop: 0, scale: 2 }), before, 'zooming in with two fingers is not a keyboard');
+  await look({ height: 390, offsetTop: 110, scale: 1 });
+  await page.getByRole('button', { name: 'ביטול' }).evaluate(button => button.click());
+  await page.locator('.places__add').first().waitFor();
+  assert.deepEqual(await look({ height: 740, offsetTop: 0 }), before, 'the list is back in its place');
+});
+
 scenario('places: without the house numbers the street is still found, and the panel says so', DESKTOP, async page => {
   await page.route('**/data/addresses.json', route => route.abort());
   await page.click('#map-tool-places');
